@@ -64,3 +64,19 @@ So on real data the simulation headline does not hold for lottery questions: for
 - Together they do best. For the fund choice the gain over the self-ratings alone is 0.022 (0.006 to 0.037); for stock buying log loss falls from 0.103 to 0.096, though the AUC gain's interval includes zero.
 
 Reading: what an adviser asks matters more than how it picks questions. Questions about money decisions add to the questionnaire; lottery questions do not. Caveats: the sample is adults recruited in Basel and Berlin, only 43 people bought a speculative stock, the finance questions here are a fixed set rather than adaptively chosen, and three of them are themselves likelihood ratings.
+
+## SCF test: does stated risk willingness track what households hold?
+
+`python3 scf_test.py` (a few seconds after the download) uses the Federal Reserve's 2022 Survey of Consumer Finances, which it downloads into `data/` (public domain, not committed). It keeps implicate 1, 4,595 households, and uses the SCF weights in every fit and metric. The self-report is the 0–10 willingness to take financial risks (X7557) plus the older four-level question (X3014); demographics are age, age squared, log income, log net worth and education. 5-fold cross-fitting, 95% bootstrap intervals over households.
+
+| Outcome | Demographics | Self-report | Demographics + self-report | 0–10 rating alone | Gain from self-report |
+|---|---|---|---|---|---|
+| Owns stocks directly (21% of households), AUC | 0.753 | 0.724 | **0.781** | 0.683 | 0.028 (0.014 to 0.042) |
+| Owns any equity, incl. retirement accounts (58%), AUC | 0.850 | 0.735 | **0.865** | 0.660 | 0.014 (0.008 to 0.021) |
+| Equity share of financial assets (n = 4,543), R² | 0.211 | 0.108 | **0.235** | 0.060 | 0.023 (0.011 to 0.035) |
+
+- Stated risk willingness tracks real holdings in a representative US sample: the 0–10 rating alone predicts direct stock ownership with AUC 0.68.
+- It adds to demographics on every outcome, with intervals clear of zero, so an adviser that already knows age, income, wealth and education still learns from the questionnaire.
+- Demographics alone predict more than the self-report does, mostly because wealth drives whether a household owns stocks at all.
+
+Reading: this backs "keep the questionnaire" on real money. Caveats: holdings reflect wealth, access and inertia as well as preference, the SCF has no lottery or scenario questions to compare against, and only implicate 1 is used (results across all five implicates should be similar but are not pooled).
