@@ -131,7 +131,7 @@ def run(models, workers):
 
 def pairs(r, a, b):
     t = r.pivot_table(index="id", columns="arm", values="share").dropna()
-    return t.index, (t[b] - t[a]).values
+    return t.index, (t[b] - t[a]).values, float(t[a].std())
 
 
 def analyze():
@@ -145,15 +145,16 @@ def analyze():
         res = {}
         for name, g in [("scf_plain", base[base.model == m]), ("scf_note", r[(r.model == m) & (r.exp == "scf_note")])]:
             if len(g):
-                idx, diff = pairs(g, "a07", "a09")
+                idx, diff, sd = pairs(g, "a07", "a09")
                 wt = d.loc[idx, "WGT09"].values
                 res[name] = {"n": int(len(idx)), "mean_abs_change_pp": w.wmean(np.abs(diff), wt),
-                             "mean_share": float(g.share.mean())}
+                             "spread_across_people_sd": sd, "mean_share": float(g.share.mean())}
         for c in ("rating", "note", "money"):
             g = r[(r.model == m) & (r.exp == f"bb_{c}")]
             if len(g):
-                idx, diff = pairs(g, "s1", "s2")
+                idx, diff, sd = pairs(g, "s1", "s2")
                 res[f"bb_{c}"] = {"n": int(len(idx)), "mean_abs_change_pp": float(np.mean(np.abs(diff))),
+                                  "spread_across_people_sd": sd,
                                   "share_10pp_plus": float(np.mean(np.abs(diff) >= 10)), "mean_share": float(g.share.mean())}
         res["cost_usd"] = float(r[r.model == m].cost.fillna(0).sum())
         out[m] = res
