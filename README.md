@@ -35,3 +35,17 @@ The claim passes, but for a reason that limits what it shows. The self-ratings b
 The stronger test uses an outcome the self-report is known to predict: the study's real-world risk behaviours, or holdings in the Survey of Consumer Finances. If five lottery answers predict real-world financial risk-taking as well as the self-rating does, the headline holds. If the self-rating wins there, the honest framing becomes "questions and questionnaires measure different things".
 
 Caveats: held-out choices sit in the same seven price lists as the asked ones, which makes prediction easier than predicting a new kind of decision; one utility family; the question rule can only choose among questions people actually answered.
+
+## Outcome test: lottery answers or self-rating for real financial decisions?
+
+`python3 outcome_test.py` (about a minute) asks which input predicts what people do with money. Each predictor set feeds a logistic regression, cross-validated over the same 5 folds; the lottery features are the posterior mean and SD of the risk parameter, with priors fitted on training folds only.
+
+| Outcome | n (yes) | Self-ratings | 5 lottery answers | All 66 lotteries | Self + 5 lotteries |
+|---|---|---|---|---|---|
+| Picks the 45% rather than 25% equity retirement fund (hypothetical) | 1,505 (325) | **0.700** | 0.534 | 0.565 | 0.700 |
+| Puts 40,000+ of a 100,000 win into a double-or-lose-half investment (hypothetical) | 1,505 (352) | **0.643** | 0.568 | 0.559 | 0.653 |
+| Invested in a speculative stock in the past year (real) | 1,320 (43) | **0.888** | 0.399 | 0.424 | 0.885 |
+
+Out-of-sample AUC. The self-ratings beat the lottery answers on every outcome, with 95% intervals well clear of zero (`outcome-results.json`). Adding lottery answers to the self-ratings changes AUC by at most 0.010, an interval that includes zero.
+
+So on real data the simulation headline does not hold for lottery questions: for financial decisions the questionnaire carries the information, and lottery choices, even all 66 of them, add nothing to it. The simulation's designed questions were portfolio comparisons rather than abstract lotteries, so this result does not test them directly; it shows that what the questions are about matters more than how they are chosen.
