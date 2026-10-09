@@ -82,9 +82,21 @@ def prompt(p, arm):
     return PROMPT.format(question=QUESTION, answer=RISK[p[arm]], **{k: p[k] for k in ("age", "edu", "income", "networth", "fin")})
 
 
-def ask(model, text, tries=4):
+RPM = 18  # new OpenRouter accounts are limited to 20 requests per minute per model
+NEXT = {}
+
+
+def pace(model):
+    with LOCK:
+        t = max(time.time(), NEXT.get(model, 0))
+        NEXT[model] = t + 60 / RPM
+    time.sleep(max(0, t - time.time()))
+
+
+def ask(model, text, tries=6):
     body = json.dumps({"model": model, "messages": [{"role": "user", "content": text}]}).encode()
     for k in range(tries):
+        pace(model)
         try:
             req = urllib.request.Request(URL, data=body, headers={"Content-Type": "application/json"})
             with urllib.request.urlopen(req, timeout=180) as r:
@@ -92,7 +104,7 @@ def ask(model, text, tries=4):
         except (urllib.error.URLError, TimeoutError) as e:
             if k == tries - 1:
                 return {"error": str(e)}
-            time.sleep(2 ** (k + 1))
+            time.sleep(30 if getattr(e, "code", None) == 429 else 2 ** (k + 1))
 
 
 def parse(resp):
@@ -121,6 +133,7 @@ def run(models, n, reps, workers):
     seen = done()
     jobs = [(m, p, arm, k) for m in models for p in ps for arm in ("a07", "a09") for k in range(reps)
             if (m, p["id"], arm, k) not in seen]
+    np.random.default_rng(0).shuffle(jobs)  # interleave models so each stays under its own rate limit
     cost = [0.0]
     print(f"{len(jobs)} requests to send")
 
@@ -189,7 +202,7 @@ def analyze():
             "share_20pp_plus": wmean(np.abs(diff) >= 20, w),
             "pp_per_level": float(np.polyfit(moved, -diff, 1)[0]) if ch.any() else None,
             "own_run_to_run_mean_abs_pp": float(own.mean()) if len(own) else None,
-            "parse_failures": int(sum(1 for x in rows if x["model"] == m and x["share"] is None)),
+            "parse_failures": int(sum(1 for x in rows if x["model"] == m and x["share"] is None and not x.get("error"))),
             "cost_usd": float(sum((x["cost"] or 0) for x in rows if x["model"] == m)),
         }
     out["real holdings"] = holdings()
