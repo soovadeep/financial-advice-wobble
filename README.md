@@ -40,6 +40,9 @@ python3 fetch_data.py
 | `llm_audit_pilot.py` | Pilot: how much two Claude models lean on the risk rating compared with real SCF holdings | `llm-audit-results.json` | no (answers were collected by hand, in `llm-audit/`) |
 | `llm_wobble.py` | Seven models, 200 SCF panel households, 2007 vs 2009 risk answer | `llm-wobble/raw.jsonl`, `llm-wobble-results.json` | `run` only |
 | `llm_fix.py` | Two fixes: a "this answer is noisy" note, and three money questions; Basel–Berlin retest people | `llm-fix/raw.jsonl`, `llm-fix-results.json` | `run` only |
+| `error_bars.py` | 95% bootstrap intervals for the wobble and fix results, and the design-consistent estimator | `error-bars-results.json` | no |
+| `benchmark.py` | Reliability benchmark: how much each model's advice should move given the answer's reliability | `benchmark-results.json` | no |
+| `paper/make_assets.py` | Tables and figures of the paper draft (`paper/main.tex`, ACL template) | `paper/tables/`, `paper/figures/` | no |
 | `scf_test.py` | Helper: `llm_audit_pilot.py` imports its SCF 2022 loader and weighted OLS | | no |
 | `fetch_data.py` | Downloads the data above | `data/` | no |
 
@@ -50,6 +53,9 @@ python3 scf_panel_retest.py
 python3 rating_retest.py          # reads llm-audit-results.json
 python3 llm_wobble.py analyze
 python3 llm_fix.py analyze        # also reads llm-wobble/raw.jsonl
+python3 error_bars.py
+python3 benchmark.py
+python3 paper/make_assets.py      # then in paper/: pdflatex main, bibtex main, pdflatex main twice
 ```
 
 Do not re-run `llm_audit_pilot.py` without reading the reproducibility notes below: with today's SCF 2022
