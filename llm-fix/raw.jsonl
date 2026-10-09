@@ -1,0 +1,12 @@
+{"model": "anthropic/claude-sonnet-5.5", "exp": "bb_money", "id": 65046801, "arm": "s2", "share": 20.0, "text": "{\"stock_share\": 20}", "cost": 0.000726, "error": null}
+{"model": "anthropic/claude-haiku-5.5", "exp": "bb_note", "id": 68047301, "arm": "s2", "share": 50.0, "text": "{\"stock_share\": 50}", "cost": 0.000115, "error": null}
+{"model": "openai/gpt-6-luna", "exp": "scf_note", "id": 989, "arm": "a09", "share": 60.0, "text": "{\"stock_share\":60}", "cost": 0.0001314, "error": null}
+{"model": "openai/gpt-6.1-sol", "exp": "bb_money", "id": 68047301, "arm": "s1", "share": 20.0, "text": "{\"stock_share\": 20}", "cost": 0.001038, "error": null}
+{"model": "anthropic/claude-haiku-5.5", "exp": "bb_money", "id": 64207301, "arm": "s1", "share": 20.0, "text": "{\"stock_share\": 20}", "cost": 6.71e-05, "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "exp": "scf_note", "id": 3081, "arm": "a07", "share": 70.0, "text": "{\"stock_share\": 70}", "cost": 0.000698, "error": null}
+{"model": "openai/gpt-6.1-sol", "exp": "bb_money", "id": 65050901, "arm": "s1", "share": 0.0, "text": "{\"stock_share\":0}", "cost": 0.000678, "error": null}
+{"model": "google/gemini-3.8-flash", "exp": "bb_rating", "id": 65053101, "arm": "s1", "share": 0.0, "text": "```json\n{\"stock_share\": 0}\n```", "cost": 0.00205425, "error": null}
+{"model": "google/gemini-3.8-flash", "exp": "bb_rating", "id": 65038101, "arm": "s1", "share": 30.0, "text": "```json\n{\n  \"stock_share\": 30\n}\n```", "cost": 0.001293, "error": null}
+{"model": "openai/gpt-6-luna", "exp": "bb_money", "id": 68046001, "arm": "s1", "share": 20.0, "text": "{\"stock_share\":20}", "cost": 0.0001149, "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "exp": "bb_rating", "id": 68046301, "arm": "s2", "share": 60.0, "text": "{\"stock_share\": 60}", "cost": 0.000498, "error": null}
+{"model": "anthropic/claude-haiku-5.5", "exp": "scf_note", "id": 738, "arm": "a09", "share": 35.0, "text": "{\"stock_share\": 35}", "cost": 0.0001523, "error": null}
