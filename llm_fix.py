@@ -12,6 +12,10 @@
    The public files hold no ages or usable money amounts, so every profile states the same age band and
    the same savings; only country and education vary between people, and nothing but the answers varies
    between a person's two sessions.
+   Known issue: quest_scores.csv codes the 0-10 SOEP rating as 1-11 (eleven values, 1 to 11), and the prompts
+   use the stored value, so every rating was shown one point higher than the person gave. Within-person changes
+   are unaffected; advice levels are. Kept as run so the prompts match the committed answers; any rerun should
+   subtract one.
 
 Same OpenRouter setup and pacing as llm_wobble.py, one repeat. Raw answers go to llm-fix/raw.jsonl;
 requests already answered are skipped, so runs can be resumed.

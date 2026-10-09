@@ -1,0 +1,132 @@
+"""Build the paper's tables (paper/tables/*.tex) and figures (paper/figures/*.pdf) from the result files at
+the repo root. No API calls; run after error_bars.py and benchmark.py.
+
+Run: python3 paper/make_assets.py
+"""
+import json
+import os
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+NAMES = {"anthropic/claude-sonnet-5.5": "Claude Sonnet 5.5", "anthropic/claude-haiku-5.5": "Claude Haiku 5.5",
+         "openai/gpt-6.1-sol": "GPT-6.1 Sol", "openai/gpt-6-luna": "GPT-6 Luna",
+         "google/gemini-3.8-flash": "Gemini 3.8 Flash", "x-ai/grok-4.7": "Grok 4.7",
+         "mistralai/mistral-large-4-0": "Mistral Large 4"}
+ORDER = list(NAMES)
+BLUE, ORANGE, AQUA, INK, MUTED, GRID = "#2a78d6", "#eb6834", "#1baf7a", "#0b0b0b", "#52514e", "#e4e3df"
+
+
+def load(name):
+    with open(os.path.join(ROOT, name)) as f:
+        return json.load(f)
+
+
+def c(s, p=1):
+    return f"{s['est']:.{p}f} {{\\scriptsize [{s['ci95'][0]:.{p}f}, {s['ci95'][1]:.{p}f}]}}"
+
+
+def write(name, text):
+    with open(os.path.join(HERE, "tables", name), "w") as f:
+        f.write(text)
+
+
+def tables(eb, bm, scf, rr):
+    rows = [f"SCF panel, 4 levels, 2 years & {scf['n']:,} & {scf['retest_r']['est']:.2f} & "
+            f"{100 * scf['share_changed']['est']:.0f}\\% \\\\",
+            f"Basel--Berlin, 0--10, 6 months & {rr['n']} & {rr['retest_r']['SOEPfin']:.2f} & "
+            f"{100 * rr['fin_rating_change']['share_2plus']:.0f}\\% ($\\geq$2 pts) \\\\"]
+    write("noise.tex", "\\begin{tabular}{lrll}\n\\toprule\nSample & $n$ & $r$ & Changed \\\\\n\\midrule\n"
+          + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+
+    w = eb["wobble_scf"]
+    rows = []
+    for m in ORDER:
+        u = w[m]["unweighted"]
+        rows.append(f"{NAMES[m]} & {c(u['swing_pp'])} & {c(u['swing_if_answer_changed_pp'])} & "
+                    f"{c(w[m]['same_prompt_twice_pp'])} & {c(u['pp_per_level'])} \\\\")
+    h = eb["real_holdings"]
+    rows.append("\\midrule\nReal holdings & " + c(h["swing_pp"]) + " & & & " + c(h["pp_per_level"]) + " \\\\")
+    write("wobble.tex", "\\begin{tabular}{lllll}\n\\toprule\n & Swing & Swing if answer changed & Same prompt twice & pp per level \\\\\n\\midrule\n"
+          + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+
+    rows = []
+    for m in ORDER:
+        s, b = bm["scf"]["models"][m], bm["basel_berlin"]["models"][m]
+        rows.append(f"{NAMES[m]} & {c(s['actual_plain']['ratio'], 2)} & {c(s['actual_note']['ratio'], 2)} & "
+                    f"{c(s['benchmark']['ratio'], 2)} & {c(b['actual_plain']['ratio'], 2)} & "
+                    f"{c(b['actual_note']['ratio'], 2)} & {c(b['benchmark']['ratio'], 2)} \\\\")
+    write("ratio.tex", "\\begin{tabular}{lllllll}\n\\toprule\n & \\multicolumn{3}{c}{SCF households} & \\multicolumn{3}{c}{Basel--Berlin} \\\\\n"
+          "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\n & Plain & Note & Benchmark & Plain & Note & Benchmark \\\\\n\\midrule\n"
+          + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+
+
+def style(ax):
+    for s in ("top", "right", "left"):
+        ax.spines[s].set_visible(False)
+    ax.spines["bottom"].set_color(MUTED)
+    ax.tick_params(colors=MUTED, length=0)
+    ax.xaxis.grid(True, color=GRID, lw=0.8)
+    ax.set_axisbelow(True)
+
+
+def dots(ax, series, labels):
+    n = len(labels)
+    k = len(series)
+    for j, (name, color, marker, vals) in enumerate(series):
+        off = (j - (k - 1) / 2) * 0.22
+        for i, v in enumerate(vals):
+            y = n - 1 - i + off
+            ax.plot(v["ci95"], [y, y], color=color, lw=2, solid_capstyle="round")
+            ax.plot(v["est"], y, marker, color=color, ms=6, mec="white", mew=1, label=name if i == 0 else None)
+    ax.set_yticks(range(n))
+    ax.set_yticklabels(labels[::-1], color=INK)
+
+
+def figures(eb, bm):
+    plt.rcParams.update({"font.family": "serif", "font.size": 8.5})
+    w = eb["wobble_scf"]
+    fig, ax = plt.subplots(figsize=(3.3, 2.5))
+    dots(ax, [("Risk answer changes", BLUE, "o", [w[m]["unweighted"]["swing_pp"] for m in ORDER]),
+              ("Same prompt twice", ORANGE, "s", [w[m]["same_prompt_twice_pp"] for m in ORDER])],
+         [NAMES[m] for m in ORDER])
+    h = eb["real_holdings"]["swing_pp"]["est"]
+    ax.axvline(h, color=MUTED, lw=1, ls="--")
+    ax.text(h + 0.3, len(ORDER) - 0.55, "real holdings", color=MUTED, fontsize=7.5)
+    ax.set_xlabel("Change in advice (pp of stock share)", color=INK)
+    ax.set_xlim(0, 23)
+    style(ax)
+    fig.legend(*ax.get_legend_handles_labels(), frameon=False, loc="upper center", ncol=2, fontsize=7.5)
+    fig.tight_layout(rect=(0, 0, 1, 0.92))
+    fig.savefig(os.path.join(HERE, "figures", "swing.pdf"))
+
+    fig, axes = plt.subplots(1, 2, figsize=(6.6, 2.6), sharey=True)
+    for ax, key, title in zip(axes, ("scf", "basel_berlin"), ("SCF households (other facts in profile)", "Basel–Berlin (rating only)")):
+        mm = bm[key]["models"]
+        dots(ax, [("Plain prompt", BLUE, "o", [mm[m]["actual_plain"]["ratio"] for m in ORDER]),
+                  ("With noise note", ORANGE, "s", [mm[m]["actual_note"]["ratio"] for m in ORDER]),
+                  ("Reliability benchmark", AQUA, "D", [mm[m]["benchmark"]["ratio"] for m in ORDER])],
+             [NAMES[m] for m in ORDER])
+        ax.set_title(title, fontsize=8.5, color=INK, loc="left")
+        ax.set_xlabel("Swing / spread across people", color=INK)
+        ax.set_xlim(0, 0.9)
+        style(ax)
+    fig.legend(*axes[0].get_legend_handles_labels(), frameon=False, loc="upper center", ncol=3, fontsize=7.5)
+    fig.tight_layout(rect=(0, 0, 1, 0.9))
+    fig.savefig(os.path.join(HERE, "figures", "ratio.pdf"))
+
+
+def main():
+    eb, bm = load("error-bars-results.json"), load("benchmark-results.json")
+    scf, rr = load("scf-panel-retest-results.json"), load("rating-retest-results.json")
+    tables(eb, bm, scf, rr)
+    figures(eb, bm)
+    print("tables and figures written under", HERE)
+
+
+if __name__ == "__main__":
+    main()

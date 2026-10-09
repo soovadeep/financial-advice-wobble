@@ -83,3 +83,58 @@ Same seven models, one repeat, 10,017 of 10,024 answers parsed, cost $22.41 (`ll
 - **Noise note, Basel–Berlin:** with no other facts to fall back on, the note shrinks swing and spread together; the ratio does not move. It flattens advice rather than cleaning it.
 - **Three money questions:** the swing falls a little for some models but the ratio barely moves (0.56 to 0.68), and the average advice drops by 8 to 18 points (most of these young adults rate the investing activities as unlikely). In this form they do not steady the advice.
 - Caveats: Basel–Berlin profiles share one age band and one savings amount because the public files hold neither; no bootstrap intervals yet.
+
+## Error bars (`error_bars.py`)
+
+`python3 error_bars.py` adds 95% bootstrap intervals to the wobble and fix results from the committed raw answers
+(2,000 draws over households or people, the same draws for every model so differences are paired; real holdings
+bootstrapped over all 2,859 panel households). No API calls.
+
+**Estimator change.** The 200 SCF profiles were drawn with probability proportional to the panel weight, and the
+analyses above then weighted them by the panel weight again, which counts the weight twice. The plain mean over the
+200 is the design-consistent estimate and is used from here on (and in the paper). It lowers the swing by about
+0.7 pp for every model; `error-bars-results.json` holds both versions, and its `committed` version reproduces the
+tables above.
+
+| Model | Swing (pp) | ... if the answer changed | Same prompt twice | pp per answer level | × real holdings |
+|---|---|---|---|---|---|
+| Claude Sonnet 5.5 | 11.1 [9.1, 13.3] | 26.2 [23.1, 29.2] | 1.0 [0.7, 1.2] | 21.3 [18.7, 24.3] | 2.0 [1.7, 2.6] |
+| Claude Haiku 5.5 | 14.0 [11.4, 16.8] | 31.1 [26.6, 35.7] | 2.8 [2.5, 3.2] | 25.8 [22.4, 29.4] | 2.5 [2.0, 3.1] |
+| GPT-6.1 Sol | 15.5 [12.4, 18.8] | 36.8 [31.8, 41.9] | 1.0 [0.7, 1.2] | 30.1 [26.4, 34.1] | 2.9 [2.4, 3.7] |
+| GPT-6 Luna | 16.6 [13.3, 20.1] | 39.2 [34.0, 44.5] | 1.5 [1.1, 1.9] | 31.9 [27.9, 36.5] | 3.1 [2.5, 3.9] |
+| Gemini 3.8 Flash | 16.6 [13.1, 20.3] | 39.9 [34.0, 45.7] | 0.6 [0.4, 0.8] | 32.5 [28.2, 37.3] | 3.1 [2.5, 4.0] |
+| Grok 4.7 | 16.7 [13.4, 20.2] | 39.1 [33.8, 44.4] | 1.7 [1.3, 2.2] | 31.4 [27.2, 36.1] | 3.0 [2.5, 3.9] |
+| Mistral Large 4 | 17.9 [14.9, 21.3] | 39.0 [33.9, 43.9] | 4.2 [3.5, 4.8] | 31.9 [28.0, 36.5] | 3.1 [2.5, 3.9] |
+| Real holdings | 5.4 [4.4, 6.4] | | | 10.4 [8.5, 12.2] | |
+
+- Every interval for the swing sits far above the same-prompt control and above real holdings.
+- **Noise note, SCF:** the swing falls by 4.0 to 8.7 pp for six models (all intervals below zero) and by 1.4 pp
+  [0.8, 2.1] for GPT-6.1 Sol. The swing/spread ratio falls clearly for Sonnet (−0.18 [−0.24, −0.13]), Mistral
+  (−0.17), Haiku (−0.11) and Gemini (−0.07); for Grok the interval touches zero (−0.09 [−0.19, 0.00]); GPT-6 Luna
+  and GPT-6.1 Sol barely move. The note raises average advice by 3.1 to 8.8 pp for six models (GPT-6.1 Sol: −1.4).
+- **Three money questions, Basel–Berlin:** no model's ratio changes (every interval includes zero); average advice
+  falls by 8.5 to 18.2 pp.
+
+## How much should advice move? (`benchmark.py`)
+
+`python3 benchmark.py` builds a reliability benchmark from the committed answers (no API calls; derivation in the
+script header). If the stated answer is the true attitude plus noise, with reliability ρ (the retest
+correlation) and a share R² of the answer predicted by the steady facts in the profile, the best estimate of the
+attitude moves only λ = (ρ − R²)/(1 − R²) as much as the answer does (Kelley's true-score estimate, given the
+facts). The benchmark adviser is each model's own linear advice rule, fitted to its plain-prompt answers, fed that
+estimate instead of the raw answer.
+
+- **SCF:** ρ = 0.47, the facts explain R² = 0.21 of the answer, λ = 0.33 [0.28, 0.38]. The benchmark swing is 3.5
+  to 5.3 pp (5.2 to 8.0 at a looser ρ = 0.6, allowing for real change across the crisis), against 11 to 18 pp
+  observed. Benchmark swing/spread ratio 0.19 to 0.27, against 0.46 to 0.56 for the plain prompt.
+- **With the noise note**, Claude Sonnet 5.5 comes closest: swing 5.2 pp, 1.5× the strict benchmark and equal to
+  the loose one; the other models stay 1.8× to 2.8× above the strict benchmark.
+- **Basel–Berlin:** the profile holds no informative facts (R² ≈ 0), so λ = ρ = 0.57 and the best any adviser can
+  do is shrink all advice; the benchmark ratio (0.56 to 0.61) is close to the plain prompt's (0.61 to 0.68). So the
+  note "only flattening" advice there is the right direction: Claude Haiku 5.5 with the note lands on the benchmark
+  swing (7.3 vs 7.7 pp). But the note also raises average advice (Haiku +11.7 pp), which the benchmark does not.
+
+**Data issue found.** The Basel–Berlin scores file codes the 0–10 financial risk rating as 1–11 (eleven values,
+1 to 11), and `llm_fix.py` put the stored value in the prompt, so every Basel–Berlin rating was shown one point
+higher than the person gave. Within-person changes (the swing) are unaffected; advice levels are not. The
+benchmark uses the corrected 0–10 values; any rerun of the Basel–Berlin prompts should subtract one.
