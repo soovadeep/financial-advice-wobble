@@ -119,3 +119,13 @@ Reading: an adviser does well with the questionnaire plus three fixed money ques
 - The two models agree closely with each other (correlation 0.95) and only loosely with what the same households hold (0.36 and 0.39).
 
 Reading: the F1 claim holds in this pilot. LLM advisers lean on the stated risk rating far more than the rating predicts real behaviour, which makes the questionnaire's accuracy matter more for an AI adviser than for the households themselves. Caveats: 60 profiles, two models from one provider, 20 profiles per conversation (answers could be relative to each other), and real holdings are not the right target by themselves (the age gap may be good advice and the risk gap may reflect inertia); the paper needs more profiles, one profile per call, several providers, and a normative benchmark next to the revealed one.
+
+### Prior work and the retest check
+
+The pilot's main pattern is already published. Ross and Lo ("One Size Fits None: Heuristic Collapse in LLM Investment Advice", arXiv 2604.23837) find that frontier LLMs set allocations largely from self-reported risk tolerance, and they cite Fieberg et al. (2025) for the same pattern across more models. Chen, de Silva, Choukhmane and coauthors ("AI Financial Advice: Supply, Demand, and Life Cycle Implications", arXiv 2608.01607) compare LLM advice with life-cycle benchmarks. What this folder adds is measurement on real people: how much the rating actually predicts holdings (SCF), and how much it changes when the same person answers twice.
+
+`python3 rating_retest.py` uses the Berlin retest subsample of the Basel–Berlin study (109 people, downloaded from OSF into `data/retest_berlin/`).
+
+- The financial risk rating has a retest correlation of 0.54; a third of people move by two points or more, and one in six by three or more. The general rating is steadier (0.71).
+- At the LLMs' sensitivity, that change alone moves the same person's recommended stock share by 5.9 and 7.4 percentage points on average, by 10 points or more for 17% and 34% of people, and by 13.5 and 16.7 points at the 90th percentile. At the sensitivity of real holdings the same change moves the share by 2.2 points.
+- An average of the three investing money questions is steadier than the financial rating (retest correlation 0.70), and averaging them with the rating gives 0.69. Asking a few money questions alongside the rating would cut that noise, though not remove it.
