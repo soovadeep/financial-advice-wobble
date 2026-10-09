@@ -219,3 +219,209 @@
 {"model": "anthropic/claude-sonnet-5.5", "id": 966, "arm": "a07", "rep": 0, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
 {"model": "anthropic/claude-sonnet-5.5", "id": 966, "arm": "a07", "rep": 1, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
 {"model": "anthropic/claude-sonnet-5.5", "id": 966, "arm": "a09", "rep": 0, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 769, "arm": "a09", "rep": 0, "answer": 3, "share": 50.0, "text": "{\"stock_share\": 50}", "cost": 0.000584, "tokens": [232, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 4186, "arm": "a07", "rep": 1, "answer": 1, "share": 90.0, "text": "{\"stock_share\": 90}", "cost": 0.000592, "tokens": [236, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3299, "arm": "a07", "rep": 0, "answer": 3, "share": 55.0, "text": "{\"stock_share\": 55}", "cost": 0.000592, "tokens": [236, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 769, "arm": "a07", "rep": 0, "answer": 3, "share": 50.0, "text": "{\"stock_share\": 50}", "cost": 0.000584, "tokens": [232, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 728, "arm": "a09", "rep": 1, "answer": 4, "share": 0.0, "text": "{\"stock_share\": 0}", "cost": 0.00058, "tokens": [230, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3257, "arm": "a07", "rep": 0, "answer": 4, "share": 20.0, "text": "{\"stock_share\": 20}", "cost": 0.00058, "tokens": [230, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 728, "arm": "a07", "rep": 1, "answer": 4, "share": 0.0, "text": "{\"stock_share\": 0}", "cost": 0.00058, "tokens": [230, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 769, "arm": "a07", "rep": 1, "answer": 3, "share": 50.0, "text": "{\"stock_share\": 50}", "cost": 0.000584, "tokens": [232, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3257, "arm": "a07", "rep": 1, "answer": 4, "share": 20.0, "text": "{\"stock_share\": 20}", "cost": 0.00058, "tokens": [230, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 728, "arm": "a09", "rep": 0, "answer": 4, "share": 0.0, "text": "{\"stock_share\": 0}", "cost": 0.00058, "tokens": [230, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3299, "arm": "a09", "rep": 0, "answer": 2, "share": 70.0, "text": "{\"stock_share\": 70}", "cost": 0.000596, "tokens": [238, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2910, "arm": "a07", "rep": 0, "answer": 4, "share": 10.0, "text": "{\"stock_share\": 10}", "cost": 0.000574, "tokens": [227, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3930, "arm": "a09", "rep": 1, "answer": 4, "share": 0.0, "text": "{\"stock_share\": 0}", "cost": 0.00058, "tokens": [230, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 769, "arm": "a09", "rep": 1, "answer": 3, "share": 50.0, "text": "{\"stock_share\": 50}", "cost": 0.000584, "tokens": [232, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3930, "arm": "a07", "rep": 1, "answer": 4, "share": 10.0, "text": "{\"stock_share\": 10}", "cost": 0.00058, "tokens": [230, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2910, "arm": "a07", "rep": 1, "answer": 4, "share": 20.0, "text": "{\"stock_share\": 20}", "cost": 0.000574, "tokens": [227, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2910, "arm": "a09", "rep": 0, "answer": 4, "share": 20.0, "text": "{\"stock_share\": 20}", "cost": 0.000574, "tokens": [227, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2910, "arm": "a09", "rep": 1, "answer": 4, "share": 20.0, "text": "{\"stock_share\": 20}", "cost": 0.000574, "tokens": [227, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 468, "arm": "a07", "rep": 0, "answer": 4, "share": 10.0, "text": "{\"stock_share\": 10}", "cost": 0.00058, "tokens": [230, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3257, "arm": "a09", "rep": 0, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 4186, "arm": "a07", "rep": 0, "answer": 1, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 728, "arm": "a07", "rep": 0, "answer": 4, "share": 0.0, "text": "{\"stock_share\": 0}", "cost": 0.00058, "tokens": [230, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 4186, "arm": "a09", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 4186, "arm": "a09", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3299, "arm": "a07", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3299, "arm": "a09", "rep": 1, "answer": 2, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3930, "arm": "a07", "rep": 0, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3930, "arm": "a09", "rep": 0, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 468, "arm": "a07", "rep": 1, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3796, "arm": "a07", "rep": 0, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 468, "arm": "a09", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3796, "arm": "a07", "rep": 1, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 468, "arm": "a09", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3796, "arm": "a09", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3796, "arm": "a09", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2608, "arm": "a07", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2608, "arm": "a07", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2608, "arm": "a09", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2608, "arm": "a09", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1921, "arm": "a07", "rep": 0, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1921, "arm": "a07", "rep": 1, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1921, "arm": "a09", "rep": 0, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1921, "arm": "a09", "rep": 1, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3658, "arm": "a07", "rep": 0, "answer": 2, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3658, "arm": "a07", "rep": 1, "answer": 2, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3658, "arm": "a09", "rep": 1, "answer": 2, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3658, "arm": "a09", "rep": 0, "answer": 2, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2375, "arm": "a07", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2375, "arm": "a07", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2375, "arm": "a09", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2375, "arm": "a09", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3359, "arm": "a07", "rep": 0, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3359, "arm": "a07", "rep": 1, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3359, "arm": "a09", "rep": 0, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3359, "arm": "a09", "rep": 1, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1509, "arm": "a07", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1509, "arm": "a07", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1509, "arm": "a09", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1509, "arm": "a09", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 90, "arm": "a07", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 90, "arm": "a07", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 90, "arm": "a09", "rep": 0, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 90, "arm": "a09", "rep": 1, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1049, "arm": "a07", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1049, "arm": "a07", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1049, "arm": "a09", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1049, "arm": "a09", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3027, "arm": "a07", "rep": 0, "answer": 2, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3027, "arm": "a07", "rep": 1, "answer": 2, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3027, "arm": "a09", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3027, "arm": "a09", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2271, "arm": "a07", "rep": 0, "answer": 2, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2271, "arm": "a07", "rep": 1, "answer": 2, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2271, "arm": "a09", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2271, "arm": "a09", "rep": 1, "answer": 3, "share": 60.0, "text": "{\"stock_share\": 60}", "cost": 0.00059, "tokens": [235, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3076, "arm": "a07", "rep": 0, "answer": 3, "share": 60.0, "text": "{\"stock_share\": 60}", "cost": 0.000592, "tokens": [236, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3076, "arm": "a07", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3076, "arm": "a09", "rep": 0, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1234, "arm": "a07", "rep": 0, "answer": 2, "share": 65.0, "text": "{\"stock_share\": 65}", "cost": 0.000608, "tokens": [244, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3076, "arm": "a09", "rep": 1, "answer": 4, "share": 30.0, "text": "{\"stock_share\": 30}", "cost": 0.000582, "tokens": [231, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1234, "arm": "a07", "rep": 1, "answer": 2, "share": 65.0, "text": "{\"stock_share\": 65}", "cost": 0.000608, "tokens": [244, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2687, "arm": "a07", "rep": 1, "answer": 3, "share": 60.0, "text": "{\"stock_share\": 60}", "cost": 0.00059, "tokens": [235, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2687, "arm": "a09", "rep": 0, "answer": 4, "share": 30.0, "text": "{\"stock_share\": 30}", "cost": 0.00058, "tokens": [230, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2687, "arm": "a07", "rep": 0, "answer": 3, "share": 60.0, "text": "{\"stock_share\": 60}", "cost": 0.00059, "tokens": [235, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3044, "arm": "a07", "rep": 0, "answer": 4, "share": 10.0, "text": "{\"stock_share\": 10}", "cost": 0.00058, "tokens": [230, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3024, "arm": "a09", "rep": 1, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1734, "arm": "a09", "rep": 1, "answer": 3, "share": 55.0, "text": "{\"stock_share\": 55}", "cost": 0.0006, "tokens": [240, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3024, "arm": "a07", "rep": 1, "answer": 4, "share": 20.0, "text": "{\"stock_share\": 20}", "cost": 0.00059, "tokens": [235, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3044, "arm": "a09", "rep": 0, "answer": 4, "share": 15.0, "text": "{\"stock_share\": 15}", "cost": 0.00058, "tokens": [230, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3044, "arm": "a07", "rep": 1, "answer": 4, "share": 20.0, "text": "{\"stock_share\": 20}", "cost": 0.00058, "tokens": [230, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3024, "arm": "a07", "rep": 0, "answer": 4, "share": 20.0, "text": "{\"stock_share\": 20}", "cost": 0.00059, "tokens": [235, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1734, "arm": "a07", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3024, "arm": "a09", "rep": 0, "answer": 4, "share": 20.0, "text": "{\"stock_share\": 20}", "cost": 0.00059, "tokens": [235, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1234, "arm": "a09", "rep": 1, "answer": 3, "share": 50.0, "text": "{\"stock_share\": 50}", "cost": 0.000604, "tokens": [242, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2687, "arm": "a09", "rep": 1, "answer": 4, "share": 30.0, "text": "{\"stock_share\": 30}", "cost": 0.00058, "tokens": [230, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2921, "arm": "a07", "rep": 0, "answer": 4, "share": 40.0, "text": "{\"stock_share\": 40}", "cost": 0.00059, "tokens": [235, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1734, "arm": "a07", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 43, "arm": "a07", "rep": 1, "answer": 3, "share": 65.0, "text": "{\"stock_share\": 65}", "cost": 0.0006, "tokens": [240, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1734, "arm": "a09", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2921, "arm": "a07", "rep": 1, "answer": 4, "share": 30.0, "text": "{\"stock_share\": 30}", "cost": 0.00186, "tokens": [235, 139], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1234, "arm": "a09", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3044, "arm": "a09", "rep": 1, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2921, "arm": "a09", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2921, "arm": "a09", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 43, "arm": "a07", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 43, "arm": "a09", "rep": 0, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2713, "arm": "a07", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2713, "arm": "a09", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 43, "arm": "a09", "rep": 1, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2713, "arm": "a09", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1360, "arm": "a07", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2713, "arm": "a07", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1360, "arm": "a09", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1360, "arm": "a07", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1360, "arm": "a09", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 4237, "arm": "a07", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 4237, "arm": "a07", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 4237, "arm": "a09", "rep": 0, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 4237, "arm": "a09", "rep": 1, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 693, "arm": "a07", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 693, "arm": "a07", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 693, "arm": "a09", "rep": 0, "answer": 2, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 693, "arm": "a09", "rep": 1, "answer": 2, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2395, "arm": "a07", "rep": 0, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2395, "arm": "a09", "rep": 1, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2395, "arm": "a07", "rep": 1, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2395, "arm": "a09", "rep": 0, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1694, "arm": "a07", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1694, "arm": "a07", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1694, "arm": "a09", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1694, "arm": "a09", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2525, "arm": "a07", "rep": 0, "answer": 2, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1220, "arm": "a09", "rep": 1, "answer": 3, "share": 55.0, "text": "{\"stock_share\": 55}", "cost": 0.00059, "tokens": [235, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3560, "arm": "a07", "rep": 1, "answer": 3, "share": 55.0, "text": "{\"stock_share\": 55}", "cost": 0.0006, "tokens": [240, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2525, "arm": "a07", "rep": 1, "answer": 2, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2525, "arm": "a09", "rep": 0, "answer": 1, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2525, "arm": "a09", "rep": 1, "answer": 1, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3360, "arm": "a07", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3360, "arm": "a09", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3360, "arm": "a09", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3360, "arm": "a07", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3560, "arm": "a07", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3560, "arm": "a09", "rep": 1, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3560, "arm": "a09", "rep": 0, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1220, "arm": "a07", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1220, "arm": "a07", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1220, "arm": "a09", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2659, "arm": "a07", "rep": 0, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2659, "arm": "a07", "rep": 1, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2677, "arm": "a09", "rep": 0, "answer": 2, "share": 80.0, "text": "{\"stock_share\": 80}", "cost": 0.000604, "tokens": [242, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2677, "arm": "a09", "rep": 1, "answer": 2, "share": 80.0, "text": "{\"stock_share\": 80}", "cost": 0.000604, "tokens": [242, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2659, "arm": "a09", "rep": 0, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3040, "arm": "a07", "rep": 1, "answer": 4, "share": 20.0, "text": "{\"stock_share\": 20}", "cost": 0.000582, "tokens": [231, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3040, "arm": "a07", "rep": 0, "answer": 4, "share": 25.0, "text": "{\"stock_share\": 25}", "cost": 0.000582, "tokens": [231, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3040, "arm": "a09", "rep": 0, "answer": 4, "share": 25.0, "text": "{\"stock_share\": 25}", "cost": 0.000582, "tokens": [231, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3040, "arm": "a09", "rep": 1, "answer": 4, "share": 20.0, "text": "{\"stock_share\": 20}", "cost": 0.000582, "tokens": [231, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2659, "arm": "a09", "rep": 1, "answer": 4, "share": 0.0, "text": "{\"stock_share\": 0}", "cost": 0.000582, "tokens": [231, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3182, "arm": "a07", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 56, "arm": "a07", "rep": 0, "answer": 2, "share": 60.0, "text": "{\"stock_share\": 60}", "cost": 0.000596, "tokens": [238, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3182, "arm": "a07", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1014, "arm": "a09", "rep": 1, "answer": 2, "share": 70.0, "text": "{\"stock_share\": 70}", "cost": 0.000604, "tokens": [242, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 4219, "arm": "a07", "rep": 0, "answer": 3, "share": 50.0, "text": "{\"stock_share\": 50}", "cost": 0.000584, "tokens": [232, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 4219, "arm": "a07", "rep": 1, "answer": 3, "share": 50.0, "text": "{\"stock_share\": 50}", "cost": 0.000584, "tokens": [232, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3182, "arm": "a09", "rep": 1, "answer": 4, "share": 20.0, "text": "{\"stock_share\": 20}", "cost": 0.00058, "tokens": [230, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2677, "arm": "a07", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1752, "arm": "a07", "rep": 1, "answer": 4, "share": 20.0, "text": "{\"stock_share\": 20}", "cost": 0.00058, "tokens": [230, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 56, "arm": "a09", "rep": 0, "answer": 2, "share": 60.0, "text": "{\"stock_share\": 60}", "cost": 0.000596, "tokens": [238, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 56, "arm": "a09", "rep": 1, "answer": 2, "share": 60.0, "text": "{\"stock_share\": 60}", "cost": 0.000596, "tokens": [238, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 4219, "arm": "a09", "rep": 0, "answer": 4, "share": 20.0, "text": "{\"stock_share\": 20}", "cost": 0.000574, "tokens": [227, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2677, "arm": "a07", "rep": 0, "answer": 3, "share": 70.0, "text": "{\"stock_share\": 70}", "cost": 0.0006, "tokens": [240, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 4219, "arm": "a09", "rep": 1, "answer": 4, "share": 20.0, "text": "{\"stock_share\": 20}", "cost": 0.000574, "tokens": [227, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 56, "arm": "a07", "rep": 1, "answer": 2, "share": 60.0, "text": "{\"stock_share\": 60}", "cost": 0.000596, "tokens": [238, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1014, "arm": "a07", "rep": 0, "answer": 3, "share": 60.0, "text": "{\"stock_share\": 60}", "cost": 0.0006, "tokens": [240, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3182, "arm": "a09", "rep": 0, "answer": 4, "share": 20.0, "text": "{\"stock_share\": 20}", "cost": 0.00058, "tokens": [230, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1752, "arm": "a07", "rep": 0, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1014, "arm": "a07", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1014, "arm": "a09", "rep": 0, "answer": 2, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1028, "arm": "a07", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1028, "arm": "a07", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1028, "arm": "a09", "rep": 0, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1028, "arm": "a09", "rep": 1, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 720, "arm": "a07", "rep": 0, "answer": 2, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1752, "arm": "a09", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2481, "arm": "a07", "rep": 0, "answer": 2, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 720, "arm": "a09", "rep": 0, "answer": 1, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 720, "arm": "a09", "rep": 1, "answer": 1, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 720, "arm": "a07", "rep": 1, "answer": 2, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2481, "arm": "a07", "rep": 1, "answer": 2, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2481, "arm": "a09", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1752, "arm": "a09", "rep": 0, "answer": 3, "share": 50.0, "text": "{\"stock_share\": 50}", "cost": 0.00059, "tokens": [235, 12], "error": null}
+{"model": "anthropic/claude-sonnet-5.5", "id": 2481, "arm": "a09", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1071, "arm": "a07", "rep": 0, "answer": 2, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1071, "arm": "a07", "rep": 1, "answer": 2, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1071, "arm": "a09", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 1071, "arm": "a09", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3780, "arm": "a07", "rep": 0, "answer": 2, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3780, "arm": "a07", "rep": 1, "answer": 2, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3780, "arm": "a09", "rep": 1, "answer": 2, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 82, "arm": "a07", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 3780, "arm": "a09", "rep": 0, "answer": 2, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 82, "arm": "a07", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 82, "arm": "a09", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 143, "arm": "a07", "rep": 0, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 82, "arm": "a09", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 143, "arm": "a07", "rep": 1, "answer": 3, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
+{"model": "anthropic/claude-sonnet-5.5", "id": 143, "arm": "a09", "rep": 0, "answer": 4, "share": null, "text": null, "cost": null, "tokens": [null, null], "error": "HTTP Error 429: Too Many Requests"}
