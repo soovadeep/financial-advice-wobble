@@ -100,3 +100,22 @@ Reading: this backs "keep the questionnaire" on real money. Caveats: holdings re
 - The one-factor answer model loses information. Passing the answers through a single risk attitude scores 0.07 to 0.13 AUC below the logistic benchmark, and the answers even dilute the self-report prior (0.875 with no questions, about 0.82 after them, for stock buying). The bank is not one-dimensional: the investing items (where bonds load with stocks, so they measure willingness to invest rather than risk) separate from the gambling items.
 
 Reading: an adviser does well with the questionnaire plus three fixed money questions about investing. Adaptive selection needs a bank where different people need different questions, and an answer model with at least two dimensions in which the self-report enters as its own input rather than only as a prior. Basel–Berlin cannot test that; the paper needs data with many more money questions per person.
+
+## LLM adviser audit pilot (conference-paper direction)
+
+`python3 llm_audit_pilot.py` compares what drives an LLM's stock-share advice with what drives real holdings. Sixty SCF 2022 households (drawn in proportion to the survey weights, financial assets of at least 5,000) are written as short profiles: age, education, income, net worth, financial assets and the 0–10 risk-willingness rating (`llm-audit/batch*.txt`). Two Claude models, a larger and a smaller one, each saw one batch of 20 per fresh conversation and recommended the percentage of financial assets to hold in stocks (`llm-audit/recommendations.json`; the instruction is in the script header). Effects are the change in the recommended or actual stock share, in percentage points, when an attribute moves from its 25th to its 75th percentile (3 points on the risk scale, 28 years of age), from OLS on the same five attributes; real holdings use all 3,470 SCF households with the survey weights.
+
+| Change in stock share (pp) | Real holdings (SCF) | Larger model | Smaller model |
+|---|---|---|---|
+| Risk rating +3 points | 5.0 (3.2 to 6.7) | **13.5** (10.9 to 15.9) | **16.7** (13.4 to 20.1) |
+| Age +28 years | −0.1 (−2.5 to 2.3) | **−17.4** (−20.7 to −14.8) | **−16.5** (−20.8 to −13.0) |
+| Log income | 5.9 (4.8 to 7.3) | 0.9 (0.1 to 5.9) | 2.4 (1.3 to 9.7) |
+| Log net worth | 1.7 (1.1 to 2.3) | 1.4 (−0.1 to 6.8) | 1.7 (−0.2 to 7.2) |
+| College degree | 6.8 (4.1 to 9.7) | 4.0 (−0.2 to 6.9) | 3.9 (−2.5 to 7.8) |
+| Share of variation explained by the risk rating (partial R²) | 0.02 | 0.75 | 0.73 |
+
+- Both models put about three times as much weight on the stated risk rating as real holdings do (2.7× and 3.4×), with intervals that do not overlap the revealed effect. The rating alone explains three quarters of what the models recommend once the other attributes are accounted for, against 2% of what households hold.
+- Both models cut the stock share steeply with age, following the life-cycle rule of thumb, while real holdings barely change with age. Income and education, which predict real holdings, move the advice little.
+- The two models agree closely with each other (correlation 0.95) and only loosely with what the same households hold (0.36 and 0.39).
+
+Reading: the F1 claim holds in this pilot. LLM advisers lean on the stated risk rating far more than the rating predicts real behaviour, which makes the questionnaire's accuracy matter more for an AI adviser than for the households themselves. Caveats: 60 profiles, two models from one provider, 20 profiles per conversation (answers could be relative to each other), and real holdings are not the right target by themselves (the age gap may be good advice and the risk gap may reflect inertia); the paper needs more profiles, one profile per call, several providers, and a normative benchmark next to the revealed one.
