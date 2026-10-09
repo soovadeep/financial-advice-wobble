@@ -1,0 +1,92 @@
+{
+ "anthropic/claude-haiku-5.5": {
+  "n_profiles": 40,
+  "share_answer_changed": 0.505380565550946,
+  "mean_abs_advice_change_pp": 15.904881308696133,
+  "mean_abs_change_if_answer_changed": 28.884978704094614,
+  "share_10pp_plus": 0.455418041985622,
+  "share_20pp_plus": 0.25492336493016043,
+  "pp_per_level": 25.328418230563,
+  "own_run_to_run_mean_abs_pp": 2.027027027027027,
+  "parse_failures": 0,
+  "cost_usd": 0.0326925
+ },
+ "anthropic/claude-sonnet-5.5": {
+  "n_profiles": 72,
+  "share_answer_changed": 0.4181972925120301,
+  "mean_abs_advice_change_pp": 10.466396659045733,
+  "mean_abs_change_if_answer_changed": 23.133278296122285,
+  "share_10pp_plus": 0.42587592820161535,
+  "share_20pp_plus": 0.23758472615043585,
+  "pp_per_level": 18.202215546376273,
+  "own_run_to_run_mean_abs_pp": 1.0666666666666667,
+  "parse_failures": 0,
+  "cost_usd": 0.2042
+ },
+ "google/gemini-3.8-flash": {
+  "n_profiles": 47,
+  "share_answer_changed": 0.4894060018562011,
+  "mean_abs_advice_change_pp": 18.79302965786017,
+  "mean_abs_change_if_answer_changed": 38.04792879644066,
+  "share_10pp_plus": 0.468638043284102,
+  "share_20pp_plus": 0.29985843636291404,
+  "pp_per_level": 29.32291666666667,
+  "own_run_to_run_mean_abs_pp": 0.8536585365853658,
+  "parse_failures": 0,
+  "cost_usd": 0.38540175
+ },
+ "mistralai/mistral-large-4-0": {
+  "n_profiles": 39,
+  "share_answer_changed": 0.4528150138748844,
+  "mean_abs_advice_change_pp": 21.000679750014736,
+  "mean_abs_change_if_answer_changed": 39.155769207543884,
+  "share_10pp_plus": 0.5749383177936775,
+  "share_20pp_plus": 0.4162296862874396,
+  "pp_per_level": 35.302419354838705,
+  "own_run_to_run_mean_abs_pp": 3.8333333333333335,
+  "parse_failures": 2,
+  "cost_usd": 1.07945375
+ },
+ "openai/gpt-6-luna": {
+  "n_profiles": 41,
+  "share_answer_changed": 0.3611931995990791,
+  "mean_abs_advice_change_pp": 16.28148190020363,
+  "mean_abs_change_if_answer_changed": 44.47785378098119,
+  "share_10pp_plus": 0.3611931995990791,
+  "share_20pp_plus": 0.29334497559253453,
+  "pp_per_level": 30.583182640144663,
+  "own_run_to_run_mean_abs_pp": 1.3043478260869565,
+  "parse_failures": 0,
+  "cost_usd": 0.0159281
+ },
+ "openai/gpt-6.1-sol": {
+  "n_profiles": 61,
+  "share_answer_changed": 0.3951398263245454,
+  "mean_abs_advice_change_pp": 14.381940140449107,
+  "mean_abs_change_if_answer_changed": 35.5050160779466,
+  "share_10pp_plus": 0.3931650767604546,
+  "share_20pp_plus": 0.25431105620114636,
+  "pp_per_level": 27.09667487684728,
+  "own_run_to_run_mean_abs_pp": 1.8055555555555556,
+  "parse_failures": 0,
+  "cost_usd": 0.203176
+ },
+ "x-ai/grok-4.7": {
+  "n_profiles": 61,
+  "share_answer_changed": 0.5178179614725903,
+  "mean_abs_advice_change_pp": 16.21157076867808,
+  "mean_abs_change_if_answer_changed": 29.82182932803655,
+  "share_10pp_plus": 0.5062096876518181,
+  "share_20pp_plus": 0.29103510768811647,
+  "pp_per_level": 29.485815602836887,
+  "own_run_to_run_mean_abs_pp": 1.3,
+  "parse_failures": 0,
+  "cost_usd": 1.215204
+ },
+ "real holdings": {
+  "pp_per_level": 10.425262413149179,
+  "mean_abs_change_pp": 5.402277581066522,
+  "share_answer_changed": 0.4363625104490919,
+  "n_households": 2859
+ }
+}
