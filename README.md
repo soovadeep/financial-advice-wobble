@@ -80,3 +80,23 @@ Reading: what an adviser asks matters more than how it picks questions. Question
 - Demographics alone predict more than the self-report does, mostly because wealth drives whether a household owns stocks at all.
 
 Reading: this backs "keep the questionnaire" on real money. Caveats: holdings reflect wealth, access and inertia as well as preference, the SCF has no lottery or scenario questions to compare against, and only implicate 1 is used (results across all five implicates should be similar but are not pooled).
+
+## Adaptive money questions pilot (conference-paper extension)
+
+`python3 adaptive_money_pilot.py` (under a minute) tests the adaptive version of the scenario test on a nine-question money bank: the fund choice, the 100,000 investment offer, likelihood of putting income into a growth fund, a conservative stock or government bonds, and likelihood of betting a day's income on horses, poker or sports or a week's income at a casino (the outcome's own item is left out of each bank). Answers feed a one-factor graded response model; question rules are the information rule, an outcome-focused rule, one fixed order (items by prior-averaged information) and random order, each with and without the self-report prior. The reading rule was fixed before the first run: it passes if the information rule with the self-report prior, after three questions, comes within 0.01 AUC of logistic regression on all nine items plus the self-ratings, and the fixed order does not.
+
+| AUC | Stock buying (real, 43 of 1,320) | Fund choice (1,505) |
+|---|---|---|
+| All nine items + self-ratings, logistic (benchmark) | 0.892 | 0.712 |
+| Self-ratings alone, logistic | 0.888 | 0.700 |
+| First three fixed-order items + self-ratings, logistic | **0.898** | **0.709** |
+| Information rule, 3 questions, self-report prior (model) | 0.820 | 0.581 |
+| Fixed order, 3 questions, self-report prior (model) | 0.820 | 0.579 |
+| Self-report prior, no questions (model) | 0.875 | 0.665 |
+
+- **Verdict: FAIL** on both outcomes, for two separate reasons.
+- Adaptivity buys nothing here: the information rule asks the same three questions as the fixed order (conservative stock, government bonds, growth fund), so the difference at three questions is 0.000 (stock) and 0.002 (−0.004 to 0.009, fund). With nine questions, three of which carry most of the information, there is nothing to adapt.
+- Three questions are enough: those three plus the self-ratings in a plain logistic regression match all nine plus the self-ratings (stock +0.006, −0.003 to 0.018; fund −0.002, −0.016 to 0.011).
+- The one-factor answer model loses information. Passing the answers through a single risk attitude scores 0.07 to 0.13 AUC below the logistic benchmark, and the answers even dilute the self-report prior (0.875 with no questions, about 0.82 after them, for stock buying). The bank is not one-dimensional: the investing items (where bonds load with stocks, so they measure willingness to invest rather than risk) separate from the gambling items.
+
+Reading: an adviser does well with the questionnaire plus three fixed money questions about investing. Adaptive selection needs a bank where different people need different questions, and an answer model with at least two dimensions in which the self-report enters as its own input rather than only as a prior. Basel–Berlin cannot test that; the paper needs data with many more money questions per person.
