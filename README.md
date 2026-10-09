@@ -1,0 +1,37 @@
+# Basel–Berlin replay
+
+Question: on real people with real stakes, does the self-reported risk rating still improve prediction once a question rule has asked a few good questions?
+
+Run it with `python3 basel_berlin_replay.py` (needs numpy, takes about a minute and a half). On the first run it downloads three files from the Basel–Berlin Risk Study on OSF ([osf.io/rce7g](https://osf.io/rce7g), CC-BY 4.0) into `data/`, which is not committed. Cite Frey et al. (2017, Science Advances) and Pedroni et al. (2017, Nature Human Behaviour) when using the data.
+
+## Setup
+
+- 1,505 people with all 66 price-list choices and both SOEP self-ratings (general, and financial matters, 0–10). The 66 choices are the Holt–Laury list plus six lists that vary the gains, losses or probabilities of one lottery against a fixed reference lottery, all incentivized.
+- Choice model: CARA expected utility on outcomes scaled by each list's largest absolute outcome, a logistic choice rule with one temperature for the Holt–Laury list and one for the other six, and a lapse rate. Temperatures and lapse are chosen by training marginal likelihood.
+- Priors on the risk parameter: a population prior estimated by EM on a grid, and one prior per self-rating level, shrunk toward the population prior.
+- For each test person a mutual-information rule picks k of their 66 choices one at a time, and the other 66 − k are predicted. 5-fold cross-fitting by person, 95% bootstrap intervals over people.
+- Arms: each prior picks its own questions (`own`, primary); both priors see the questions the no-report arm picked (`shared`); both see the same random questions (`random`).
+- The reading rule was fixed in the script header before the first run: the claim holds if the upper 95% bound of the self-report's gain at k = 5 is below 0.01 nats per held-out choice.
+
+## Results
+
+Mean log loss per held-out choice (lower is better), `own` arm:
+
+| k questions | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| Without self-report | 0.466 | 0.435 | 0.420 | 0.413 | 0.408 | 0.406 |
+| With general self-rating | 0.465 | 0.435 | 0.417 | 0.410 | 0.407 | 0.404 |
+| With financial self-rating | 0.465 | 0.434 | 0.418 | 0.412 | 0.407 | 0.405 |
+
+- **Verdict: HOLDS** for both self-ratings. The general rating's gain at k = 5 is 0.0025 nats (95% interval 0.0007 to 0.0046), and the financial rating's is 0.0012 (−0.0010 to 0.0033), both under the 0.01 bar.
+- Five questions cut log loss by 0.060 nats (13%). The general self-rating, with no questions asked, cuts it by 0.0014 nats (0.3%), so on these choices one question is worth more than the questionnaire.
+- When both priors see the same questions (`shared`, `random`), the self-report's gain is indistinguishable from zero from k = 1 on. The small gain in the `own` arm comes from the self-report steering which questions get asked, not from its prediction.
+- Full tables and intervals are in `basel-berlin-results.json`.
+
+## Reading
+
+The claim passes, but for a reason that limits what it shows. The self-ratings barely predict lottery choices even before any question is asked (Spearman correlation with each person's share of risky choices: 0.13 general, 0.11 financial), which matches Frey et al.'s finding that self-reports and lottery measures share little. So this replay cannot separate "good questions make the questionnaire redundant" from "the questionnaire never predicted lottery choices".
+
+The stronger test uses an outcome the self-report is known to predict: the study's real-world risk behaviours, or holdings in the Survey of Consumer Finances. If five lottery answers predict real-world financial risk-taking as well as the self-rating does, the headline holds. If the self-rating wins there, the honest framing becomes "questions and questionnaires measure different things".
+
+Caveats: held-out choices sit in the same seven price lists as the asked ones, which makes prediction easier than predicting a new kind of decision; one utility family; the question rule can only choose among questions people actually answered.
