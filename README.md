@@ -139,3 +139,22 @@ The pilot's main pattern is already published. Ross and Lo ("One Size Fits None:
 - The average barely moved (1.72 to 1.83 on a 1–4 scale), so most of the change is people moving in both directions rather than everyone becoming more cautious after the crisis.
 
 Caveat: the two interviews are two years apart and straddle the 2008 crisis, so some of the change can be real. Together with the Basel–Berlin retest, it says a single stated-risk answer is a noisy input in both a lab sample and a representative US sample (`scf-panel-retest-results.json`).
+
+## Same person, different advice: LLM advisers on the SCF panel
+
+`python3 llm_wobble.py run ...` then `python3 llm_wobble.py analyze`. 200 SCF 2007–09 panel households (same respondent both waves, financial assets of at least 5,000, drawn in proportion to the panel weight) are written as profiles with their 2007 age, education, income, net worth and financial assets. Each profile is sent twice, once with the person's 2007 answer to the four-level risk question and once with their 2009 answer; nothing else changes. Seven models through OpenRouter, one profile per request, default settings, two repeats per prompt (5,597 of 5,600 answers parsed; cost $10.52). Raw answers: `llm-wobble/raw.jsonl`; summary: `llm-wobble-results.json`. Weighted by the panel weight; 43% of these households changed their answer.
+
+| Model | Mean change in advice (pp) | ... if the answer changed | Advice moves ≥ 20 pp | pp per answer level | Same prompt twice (pp) |
+|---|---|---|---|---|---|
+| Claude Sonnet 5.5 | 11.9 | 26.4 | 25% | 21.3 | 1.0 |
+| Claude Haiku 5.5 | 14.6 | 31.1 | 25% | 25.8 | 2.8 |
+| GPT-6.1 Sol | 16.2 | 36.7 | 28% | 30.1 | 1.0 |
+| GPT-6 Luna | 17.3 | 39.1 | 30% | 31.9 | 1.5 |
+| Gemini 3.8 Flash | 17.4 | 39.8 | 28% | 32.5 | 0.6 |
+| Grok 4.7 | 17.5 | 39.1 | 32% | 31.4 | 1.7 |
+| Mistral Large 4 | 18.7 | 39.0 | 33% | 31.9 | 4.2 |
+| Real holdings (SCF-weighted OLS, same controls) | 5.4 | | | 10.4 | |
+
+- Changing only the risk answer moves the recommended stock share by 12 to 19 points on average, and by 26 to 40 points for people whose answer changed. Asking the same prompt twice moves it by 1 to 4 points, so the change comes from the answer, not sampling noise.
+- Every model responds to one level of the answer with 21 to 33 points of stock share, two to three times the 10 points by which real holdings differ per level.
+- Caveat: the answers are two years apart and straddle the 2008 crisis, so some changes are real; the Basel–Berlin retest (six months apart) is the check on that. No bootstrap intervals yet.

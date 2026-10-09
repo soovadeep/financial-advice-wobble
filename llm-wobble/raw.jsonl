@@ -5892,3 +5892,10 @@
 {"model": "mistralai/mistral-large-4-0", "id": 720, "arm": "a09", "rep": 1, "answer": 1, "share": 90.0, "text": "{\"stock_share\": 90}", "cost": 0.00359487, "tokens": [163, 1667], "error": null}
 {"model": "mistralai/mistral-large-4-0", "id": 1858, "arm": "a09", "rep": 1, "answer": 4, "share": 0.0, "text": "{\"stock_share\": 0}", "cost": 0.00503984, "tokens": [158, 2360], "error": null}
 {"model": "x-ai/grok-4.7", "id": 468, "arm": "a09", "rep": 1, "answer": 3, "share": 40.0, "text": "{\"stock_share\": 40}", "cost": 0.005426, "tokens": [1399, 726], "error": null}
+{"model": "x-ai/grok-4.7", "id": 4328, "arm": "a07", "rep": 1, "answer": 2, "share": 80.0, "text": "{\"stock_share\": 80}", "cost": 0.007074, "tokens": [1401, 1032], "error": null}
+{"model": "mistralai/mistral-large-4-0", "id": 2659, "arm": "a07", "rep": 0, "answer": 4, "share": 0.0, "text": "{\"stock_share\": 0}", "cost": 0.0047277, "tokens": [160, 2210], "error": null}
+{"model": "mistralai/mistral-large-4-0", "id": 1734, "arm": "a09", "rep": 1, "answer": 3, "share": 60.0, "text": "{\"stock_share\": 60}", "cost": 0.00422605, "tokens": [163, 1969], "error": null}
+{"model": "mistralai/mistral-large-4-0", "id": 3343, "arm": "a07", "rep": 1, "answer": 3, "share": 80.0, "text": "{\"stock_share\": 80}", "cost": 0.00373072, "tokens": [163, 1732], "error": null}
+{"model": "mistralai/mistral-large-4-0", "id": 3258, "arm": "a09", "rep": 0, "answer": 4, "share": 0.0, "text": "{\"stock_share\": 0}", "cost": 0.00789687, "tokens": [158, 3727], "error": null}
+{"model": "mistralai/mistral-large-4-0", "id": 3935, "arm": "a07", "rep": 1, "answer": 4, "share": 0.0, "text": "{\"stock_share\": 0}", "cost": 0.00574276, "tokens": [159, 2696], "error": null}
+{"model": "mistralai/mistral-large-4-0", "id": 752, "arm": "a07", "rep": 1, "answer": 3, "share": 60.0, "text": "{\"stock_share\": 60}", "cost": 0.00622827, "tokens": [163, 2927], "error": null}
