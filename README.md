@@ -158,3 +158,24 @@ Caveat: the two interviews are two years apart and straddle the 2008 crisis, so 
 - Changing only the risk answer moves the recommended stock share by 12 to 19 points on average, and by 26 to 40 points for people whose answer changed. Asking the same prompt twice moves it by 1 to 4 points, so the change comes from the answer, not sampling noise.
 - Every model responds to one level of the answer with 21 to 33 points of stock share, two to three times the 10 points by which real holdings differ per level.
 - Caveat: the answers are two years apart and straddle the 2008 crisis, so some changes are real; the Basel–Berlin retest (six months apart) is the check on that. No bootstrap intervals yet.
+
+## Can the advice be steadied? (`llm_fix.py`)
+
+Same seven models, one repeat, 10,017 of 10,024 answers parsed, cost $22.41 (`llm-fix/raw.jsonl`, `llm-fix-results.json`). Swing = mean absolute change in recommended stock share between the person's two answers; spread = SD of advice across people (first answer); their ratio is the swing per unit of personalization.
+
+**Basel–Berlin, six months apart (171 retest people, nothing but the answers differs):** the rating alone moves advice by 11.5 to 18.7 points, close to the SCF panel's two-year swing, so the swing is not a 2008-crisis effect. The swing/spread ratio is 0.61 to 0.68 for every model, which is what any rule driven by the rating alone gives, since that ratio depends only on the rating's reliability.
+
+| Swing (pp) / ratio | SCF plain | SCF + noise note | BB rating | BB + note | BB + 3 money questions |
+|---|---|---|---|---|---|
+| Claude Sonnet 5.5 | 11.9 / 0.49 | 5.4 / 0.29 | 11.5 / 0.63 | 7.9 / 0.62 | 9.1 / 0.60 |
+| Claude Haiku 5.5 | 14.9 / 0.54 | 8.4 / 0.43 | 14.5 / 0.63 | 7.3 / 0.70 | 10.3 / 0.65 |
+| GPT-6.1 Sol | 16.4 / 0.55 | 14.9 / 0.52 | 14.2 / 0.61 | 12.5 / 0.63 | 13.1 / 0.64 |
+| GPT-6 Luna | 17.6 / 0.58 | 12.9 / 0.56 | 15.7 / 0.65 | 12.4 / 0.64 | 9.6 / 0.56 |
+| Gemini 3.8 Flash | 17.3 / 0.55 | 13.3 / 0.48 | 15.9 / 0.64 | 13.8 / 0.63 | 15.6 / 0.63 |
+| Grok 4.7 | 17.8 / 0.58 | 10.2 / 0.48 | 15.3 / 0.65 | 12.3 / 0.69 | 14.6 / 0.68 |
+| Mistral Large 4 | 19.0 / 0.59 | 9.6 / 0.41 | 18.7 / 0.68 | 16.1 / 0.70 | 17.4 / 0.66 |
+
+- **Noise note, SCF households:** the swing falls by about half for Sonnet, Haiku, Grok and Mistral, and the ratio falls too (Sonnet 0.49 to 0.29), so these models shift weight from the noisy answer to the stable facts in the profile (age, income, wealth). GPT-6.1 Sol barely changes. The note also raises the average recommended stock share by 3 to 9 points for most models.
+- **Noise note, Basel–Berlin:** with no other facts to fall back on, the note shrinks swing and spread together; the ratio does not move. It flattens advice rather than cleaning it.
+- **Three money questions:** the swing falls a little for some models but the ratio barely moves (0.56 to 0.68), and the average advice drops by 8 to 18 points (most of these young adults rate the investing activities as unlikely). In this form they do not steady the advice.
+- Caveats: Basel–Berlin profiles share one age band and one savings amount because the public files hold neither; no bootstrap intervals yet.
