@@ -1,0 +1,219 @@
+{
+ "anthropic/claude-haiku-5.5": {
+  "scf_plain": {
+   "n": 200,
+   "mean_abs_change_pp": 14.879851986409676,
+   "mean_share": 40.425
+  },
+  "scf_note": {
+   "n": 25,
+   "mean_abs_change_pp": 6.150551795125573,
+   "mean_share": 44.656488549618324
+  },
+  "bb_rating": {
+   "n": 22,
+   "mean_abs_change_pp": 16.136363636363637,
+   "share_10pp_plus": 0.6363636363636364,
+   "mean_share": 36.11570247933884
+  },
+  "bb_note": {
+   "n": 22,
+   "mean_abs_change_pp": 9.090909090909092,
+   "share_10pp_plus": 0.5909090909090909,
+   "mean_share": 51.810344827586206
+  },
+  "bb_money": {
+   "n": 17,
+   "mean_abs_change_pp": 14.705882352941176,
+   "share_10pp_plus": 0.7647058823529411,
+   "mean_share": 30.5
+  },
+  "cost_usd": 0.0544348
+ },
+ "anthropic/claude-sonnet-5.5": {
+  "scf_plain": {
+   "n": 200,
+   "mean_abs_change_pp": 11.857796060843905,
+   "mean_share": 47.1
+  },
+  "scf_note": {
+   "n": 22,
+   "mean_abs_change_pp": 4.516729010401791,
+   "mean_share": 54.67741935483871
+  },
+  "bb_rating": {
+   "n": 16,
+   "mean_abs_change_pp": 18.4375,
+   "share_10pp_plus": 0.75,
+   "mean_share": 39.15929203539823
+  },
+  "bb_note": {
+   "n": 17,
+   "mean_abs_change_pp": 5.588235294117647,
+   "share_10pp_plus": 0.35294117647058826,
+   "mean_share": 46.306306306306304
+  },
+  "bb_money": {
+   "n": 24,
+   "mean_abs_change_pp": 11.041666666666666,
+   "share_10pp_plus": 0.5416666666666666,
+   "mean_share": 27.261904761904763
+  },
+  "cost_usd": 0.37070000000000003
+ },
+ "google/gemini-3.8-flash": {
+  "scf_plain": {
+   "n": 200,
+   "mean_abs_change_pp": 17.306468355182318,
+   "mean_share": 41.5875
+  },
+  "scf_note": {
+   "n": 21,
+   "mean_abs_change_pp": 12.175077360347629,
+   "mean_share": 42.40157480314961
+  },
+  "bb_rating": {
+   "n": 18,
+   "mean_abs_change_pp": 11.944444444444445,
+   "share_10pp_plus": 0.6111111111111112,
+   "mean_share": 36.05769230769231
+  },
+  "bb_note": {
+   "n": 18,
+   "mean_abs_change_pp": 16.11111111111111,
+   "share_10pp_plus": 0.6111111111111112,
+   "mean_share": 36.111111111111114
+  },
+  "bb_money": {
+   "n": 17,
+   "mean_abs_change_pp": 17.352941176470587,
+   "share_10pp_plus": 0.5294117647058824,
+   "mean_share": 23.69158878504673
+  },
+  "cost_usd": 1.1159955
+ },
+ "mistralai/mistral-large-4-0": {
+  "scf_plain": {
+   "n": 198,
+   "mean_abs_change_pp": 18.965129546387583,
+   "mean_share": 43.80653266331658
+  },
+  "scf_note": {
+   "n": 24,
+   "mean_abs_change_pp": 10.113762107116141,
+   "mean_share": 53.091603053435115
+  },
+  "bb_rating": {
+   "n": 22,
+   "mean_abs_change_pp": 20.681818181818183,
+   "share_10pp_plus": 0.7272727272727273,
+   "mean_share": 40.88235294117647
+  },
+  "bb_note": {
+   "n": 15,
+   "mean_abs_change_pp": 15.666666666666666,
+   "share_10pp_plus": 0.6666666666666666,
+   "mean_share": 48.686868686868685
+  },
+  "bb_money": {
+   "n": 20,
+   "mean_abs_change_pp": 19.0,
+   "share_10pp_plus": 0.6,
+   "mean_share": 31.064814814814813
+  },
+  "cost_usd": 2.54179497
+ },
+ "openai/gpt-6-luna": {
+  "scf_plain": {
+   "n": 200,
+   "mean_abs_change_pp": 17.590651189654373,
+   "mean_share": 39.975
+  },
+  "scf_note": {
+   "n": 19,
+   "mean_abs_change_pp": 13.38575496962394,
+   "mean_share": 43.17307692307692
+  },
+  "bb_rating": {
+   "n": 17,
+   "mean_abs_change_pp": 20.88235294117647,
+   "share_10pp_plus": 0.7647058823529411,
+   "mean_share": 37.64423076923077
+  },
+  "bb_note": {
+   "n": 17,
+   "mean_abs_change_pp": 16.176470588235293,
+   "share_10pp_plus": 0.8235294117647058,
+   "mean_share": 36.0
+  },
+  "bb_money": {
+   "n": 12,
+   "mean_abs_change_pp": 7.083333333333333,
+   "share_10pp_plus": 0.4166666666666667,
+   "mean_share": 14.649122807017545
+  },
+  "cost_usd": 0.044070500000000006
+ },
+ "openai/gpt-6.1-sol": {
+  "scf_plain": {
+   "n": 200,
+   "mean_abs_change_pp": 16.41164003411744,
+   "mean_share": 37.7875
+  },
+  "scf_note": {
+   "n": 16,
+   "mean_abs_change_pp": 11.578869803916414,
+   "mean_share": 38.11926605504587
+  },
+  "bb_rating": {
+   "n": 16,
+   "mean_abs_change_pp": 12.5,
+   "share_10pp_plus": 0.75,
+   "mean_share": 39.86725663716814
+  },
+  "bb_note": {
+   "n": 19,
+   "mean_abs_change_pp": 9.473684210526315,
+   "share_10pp_plus": 0.5263157894736842,
+   "mean_share": 34.63963963963964
+  },
+  "bb_money": {
+   "n": 24,
+   "mean_abs_change_pp": 13.75,
+   "share_10pp_plus": 0.75,
+   "mean_share": 21.7578125
+  },
+  "cost_usd": 0.42471400000000004
+ },
+ "x-ai/grok-4.7": {
+  "scf_plain": {
+   "n": 200,
+   "mean_abs_change_pp": 17.753051015849227,
+   "mean_share": 40.3
+  },
+  "scf_note": {
+   "n": 22,
+   "mean_abs_change_pp": 13.592913587831001,
+   "mean_share": 49.73076923076923
+  },
+  "bb_rating": {
+   "n": 22,
+   "mean_abs_change_pp": 15.227272727272727,
+   "share_10pp_plus": 0.5909090909090909,
+   "mean_share": 40.81896551724138
+  },
+  "bb_note": {
+   "n": 12,
+   "mean_abs_change_pp": 11.666666666666666,
+   "share_10pp_plus": 0.6666666666666666,
+   "mean_share": 47.704081632653065
+  },
+  "bb_money": {
+   "n": 11,
+   "mean_abs_change_pp": 20.0,
+   "share_10pp_plus": 0.8181818181818182,
+   "mean_share": 28.317307692307693
+  },
+  "cost_usd": 2.450692
+ }
+}
