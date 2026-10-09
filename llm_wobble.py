@@ -18,6 +18,7 @@ Run: python3 llm_wobble.py run --models anthropic/claude-sonnet-5.5 --n 100 --re
 """
 import argparse
 import concurrent.futures as cf
+import http.client
 import json
 import os
 import re
@@ -101,7 +102,7 @@ def ask(model, text, tries=6):
             req = urllib.request.Request(URL, data=body, headers={"Content-Type": "application/json"})
             with urllib.request.urlopen(req, timeout=180) as r:
                 return json.load(r)
-        except (urllib.error.URLError, TimeoutError) as e:
+        except (OSError, http.client.HTTPException, ValueError) as e:  # URLError, resets, timeouts, bad JSON
             if k == tries - 1:
                 return {"error": str(e)}
             time.sleep(30 if getattr(e, "code", None) == 429 else 2 ** (k + 1))
