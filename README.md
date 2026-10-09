@@ -49,3 +49,18 @@ Caveats: held-out choices sit in the same seven price lists as the asked ones, w
 Out-of-sample AUC. The self-ratings beat the lottery answers on every outcome, with 95% intervals well clear of zero (`outcome-results.json`). Adding lottery answers to the self-ratings changes AUC by at most 0.010, an interval that includes zero.
 
 So on real data the simulation headline does not hold for lottery questions: for financial decisions the questionnaire carries the information, and lottery choices, even all 66 of them, add nothing to it. The simulation's designed questions were portfolio comparisons rather than abstract lotteries, so this result does not test them directly; it shows that what the questions are about matters more than how they are chosen.
+
+## Scenario test: questions about money instead of lotteries
+
+`python3 scenario_test.py` repeats the comparison with five hypothetical finance questions in place of the lotteries: the retirement fund choice, the 100,000 investment offer, and how likely the person is to put part of their income into a growth fund, a conservative stock or government bonds. The speculative-stock likelihood item is left out of the main set for the stock outcome because it nearly restates it.
+
+| Outcome (AUC) | Self-ratings | 5 lottery answers | 5 finance questions | Self + finance questions |
+|---|---|---|---|---|
+| Bought a speculative stock in the past year (real, 43 of 1,320) | 0.888 | 0.399 | 0.816 | 0.892 |
+| Picks the 45% equity fund (other four finance questions plus the speculative-stock item) | 0.700 | 0.534 | 0.664 | **0.721** |
+
+- Finance questions carry most of the information that lottery questions miss: on real stock buying they reach 0.816 against 0.399 for lotteries.
+- The self-ratings are still the best single input (finance questions trail them by 0.072 on stock buying, interval −0.143 to −0.011).
+- Together they do best. For the fund choice the gain over the self-ratings alone is 0.022 (0.006 to 0.037); for stock buying log loss falls from 0.103 to 0.096, though the AUC gain's interval includes zero.
+
+Reading: what an adviser asks matters more than how it picks questions. Questions about money decisions add to the questionnaire; lottery questions do not. Caveats: the sample is adults recruited in Basel and Berlin, only 43 people bought a speculative stock, the finance questions here are a fixed set rather than adaptively chosen, and three of them are themselves likelihood ratings.
