@@ -129,3 +129,13 @@ The pilot's main pattern is already published. Ross and Lo ("One Size Fits None:
 - The financial risk rating has a retest correlation of 0.54; a third of people move by two points or more, and one in six by three or more. The general rating is steadier (0.71).
 - At the LLMs' sensitivity, that change alone moves the same person's recommended stock share by 5.9 and 7.4 percentage points on average, by 10 points or more for 17% and 34% of people, and by 13.5 and 16.7 points at the 90th percentile. At the sensitivity of real holdings the same change moves the share by 2.2 points.
 - An average of the three investing money questions is steadier than the financial rating (retest correlation 0.70), and averaging them with the rating gives 0.69. Asking a few money questions alongside the rating would cut that noise, though not remove it.
+
+### SCF panel retest
+
+`python3 scf_panel_retest.py` (downloads the SCF 2007–09 panel into `data/`, about a minute) checks the same question on a national sample. The SCF asked its four-level risk question (from "not willing to take any financial risk" to "take substantial financial risks") in 2007 and again in 2009. Among 3,712 households where the same person answered both times, with the panel weights:
+
+- The retest correlation is 0.47 (95% interval 0.44 to 0.50), lower than the Basel–Berlin financial rating's 0.54 on a 0–10 scale.
+- 41% of people chose a different level the second time, and 7.5% moved two or more of the four levels.
+- The average barely moved (1.72 to 1.83 on a 1–4 scale), so most of the change is people moving in both directions rather than everyone becoming more cautious after the crisis.
+
+Caveat: the two interviews are two years apart and straddle the 2008 crisis, so some of the change can be real. Together with the Basel–Berlin retest, it says a single stated-risk answer is a noisy input in both a lab sample and a representative US sample (`scf-panel-retest-results.json`).
