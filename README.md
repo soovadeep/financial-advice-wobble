@@ -122,7 +122,7 @@ Reading: the F1 claim holds in this pilot. LLM advisers lean on the stated risk 
 
 ### Prior work and the retest check
 
-The pilot's main pattern is already published. Ross and Lo ("One Size Fits None: Heuristic Collapse in LLM Investment Advice", arXiv 2604.23837) find that frontier LLMs set allocations largely from self-reported risk tolerance, and they cite Fieberg et al. (2025) for the same pattern across more models. Chen, de Silva, Choukhmane and coauthors ("AI Financial Advice: Supply, Demand, and Life Cycle Implications", arXiv 2608.01607) compare LLM advice with life-cycle benchmarks. What this folder adds is measurement on real people: how much the rating actually predicts holdings (SCF), and how much it changes when the same person answers twice.
+The pilot's main pattern is already published. Ross and Lo ("One Size Fits None: Heuristic Collapse in LLM Investment Advice", arXiv 2604.23837) find that frontier LLMs set allocations largely from self-reported risk tolerance, and they cite Fieberg et al. (2025) for the same pattern across more models. Choukhmane, de Silva and coauthors ("AI Financial Advice: Supply, Demand, and Life Cycle Implications", arXiv 2608.01607) compare LLM advice with life-cycle benchmarks. What this folder adds is measurement on real people: how much the rating actually predicts holdings (SCF), and how much it changes when the same person answers twice.
 
 `python3 rating_retest.py` uses the Berlin retest subsample of the Basel–Berlin study (109 people, downloaded from OSF into `data/retest_berlin/`).
 
