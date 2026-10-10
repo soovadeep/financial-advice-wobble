@@ -176,3 +176,15 @@ household bootstrap draws, as above.
 | Grok 4.7 | 17.1 | 16.8 | 17.6 | 17.6 | 15.3 | 6.3 |
 | Mistral Large 4 | 18.2 | 19.2 | 20.5 | 19.6 | 16.3 | 7.8 |
 | Real holdings | | | | | | 0.9 |
+
+## Who bears the wobble (`who_bears.py`)
+
+Swing by 2007 household group on the 800 profiles (each household's swing averaged over the seven models; 95%
+bootstrap intervals), and the share of all 2,859 panel households in the group whose answer changed (panel-weighted).
+
+- **Net worth:** bottom third 17.1 pp [14.2, 19.9], 48% changed; top third 11.2 pp [9.3, 13.2], 40% changed.
+- **Age:** under 40 20.4 pp [16.9, 24.2], 53% changed; 60 and over 10.0 pp [8.0, 11.9], 34% changed.
+- **Income:** weaker (bottom 14.6, middle 15.5, top 12.4). **Education:** no monotone pattern.
+- Among households whose answer changed, a one-level change moves advice by about 32 pp for the bottom wealth third
+  and the under-40s, against 24 to 26 pp for the top third and the over-60s, although the size of the answer change
+  is the same (1.1 to 1.2 levels). The models lean more on the single answer for younger and less wealthy clients.
