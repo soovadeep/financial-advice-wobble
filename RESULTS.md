@@ -152,7 +152,7 @@ household bootstrap draws, as above.
 - **Headline on 800 households** (`error_bars.py` block `wobble_scf_800`, `benchmark.py` block `scf_800`; the
   200 use their first repeat so every household has one answer per arm). Swing 10.5 to 16.3 pp, 24 to 35 pp when
   the answer changed, 23 to 35% of households moved 20 pp or more, 19.5 to 28.5 pp per level = 1.9 to 2.7 times
-  real holdings. Benchmark swing 3.3 to 4.8 pp (4.9 to 7.2 at ρ = 0.6); observed swing is 3.1 to 3.4 times the
+  real holdings. Benchmark swing 3.3 to 4.8 pp (4.9 to 7.2 at ρ = 0.6); observed swing is 3.0 to 3.4 times the
   benchmark; swing/spread ratio 0.43 to 0.52 plain vs 0.17 to 0.24 benchmark. The noise-note comparisons stay on
   the first 200 (the 600 were asked the plain prompt only).
 - **600 more households**, drawn from the rest of the panel the same way (PPS by panel weight, seed 2028).
@@ -161,10 +161,11 @@ household bootstrap draws, as above.
   sat at the high end; the ranking and the gap to holdings are unchanged.
 - **Response curves**: 100 SCF 2022 households (financial assets ≥ $5,000, PPS by weight, seed 2029), each
   described at every answer 0 to 10 to the 0–10 risk question, other facts fixed. Advice rises 5.3 (Claude Haiku
-  5.5) to 7.8 (Mistral Large 4) pp per point, nearly linearly up to 9, spanning 50 to 79 pp. At an answer of 0,
+  5.5) to 7.8 (Mistral Large 4) pp per point, nearly linearly through the middle of the scale and flattening at the top; advice at 10 is 48 to 72 pp above
+  advice at 0 (51 to 74 pp from lowest to highest point). At an answer of 0,
   GPT-6.1 Sol and Gemini 3.8 Flash give every client 0% stocks whatever their age or wealth. Real SCF 2022
   households: 0.9 pp of equity share per point with the same facts controlled; the raw mean rises from 16% (0)
-  to 43% (7) and falls to 31% at 10. For the same 100 households, a panel-weighted regression of equity share on
+  to 43% (7) and falls to 31% at 10. For the same 100 households, a survey-weighted regression of equity share on
   answer dummies plus the facts implies 26% to 37% across the whole scale (`same_facts_by_answer`; this is the
   orange line in the paper's response-curve figure).
 
