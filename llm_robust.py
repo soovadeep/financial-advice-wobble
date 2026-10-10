@@ -326,7 +326,16 @@ def holdings_curve():
     X = np.column_stack([np.ones(len(d)), d.risk10, d.AGE, d.age2, d.linc, d.lnw, d.EDCL, np.sign(d.FIN) * np.log1p(np.abs(d.FIN))])
     sw = np.sqrt(wt)[:, None]
     b = np.linalg.lstsq(X * sw, y * sw[:, 0], rcond=None)[0]
-    return {"mean_by_answer": means, "pp_per_point": float(b[1]), "n_households": int(len(d))}
+    # Same comparison as the models: the 100 curve households keep their own facts and only the answer moves.
+    # Weighted OLS of equity share on answer dummies plus the facts, predicted at each answer and averaged.
+    facts = lambda e: np.column_stack([e.AGE, e.age2, e.linc, e.lnw, e.EDCL, np.sign(e.FIN) * np.log1p(np.abs(e.FIN))])
+    dummies = lambda r: np.column_stack([(r == k).astype(float) for k in range(11)])
+    Xd = np.column_stack([dummies(d.risk10.values), facts(d)])
+    bd = np.linalg.lstsq(Xd * sw, y * sw[:, 0], rcond=None)[0]
+    cp = d[d.YY1.isin({p["id"] for p in curve_profiles()})]
+    fixed = {k: float(np.mean(bd[k] + facts(cp) @ bd[11:])) for k in range(11)}
+    return {"mean_by_answer": means, "same_facts_by_answer": fixed, "pp_per_point": float(b[1]),
+            "n_households": int(len(d))}
 
 
 def fmt(s, p=1):
