@@ -17,6 +17,10 @@ averaged, giving 171 people. In the fix comparisons a household or person is kep
 compared has both answers (198 to 200 SCF households, 171 people), so that differences are paired; llm_fix.py
 uses whatever each condition has, which moves a few estimates by under 0.1 pp.
 
+The block wobble_scf_800 repeats the main wobble statistics on 800 panel households: the 200 above (first
+repeat only, so that every household has one answer per arm) plus the 600 drawn the same way by llm_robust.py
+(llm-robust/raw.jsonl, experiment "more"). It uses its own bootstrap draws, so the other blocks are unchanged.
+
 Run: python3 error_bars.py   (writes error-bars-results.json)
 """
 import json
@@ -26,6 +30,7 @@ import numpy as np
 import pandas as pd
 
 import llm_fix as fx
+import llm_robust as lr
 import llm_wobble as w
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -120,6 +125,34 @@ def holdings_boot(rng):
             boot[:, 0])
 
 
+def scf_wobble_800(r, d, hold, hold_boot, rng):
+    """Swing, swing if the answer changed, share moved 20 pp or more, pp per level and amplification over real
+    holdings, on 800 households with one answer per arm; plain means."""
+    ids = [p["id"] for p in w.profiles(200)] + [p["id"] for p in lr.more_profiles()]
+    m6 = pd.DataFrame([x for x in lr.records() if x["exp"] == "more" and x.get("share") is not None])
+    allr = pd.concat([r[r.rep == 0][["model", "id", "arm", "share"]], m6[["model", "id", "arm", "share"]]])
+    moved = (d.loc[ids, "RISK09"] - d.loc[ids, "RISK07"]).values.astype(float)
+    idx = rng.integers(0, len(ids), (B, len(ids)))
+    res = {}
+    for m, g in allr.groupby("model"):
+        t = g.pivot_table(index="id", columns="arm", values="share").reindex(ids)
+        ok = t.notna().all(axis=1).values
+        diff = np.where(ok, t.a09.values - t.a07.values, 0.0)
+        one = ok.astype(float)
+        D, M, W = diff[idx], moved[idx], one[idx]
+        sl, slb = slope(moved, -diff, one), slope(M, -D, W)
+        stat = {
+            "swing_pp": (wm(np.abs(diff), one), wm(np.abs(D), W)),
+            "swing_if_answer_changed_pp": (wm(np.abs(diff), one * (moved != 0)), wm(np.abs(D), W * (M != 0))),
+            "share_20pp_plus": (wm(np.abs(diff) >= 20, one), wm(np.abs(D) >= 20, W)),
+            "pp_per_level": (sl, slb),
+            "amplification_vs_holdings": (sl / hold["pp_per_level"]["est"], slb / hold_boot),
+        }
+        res[m] = {k: summ(*v) for k, v in stat.items()}
+        res[m]["n"] = int(ok.sum())
+    return res
+
+
 def pair_stats(a, b, wv):
     """Swing (weighted by wv), unweighted spread (SD of the first answer's advice, ddof 1), their ratio and the
     mean advice, along the last axis."""
@@ -205,7 +238,8 @@ def main():
         s_boot = slope(moved[idx_scf], -diff[idx_scf], wv[idx_scf])
         wob[m]["unweighted"]["amplification_vs_holdings"] = summ(s_est / hold["pp_per_level"]["est"], s_boot / hold_boot)
     out = {"bootstrap_draws": B, "seed": SEED, "wobble_scf": wob, "real_holdings": hold,
-           "fixes": fixes(r, f, d, ids, idx_scf, bb_ids, idx_bb)}
+           "fixes": fixes(r, f, d, ids, idx_scf, bb_ids, idx_bb),
+           "wobble_scf_800": scf_wobble_800(r, d, hold, hold_boot, np.random.default_rng(SEED + 800))}
     with open(os.path.join(HERE, "error-bars-results.json"), "w") as fh:
         json.dump(out, fh, indent=1)
     show(out)
@@ -222,6 +256,10 @@ def show(out):
         u = v["unweighted"]
         print(f"{m:32s} {fmt(u['swing_pp']):20s} {fmt(u['swing_if_answer_changed_pp']):20s} {fmt(u['pp_per_level']):20s} "
               f"{fmt(v['same_prompt_twice_pp']):18s} {fmt(u['amplification_vs_holdings']):16s}")
+    print("\nSCF panel wobble, 800 households (one answer per arm)")
+    for m, u in out["wobble_scf_800"].items():
+        print(f"{m:32s} {fmt(u['swing_pp']):20s} {fmt(u['swing_if_answer_changed_pp']):20s} {fmt(u['pp_per_level']):20s} "
+              f"{'':18s} {fmt(u['amplification_vs_holdings']):16s}  20pp+ {u['share_20pp_plus']['est']:.2f} n {u['n']}")
     h = out["real_holdings"]
     print(f"{'real holdings':32s} {fmt(h['swing_pp']):20s} {'':20s} {fmt(h['pp_per_level']):20s}")
     print("\nFixes: swing/spread ratio, and change vs base (unweighted)")
