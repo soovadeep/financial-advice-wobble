@@ -39,6 +39,7 @@ Run: python3 benchmark.py   (writes benchmark-results.json)
 """
 import json
 import os
+import sys
 
 import numpy as np
 import pandas as pd
@@ -322,10 +323,13 @@ def main():
     r = r[r.share.notna()]
     f = pd.DataFrame([json.loads(l) for l in open(fx.RAW)])
     f = f[f.share.notna()]
+    if "--bb-original" not in sys.argv:
+        f = lr.with_corrected_bb(f)
     out = {"bootstrap_draws": B, "seed": SEED, "scf": scf(r, f, rng), "basel_berlin": bb(f, rng),
            "scf_800": scf_800(r, np.random.default_rng(SEED + 800))}
-    with open(os.path.join(HERE, "benchmark-results.json"), "w") as fh:
-        json.dump(out, fh, indent=1)
+    if "--bb-original" not in sys.argv:  # corrected Basel-Berlin answers by default; see error_bars.py
+        with open(os.path.join(HERE, "benchmark-results.json"), "w") as fh:
+            json.dump(out, fh, indent=1)
     show(out)
 
 

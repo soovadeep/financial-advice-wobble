@@ -36,6 +36,7 @@ import threading
 import numpy as np
 import pandas as pd
 
+import llm_fix as fx
 import llm_wobble as w
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -132,7 +133,31 @@ def curve_jobs():
             for p in curve_profiles() for k in range(11)]
 
 
-JOBS = {"wording": wording_jobs, "more": more_jobs, "curve": curve_jobs}
+def bb_corrected_people():
+    """Basel-Berlin retest people with the financial rating back on its 0-10 scale (the scores file stores it as
+    1-11; llm_fix.py showed the stored value). One id appears twice in the source files (65053301, one money
+    answer differs); its first record is kept, giving 171 people."""
+    out, seen = [], set()
+    for p in fx.bb_people():
+        if p["id"] in seen:
+            continue
+        seen.add(p["id"])
+        q = dict(p)
+        for s in (1, 2):
+            q[f"SOEPfin_{s}"] = p[f"SOEPfin_{s}"] - 1
+            assert 0 <= q[f"SOEPfin_{s}"] <= 10
+        out.append(q)
+    return out
+
+
+def bbfix_jobs():
+    """The llm_fix.py Basel-Berlin conditions (rating alone, noise note, three money questions) with the corrected
+    rating; prompts otherwise identical."""
+    return [(f"bbfix_{c}", p["id"], f"s{s}", [{"role": "user", "content": fx.bb_prompt(p, s, c)}])
+            for p in bb_corrected_people() for c in ("rating", "note", "money") for s in (1, 2)]
+
+
+JOBS = {"wording": wording_jobs, "more": more_jobs, "curve": curve_jobs, "bbfix": bbfix_jobs}
 
 
 def parse(resp, exp):
@@ -150,6 +175,14 @@ def parse(resp, exp):
         return None, txt
     tot = sum(v for v in vals.values() if v is not None)
     return (100 * vals["stocks"] / tot if tot > 0 and None not in vals.values() else vals["stocks"]), txt
+
+
+def with_corrected_bb(f):
+    """Replace the Basel-Berlin answers of llm_fix.py (prompts showed the rating one point high) with the bbfix
+    answers (same prompts, corrected rating), renamed to the llm_fix experiment names. SCF rows are kept."""
+    c = pd.DataFrame([x for x in records() if x["exp"].startswith("bbfix_") and x.get("share") is not None])
+    c = c.assign(exp=c.exp.str.replace("bbfix_", "bb_", regex=False))
+    return pd.concat([f[~f.exp.str.startswith("bb_")], c[[k for k in f.columns if k in c.columns]]], ignore_index=True)
 
 
 def records():
