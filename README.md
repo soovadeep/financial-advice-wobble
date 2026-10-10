@@ -97,8 +97,4 @@ Models used so far: `claude-sonnet-5.5`, `claude-haiku-5.5`, `gpt-6.1-sol`, `gpt
 
 ## Provenance
 
-Copied from [soovadeep/cs329h_ml_from_human_pref](https://github.com/soovadeep/cs329h_ml_from_human_pref),
-branch `fintech/idea1_fund_choice_consistency` at commit `368d04b`, folder `project/fintech/real-data/`.
-The git history of the copied files was kept; course-only material (the preference-lab app, simulations,
-the Basel–Berlin replay and the outcome, scenario, SCF 2022 and adaptive money-question tests) stayed in
-the course repo.
+Some of the scripts began in an earlier exploratory project; their git history was kept.
