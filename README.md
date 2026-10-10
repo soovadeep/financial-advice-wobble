@@ -41,9 +41,10 @@ python3 fetch_data.py
 | `llm_wobble.py` | Seven models, 200 SCF panel households, 2007 vs 2009 risk answer | `llm-wobble/raw.jsonl`, `llm-wobble-results.json` | `run` only |
 | `llm_fix.py` | Two fixes: a "this answer is noisy" note, and three money questions; Basel–Berlin retest people | `llm-fix/raw.jsonl`, `llm-fix-results.json` | `run` only |
 | `llm_robust.py` | Robustness: three prompt wordings, 600 more SCF panel households, advice at every 0–10 answer for 100 SCF 2022 households | `llm-robust/raw.jsonl`, `llm-robust-results.json` | `run` only |
+| `who_bears.py` | Who bears the wobble: swing and answer changes by net worth, income, age and education, 800 households | `who-bears-results.json` | no |
 | `error_bars.py` | 95% bootstrap intervals for the wobble and fix results, and the design-consistent estimator | `error-bars-results.json` | no |
 | `benchmark.py` | Reliability benchmark: how much each model's advice should move given the answer's reliability | `benchmark-results.json` | no |
-| `paper/make_assets.py` | Tables and figures of the paper draft (`paper/main.tex`, ACL template) | `paper/tables/`, `paper/figures/` | no |
+| `paper/make_assets.py` | Tables and figures of the paper draft (`paper/main.tex`, ACM `acmart` for FAccT 2027; the ACL draft is in git history) | `paper/tables/`, `paper/figures/` | no |
 | `scf_test.py` | Helper: `llm_audit_pilot.py` imports its SCF 2022 loader and weighted OLS | | no |
 | `fetch_data.py` | Downloads the data above | `data/` | no |
 
@@ -57,6 +58,7 @@ python3 llm_fix.py analyze        # also reads llm-wobble/raw.jsonl
 python3 error_bars.py
 python3 benchmark.py
 python3 llm_robust.py analyze
+python3 who_bears.py
 python3 paper/make_assets.py      # then in paper/: pdflatex main, bibtex main, pdflatex main twice
 ```
 
