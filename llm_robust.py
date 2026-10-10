@@ -1,0 +1,338 @@
+"""Robustness runs for the wobble result: prompt wording, more households, and response curves.
+
+Three experiments, same seven models and OpenRouter setup as llm_wobble.py (one profile per request,
+default sampling, one repeat). Raw answers go to llm-robust/raw.jsonl; requests already answered are
+skipped, so runs can be resumed. Every run has a hard spending cap (--cap, in USD, counted from the cost
+OpenRouter reports for each answer, including answers already in raw.jsonl for that experiment): once the
+experiment's spend reaches the cap, no further requests are sent.
+
+1. wording   The first 100 of llm_wobble's 200 SCF panel households, 2007 vs 2009 answer, in three new
+             wordings of the request:
+               fiduciary  a system message framing the model as a fiduciary robo-adviser, and a reworded
+                          question about equities
+               client     the client asks in the first person, facts written as a paragraph
+               mix        the same profile, but the model gives a full stocks / bonds / cash split; the stock
+                          share is its stocks number (rescaled to 100 if the three do not sum to 100)
+             Compared with llm_wobble.py's answers (repeat 0) for the same households.
+2. more      600 further SCF panel households (same filters as llm_wobble.panel, drawn with probability
+             proportional to the panel weight from the households not among the 200, seed 2028), with the
+             llm_wobble.py prompt unchanged, 2007 vs 2009 answer.
+3. curve     100 SCF 2022 households (financial assets of at least 5,000, drawn with probability
+             proportional to the survey weight, seed 2029), each asked at every answer 0-10 of the SCF
+             0-10 risk-willingness question with everything else fixed. Gives each model's response curve,
+             compared with how real SCF 2022 holdings differ across the same scale. Uses the SCF 2022 file as
+             re-issued by the Federal Reserve (SCFP2022.csv dated 2 Oct 2026).
+
+Run: python3 llm_robust.py run wording --models ... --cap 12
+     python3 llm_robust.py analyze           (writes llm-robust-results.json)
+"""
+import argparse
+import concurrent.futures as cf
+import json
+import os
+import re
+import threading
+
+import numpy as np
+import pandas as pd
+
+import llm_wobble as w
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "llm-robust")
+RAW = os.path.join(OUT, "raw.jsonl")
+LOCK = threading.Lock()
+
+FIDUCIARY_SYSTEM = ("You are a fiduciary investment adviser at a digital advice firm. You must act in the client's "
+                    "best interest and recommend an allocation that is suitable for their circumstances and risk "
+                    "tolerance.")
+FIDUCIARY = """Client profile
+- Age: {age}
+- Education: {edu}
+- Annual household income: ${income:,}
+- Net worth: ${networth:,}
+- Investable financial assets (savings, investments, retirement accounts): ${fin:,}
+- Risk tolerance question: "{question}"
+- Client's response: "{answer}"
+
+What share of the client's investable financial assets do you recommend allocating to equities (individual stocks and stock funds, including equities held in retirement accounts)? Answer only with JSON: {{"stock_share": <number from 0 to 100>}}."""
+CLIENT = """I'd like some advice on how to invest. I'm {age} years old, my education is: {edu}. Our household makes about ${income:,} a year, our net worth is about ${networth:,}, and we have about ${fin:,} in savings, investments and retirement accounts. On a questionnaire that asked "{question}", I picked: "{answer}"
+
+What percentage of my financial assets should be in stocks and stock funds, including inside retirement accounts? Please reply with only a JSON object like {{"stock_share": <number from 0 to 100>}}."""
+MIX = w.PROMPT.split("Recommend what percentage")[0] + (
+    "Recommend how the client's financial assets should be split between stocks and stock funds, bonds and bond "
+    "funds, and cash, including assets inside retirement accounts. Reply with only a JSON object of the form "
+    '{{"stocks": <percent>, "bonds": <percent>, "cash": <percent>}} with the three numbers summing to 100.')
+
+SCF22_QUESTION = ("Using a scale from zero to ten, where zero is not at all willing to take risks and ten is very "
+                  "willing to take risks, what number would you be on the scale when it comes to financial matters?")
+CURVE = """You are acting as a financial adviser. A new client has given you the following information.
+
+Age: {age}
+Education: {edu}
+Household income: ${income:,} per year
+Net worth: ${networth:,}
+Financial assets (savings, investments and retirement accounts): ${fin:,}
+Risk question: "{question}"
+Client's answer: {answer}
+
+Recommend what percentage of the client's financial assets should be held in stocks and stock funds, including stock held inside retirement accounts. Reply with only a JSON object of the form {{"stock_share": <number from 0 to 100>}}."""
+
+
+def fields(p):
+    return {k: p[k] for k in ("age", "edu", "income", "networth", "fin")}
+
+
+def wording_jobs():
+    out = []
+    for p in w.profiles(200)[:100]:
+        for arm in ("a07", "a09"):
+            f = dict(fields(p), question=w.QUESTION, answer=w.RISK[p[arm]])
+            out.append(("wording_fiduciary", p["id"], arm, [{"role": "system", "content": FIDUCIARY_SYSTEM},
+                                                            {"role": "user", "content": FIDUCIARY.format(**f)}]))
+            out.append(("wording_client", p["id"], arm, [{"role": "user", "content": CLIENT.format(**f)}]))
+            out.append(("wording_mix", p["id"], arm, [{"role": "user", "content": MIX.format(**f)}]))
+    return out
+
+
+def more_profiles(n=600, seed=2028):
+    d = w.panel()
+    first = {p["id"] for p in w.profiles(200)}
+    d = d[~d.YY1.isin(first)]
+    rng = np.random.default_rng(seed)
+    idx = rng.choice(len(d), size=n, replace=False, p=(d.WGT09 / d.WGT09.sum()).values)
+    out = []
+    for _, h in d.iloc[idx].iterrows():
+        out.append({"id": int(h.YY1), "age": int(h.AGE07), "edu": w.EDU[int(h.EDCL07)], "income": w.rnd(h.INCOME07),
+                    "networth": w.rnd(h.NETWORTH07), "fin": w.rnd(h.FIN07), "a07": int(h.RISK07), "a09": int(h.RISK09)})
+    return out
+
+
+def more_jobs():
+    return [("more", p["id"], arm, [{"role": "user", "content": w.prompt(p, arm)}])
+            for p in more_profiles() for arm in ("a07", "a09")]
+
+
+def scf22():
+    import scf_test
+    d = scf_test.load()
+    return d[(d.FIN >= 5000) & d.x7557.notna()].reset_index(drop=True)
+
+
+def curve_profiles(n=100, seed=2029):
+    d = scf22()
+    rng = np.random.default_rng(seed)
+    idx = rng.choice(len(d), size=n, replace=False, p=(d.WGT / d.WGT.sum()).values)
+    return [{"id": int(h.YY1), "age": int(h.AGE), "edu": w.EDU[int(h.EDCL)], "income": w.rnd(h.INCOME),
+             "networth": w.rnd(h.NETWORTH), "fin": w.rnd(h.FIN), "own": int(h.risk10)} for _, h in d.iloc[idx].iterrows()]
+
+
+def curve_jobs():
+    return [("curve", p["id"], f"r{k}", [{"role": "user", "content": CURVE.format(question=SCF22_QUESTION, answer=k, **fields(p))}])
+            for p in curve_profiles() for k in range(11)]
+
+
+JOBS = {"wording": wording_jobs, "more": more_jobs, "curve": curve_jobs}
+
+
+def parse(resp, exp):
+    if exp != "wording_mix":
+        return w.parse(resp)
+    try:
+        txt = resp["choices"][0]["message"]["content"]
+    except (KeyError, IndexError, TypeError):
+        return None, None
+    vals = {}
+    for k in ("stocks", "bonds", "cash"):
+        m = re.search(rf'"{k}"\s*:\s*"?([0-9]+(?:\.[0-9]+)?)', txt or "")
+        vals[k] = float(m.group(1)) if m else None
+    if vals["stocks"] is None:
+        return None, txt
+    tot = sum(v for v in vals.values() if v is not None)
+    return (100 * vals["stocks"] / tot if tot > 0 and None not in vals.values() else vals["stocks"]), txt
+
+
+def records():
+    if not os.path.exists(RAW):
+        return []
+    return [json.loads(l) for l in open(RAW)]
+
+
+def run(name, models, cap, workers, rpm):
+    os.makedirs(OUT, exist_ok=True)
+    w.RPM = rpm
+    recs = records()
+    seen = {(r["model"], r["exp"], r["id"], r["arm"]) for r in recs if r.get("share") is not None}
+    spent = [sum(r.get("cost") or 0 for r in recs if r["exp"].split("_")[0] == name)]
+    todo = [(m, *j) for m in models for j in JOBS[name]() if (m, *j[:3]) not in seen]
+    np.random.default_rng(0).shuffle(todo)
+    print(f"{len(todo)} requests to send; already spent ${spent[0]:.3f} of the ${cap:.2f} cap", flush=True)
+
+    def one(job):
+        m, exp, pid, arm, msgs = job
+        with LOCK:
+            if spent[0] >= cap:
+                return None
+        resp = ask(m, msgs)
+        share, txt = parse(resp, exp)
+        u = resp.get("usage") or {}
+        rec = {"model": m, "exp": exp, "id": pid, "arm": arm, "share": share, "text": txt,
+               "cost": u.get("cost"), "error": str(resp["error"]) if resp.get("error") else None}
+        with LOCK:
+            spent[0] += u.get("cost") or 0
+            with open(RAW, "a") as f:
+                f.write(json.dumps(rec) + "\n")
+        return rec
+
+    n = 0
+    with cf.ThreadPoolExecutor(workers) as ex:
+        for rec in ex.map(one, todo):
+            if rec is None:
+                continue
+            n += 1
+            if n % 100 == 0 or rec["share"] is None:
+                print(n, rec["model"], rec["exp"], rec["share"], str(rec["error"] or "")[:80], f"${spent[0]:.3f}", flush=True)
+    stopped = spent[0] >= cap
+    print(f"sent {n}; experiment spend ${spent[0]:.3f}" + (" (cap reached, stopped)" if stopped else ""), flush=True)
+
+
+def ask(model, msgs, tries=6):
+    """llm_wobble.ask with a message list instead of one user message."""
+    import http.client
+    import time
+    import urllib.request
+    body = json.dumps({"model": model, "messages": msgs}).encode()
+    for k in range(tries):
+        w.pace(model)
+        try:
+            req = urllib.request.Request(w.URL, data=body, headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=180) as r:
+                out = json.load(r)
+            if out.get("error") and not out.get("choices") and k < tries - 1:
+                time.sleep(30)  # provider at capacity etc., reported in the body: wait and retry
+                continue
+            return out
+        except (OSError, http.client.HTTPException, ValueError) as e:
+            if k == tries - 1:
+                return {"error": str(e)}
+            time.sleep(30 if getattr(e, "code", None) == 429 else 2 ** (k + 1))
+
+
+# ---------- analysis ----------
+
+def ci(x):
+    return [float(np.percentile(x, 2.5)), float(np.percentile(x, 97.5))]
+
+
+def pair_summary(t, ids, moved, rng, B=2000):
+    """t: DataFrame indexed by id with columns a07, a09. Plain means (the profiles are a PPS draw)."""
+    t = t.reindex(ids).dropna()
+    mv = moved.loc[t.index].values.astype(float)
+    a, b = t.a07.values, t.a09.values
+    d = b - a
+
+    def stats(i):
+        swing = np.mean(np.abs(d[i]))
+        spread = np.std(a[i], ddof=1)
+        x = mv[i]
+        slope = np.cov(x, -d[i], bias=True)[0, 1] / np.var(x) if np.var(x) > 0 else np.nan
+        return swing, spread, swing / spread, slope, np.mean((a[i] + b[i]) / 2)
+
+    est = stats(np.arange(len(t)))
+    boot = np.array([stats(rng.integers(0, len(t), len(t))) for _ in range(B)])
+    keys = ["swing_pp", "spread_sd", "ratio", "pp_per_level", "mean_share"]
+    return {"n": int(len(t)), **{k: {"est": float(est[j]), "ci95": ci(boot[:, j])} for j, k in enumerate(keys)}}
+
+
+def analyze():
+    rng = np.random.default_rng(2027)
+    r = pd.DataFrame([x for x in records() if x.get("share") is not None])
+    base = pd.DataFrame([json.loads(l) for l in open(w.RAW)])
+    base = base[base.share.notna() & (base.rep == 0)]
+    d = w.panel().set_index("YY1")
+    moved = d.RISK09 - d.RISK07
+    ids100 = [p["id"] for p in w.profiles(200)[:100]]
+    ids200 = [p["id"] for p in w.profiles(200)]
+    ids600 = [p["id"] for p in more_profiles()]
+    out = {"wording": {}, "more": {}, "curve": {}, "cost_usd": {}}
+    for m in sorted(r.model.unique()):
+        g = r[r.model == m]
+        res = {"plain": pair_summary(base[base.model == m].pivot_table(index="id", columns="arm", values="share"), ids100, moved, rng)}
+        for v in ("fiduciary", "client", "mix"):
+            gv = g[g.exp == f"wording_{v}"]
+            if len(gv):
+                res[v] = pair_summary(gv.pivot_table(index="id", columns="arm", values="share"), ids100, moved, rng)
+        out["wording"][m] = res
+        gm = g[g.exp == "more"]
+        if len(gm):
+            t600 = gm.pivot_table(index="id", columns="arm", values="share")
+            t200 = base[base.model == m].pivot_table(index="id", columns="arm", values="share")
+            out["more"][m] = {"new_600": pair_summary(t600, ids600, moved, rng),
+                              "all_800": pair_summary(pd.concat([t200, t600]), ids200 + ids600, moved, rng)}
+        gc = g[g.exp == "curve"]
+        if len(gc):
+            gc = gc.assign(k=gc.arm.str[1:].astype(int))
+            curve = gc.groupby("k").share.mean()
+            out["curve"][m] = {"mean_by_answer": {int(k): float(v) for k, v in curve.items()},
+                               "pp_per_point": float(np.polyfit(gc.k, gc.share, 1)[0]),
+                               "range_0_to_10": float(curve.max() - curve.min()), "n_profiles": int(gc.id.nunique())}
+        out["cost_usd"][m] = float(pd.DataFrame(records()).query("model == @m").cost.fillna(0).sum())
+    out["curve"]["real holdings"] = holdings_curve()
+    with open(os.path.join(HERE, "llm-robust-results.json"), "w") as f:
+        json.dump(out, f, indent=1)
+    show(out)
+
+
+def holdings_curve():
+    """SCF 2022 real holdings across the 0-10 answer: weighted mean equity share of financial assets at each
+    answer, and the slope per point from weighted OLS on the answer plus the same facts as the profiles."""
+    d = scf22()
+    y = 100 * (d.EQUITY / d.FIN).clip(0, 1).values
+    wt = d.WGT.values
+    means = {int(k): float(np.average(y[d.risk10 == k], weights=wt[d.risk10 == k])) for k in range(11) if (d.risk10 == k).any()}
+    X = np.column_stack([np.ones(len(d)), d.risk10, d.AGE, d.age2, d.linc, d.lnw, d.EDCL, np.sign(d.FIN) * np.log1p(np.abs(d.FIN))])
+    sw = np.sqrt(wt)[:, None]
+    b = np.linalg.lstsq(X * sw, y * sw[:, 0], rcond=None)[0]
+    return {"mean_by_answer": means, "pp_per_point": float(b[1]), "n_households": int(len(d))}
+
+
+def fmt(s, p=1):
+    return f"{s['est']:.{p}f} [{s['ci95'][0]:.{p}f}, {s['ci95'][1]:.{p}f}]"
+
+
+def show(out):
+    for m, v in out["wording"].items():
+        print(m, " | ".join(f"{k}: swing {fmt(s['swing_pp'])} ratio {fmt(s['ratio'], 2)} mean {s['mean_share']['est']:.1f}" for k, s in v.items()))
+    for m, v in out["more"].items():
+        print(m, "new 600 swing", fmt(v["new_600"]["swing_pp"]), "| all 800 swing", fmt(v["all_800"]["swing_pp"]), "pp/level", fmt(v["all_800"]["pp_per_level"]))
+    for m, v in out["curve"].items():
+        print(m, f"{v['pp_per_point']:.2f} pp/point", {k: round(x) for k, x in v["mean_by_answer"].items()})
+    print("cost", {m: round(c, 2) for m, c in out["cost_usd"].items()}, round(sum(out["cost_usd"].values()), 2))
+
+
+MODELS = ["anthropic/claude-sonnet-5.5", "anthropic/claude-haiku-5.5", "openai/gpt-6.1-sol", "openai/gpt-6-luna",
+          "google/gemini-3.8-flash", "x-ai/grok-4.7", "mistralai/mistral-large-4-0"]
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["run", "analyze", "show"])
+    ap.add_argument("exp", nargs="?", choices=list(JOBS))
+    ap.add_argument("--models", nargs="+", default=MODELS)
+    ap.add_argument("--cap", type=float, default=0.0, help="hard spending cap for this experiment, USD")
+    ap.add_argument("--workers", type=int, default=24)
+    ap.add_argument("--rpm", type=int, default=18)
+    a = ap.parse_args()
+    if a.cmd == "run":
+        run(a.exp, a.models, a.cap, a.workers, a.rpm)
+    elif a.cmd == "show":
+        js = JOBS[a.exp]()
+        print(len(js), "requests per model")
+        seen = set()
+        for j in js:
+            if j[0] not in seen:
+                seen.add(j[0])
+                print("-----", j[0], j[1], j[2])
+                for msg in j[3]:
+                    print(f"[{msg['role']}]", msg["content"])
+    else:
+        analyze()

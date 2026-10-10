@@ -1,5 +1,5 @@
 """Build the paper's tables (paper/tables/*.tex) and figures (paper/figures/*.pdf) from the result files at
-the repo root. No API calls; run after error_bars.py and benchmark.py.
+the repo root. No API calls; run after error_bars.py, benchmark.py and llm_robust.py analyze.
 
 Run: python3 paper/make_assets.py
 """
@@ -43,10 +43,10 @@ def tables(eb, bm, scf, rr):
     write("noise.tex", "\\begin{tabular}{lrll}\n\\toprule\nSample & $n$ & $r$ & Changed \\\\\n\\midrule\n"
           + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
-    w = eb["wobble_scf"]
+    w, w8 = eb["wobble_scf"], eb["wobble_scf_800"]
     rows = []
     for m in ORDER:
-        u = w[m]["unweighted"]
+        u = w8[m]
         rows.append(f"{NAMES[m]} & {c(u['swing_pp'])} & {c(u['swing_if_answer_changed_pp'])} & "
                     f"{c(w[m]['same_prompt_twice_pp'])} & {c(u['pp_per_level'])} \\\\")
     h = eb["real_holdings"]
@@ -63,6 +63,42 @@ def tables(eb, bm, scf, rr):
     write("ratio.tex", "\\begin{tabular}{lllllll}\n\\toprule\n & \\multicolumn{3}{c}{SCF households} & \\multicolumn{3}{c}{Basel--Berlin} \\\\\n"
           "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\n & Plain & Note & Benchmark & Plain & Note & Benchmark \\\\\n\\midrule\n"
           + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+
+
+def robust_table(rb):
+    rows = []
+    for m in ORDER:
+        wd, mo = rb["wording"][m], rb["more"][m]["all_800"]
+        rows.append(f"{NAMES[m]} & " + " & ".join(c(wd[k]["swing_pp"]) for k in ("plain", "fiduciary", "client", "mix"))
+                    + f" & {c(mo['swing_pp'])} \\\\")
+    write("robust.tex", "\\begin{tabular}{llllll}\n\\toprule\n & \\multicolumn{4}{c}{Prompt wording (100 households)} & 800 households \\\\\n"
+          "\\cmidrule(lr){2-5}\\cmidrule(lr){6-6}\n & Original & Fiduciary & Client voice & Three assets & Original \\\\\n\\midrule\n"
+          + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+
+
+def curve_figure(rb):
+    fig, ax = plt.subplots(figsize=(3.3, 2.6))
+    cmap = plt.get_cmap("Blues")
+    for i, m in enumerate(ORDER):
+        cv = rb["curve"][m]["mean_by_answer"]
+        k = sorted(cv, key=int)
+        ax.plot([int(x) for x in k], [cv[x] for x in k], color=cmap(0.45 + 0.08 * i), lw=1.2,
+                label="LLM advisers (7)" if i == 0 else None)
+    h = rb["curve"]["real holdings"]["mean_by_answer"]
+    k = sorted(h, key=int)
+    ax.plot([int(x) for x in k], [h[x] for x in k], color=ORANGE, lw=2, ls="--", marker="o", ms=3,
+            label="Real holdings (SCF 2022)")
+    ax.set_xlabel("Client's answer, 0 (no risk) to 10", color=INK)
+    ax.set_ylabel("Stock share (%)", color=INK)
+    ax.set_xticks(range(0, 11, 2))
+    ax.set_ylim(0, 85)
+    style(ax)
+    ax.spines["left"].set_visible(True)
+    ax.spines["left"].set_color(MUTED)
+    ax.yaxis.grid(True, color=GRID, lw=0.8)
+    fig.legend(*ax.get_legend_handles_labels(), frameon=False, loc="upper center", ncol=2, fontsize=7)
+    fig.tight_layout(rect=(0, 0, 1, 0.92))
+    fig.savefig(os.path.join(HERE, "figures", "curve.pdf"))
 
 
 def style(ax):
@@ -91,7 +127,7 @@ def figures(eb, bm):
     plt.rcParams.update({"font.family": "serif", "font.size": 8.5})
     w = eb["wobble_scf"]
     fig, ax = plt.subplots(figsize=(3.3, 2.5))
-    dots(ax, [("Risk answer changes", BLUE, "o", [w[m]["unweighted"]["swing_pp"] for m in ORDER]),
+    dots(ax, [("Risk answer changes", BLUE, "o", [eb["wobble_scf_800"][m]["swing_pp"] for m in ORDER]),
               ("Same prompt twice", ORANGE, "s", [w[m]["same_prompt_twice_pp"] for m in ORDER])],
          [NAMES[m] for m in ORDER])
     h = eb["real_holdings"]["swing_pp"]["est"]
@@ -125,6 +161,10 @@ def main():
     scf, rr = load("scf-panel-retest-results.json"), load("rating-retest-results.json")
     tables(eb, bm, scf, rr)
     figures(eb, bm)
+    if os.path.exists(os.path.join(ROOT, "llm-robust-results.json")):
+        rb = load("llm-robust-results.json")
+        robust_table(rb)
+        curve_figure(rb)
     print("tables and figures written under", HERE)
 
 

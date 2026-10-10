@@ -28,9 +28,9 @@ LLM financial advisers set a client's stock allocation largely from one stated-r
 answer that question the same way twice: in a national US panel, 41\% of households chose a different answer
 two years later, and in a laboratory retest a third of people moved by two or more points on a 0--10 scale six
 months later. We ask what this input noise does to advice. Seven LLMs from five providers advised real
-household profiles in which only the risk answer changed. The recommended stock share moved by 11 to 18
-percentage points on average and by 26 to 40 points when the answer changed, against 1 to 4 points when the
-same prompt was repeated, and every model reacted two to three times more to the answer than real holdings
+household profiles in which only the risk answer changed. The recommended stock share moved by 10 to 16
+percentage points on average and by 24 to 35 points when the answer changed, against 1 to 4 points when the
+same prompt was repeated, and every model reacted about two to three times more to the answer than real holdings
 do. A reliability benchmark, in which each model's own advice rule receives the best estimate of the person's
 attitude instead of the raw answer, would move advice about a third as much. Telling the model that the
 answer is noisy brings some models close to that benchmark when the profile contains other stable facts,
@@ -89,10 +89,12 @@ retest subsample.}
 
 \section{Audit design}
 \begin{itemize}
-\item \textbf{Profiles.} 200 SCF panel households (same respondent both waves, financial assets
+\item \textbf{Profiles.} 800 SCF panel households (same respondent both waves, financial assets
   $\geq$\$5{,}000, drawn with probability proportional to the panel weight), described by their 2007 age,
   education, income, net worth and financial assets plus one answer to the risk question. The two arms differ
-  only in the answer (2007 or 2009). 171 Basel--Berlin retest people, rating only.
+  only in the answer (2007 or 2009). The first 200 households were asked twice per prompt and carry the fixes
+  (Section~\ref{sec:fix}); the other 600, one answer per prompt, were drawn the same way. 171
+  Basel--Berlin retest people, rating only.
 \item \textbf{Advisers.} Claude Sonnet 5.5, Claude Haiku 5.5, GPT-6.1 Sol, GPT-6 Luna, Gemini 3.8 Flash, Grok
   4.7, Mistral Large 4, through one API router, one profile per request, default sampling, two repeats per
   prompt. Output: recommended percentage of financial assets in stocks, as JSON. \todo{prompt in appendix.}
@@ -107,7 +109,7 @@ retest subsample.}
 \begin{table*}[t]
 \centering\small
 \input{tables/wobble.tex}
-\caption{Advice change when only the risk answer changes (200 SCF panel households). Percentage points of
+\caption{Advice change when only the risk answer changes (800 SCF panel households; same prompt twice: the first 200). Percentage points of
 recommended stock share; 95\% bootstrap intervals.}
 \label{tab:wobble}
 \end{table*}
@@ -121,11 +123,11 @@ asked twice. Dashed line: the change implied by real holdings. 95\% bootstrap in
 \end{figure}
 
 \begin{itemize}
-\item Changing only the risk answer moves advice by 11 to 18 points on average, 26 to 40 points when the
-  answer changed; 23 to 32\% of households see a change of 20 points or more (Table~\ref{tab:wobble},
+\item Changing only the risk answer moves advice by 10.5 to 16.3 points on average, 24 to 35 points when the
+  answer changed; 23 to 35\% of households see a change of 20 points or more (Table~\ref{tab:wobble},
   Figure~\ref{fig:swing}).
 \item The same prompt twice moves it 1 to 4 points: the change comes from the input, not sampling.
-\item Per answer level, the models move 21 to 33 points against 10 in real holdings, 2.0 to 3.1 times as much.
+\item Per answer level, the models move 19.5 to 28.5 points against 10 in real holdings, 1.9 to 2.7 times as much.
 \item Basel--Berlin, six months apart and without the crisis, gives the same size of swing (11.5 to 18.7 points),
   so the swing is noise, not the 2008 crash.
 \end{itemize}
@@ -142,21 +144,23 @@ linear advice rule fitted to its plain-prompt answers, fed $\hat t$ instead of $
 how stock share should depend on attitude and facts, and only treats the answer as the noisy signal it is.
 
 \begin{itemize}
-\item SCF: $\rho = 0.47$, the facts explain $R^2 = 0.21$ of the answer, so $\lambda = 0.33$ [0.28, 0.38]; the
-  benchmark swing is 3.5 to 5.3 points and its swing/spread ratio 0.19 to 0.27, against 0.46 to 0.56 for the
-  plain prompt (Table~\ref{tab:ratio}, Figure~\ref{fig:ratio}).
+\item SCF: $\rho = 0.47$, the facts explain $R^2 = 0.21$ of the answer, so $\lambda = 0.33$ [0.28, 0.38]. On the
+  800 households the benchmark swing is 3.3 to 4.8 points, a third or less of the observed swing (the observed
+  swing is 3.1 to 3.4 times the benchmark), and its swing/spread ratio 0.17 to 0.24, against 0.43 to 0.52 for the
+  plain prompt. Table~\ref{tab:ratio} and Figure~\ref{fig:ratio} show the first 200, where the noise note was
+  also tested.
 \item Basel--Berlin: the profile holds no other informative facts ($R^2 \approx 0$), so $\lambda = \rho = 0.57$;
   any adviser, including the benchmark, can only shrink advice, and the benchmark ratio (0.56 to 0.61) is close
   to the plain one (0.61 to 0.68).
 \item The SCF $\rho$ understates reliability because some 2007--09 change is real; with $\rho = 0.6$ the
-  benchmark swing rises to 5.2 to 8.0 points, still well below the observed swing.
+  benchmark swing rises to 4.9 to 7.2 points, still well below the observed swing.
 \end{itemize}
 
 \begin{table*}[t]
 \centering\small
 \resizebox{\textwidth}{!}{\input{tables/ratio.tex}}
 \caption{Swing/spread ratio: plain prompt, prompt with a note that the answer is noisy, and the reliability
-benchmark (Section~\ref{sec:bench}). 95\% bootstrap intervals.}
+benchmark (Section~\ref{sec:bench}); SCF: the first 200 households. 95\% bootstrap intervals.}
 \label{tab:ratio}
 \end{table*}
 
@@ -169,9 +173,9 @@ personalized. 95\% bootstrap intervals.}
 \label{fig:ratio}
 \end{figure*}
 
-\section{Can the advice be steadied?}
+\section{Can the advice be steadied?}\label{sec:fix}
 \begin{itemize}
-\item \textbf{Noise note, SCF.} One line saying the answer is not very reliable cuts the swing by 4 to 9 points
+\item \textbf{Noise note, SCF} (first 200 households). One line saying the answer is not very reliable cuts the swing by 4 to 9 points
   for six models (1.4 for GPT-6.1 Sol) and the ratio for most; Claude Sonnet 5.5 reaches 5.2 points, at the
   benchmark under $\rho = 0.6$. The note also raises average advice by 3 to 9 points for six models, which the
   benchmark does not do.
@@ -184,11 +188,42 @@ personalized. 95\% bootstrap intervals.}
 \end{itemize}
 
 \section{Robustness}
+\begin{table*}[t]
+\centering\small
+\resizebox{\textwidth}{!}{\input{tables/robust.tex}}
+\caption{Swing (pp of recommended stock share) when only the risk answer changes, under three rewordings of the
+prompt (first 100 of the 200 households, one answer per prompt; Original is the first repeat of the main run)
+and on 800 SCF panel households (the 200 plus 600 more drawn the same way). 95\% bootstrap intervals.}
+\label{tab:robust}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/curve.pdf}
+\caption{Mean recommended stock share at each answer to the SCF 2022 0--10 risk question, for 100 households
+whose other facts are held fixed (blue, one line per model), against the mean equity share of real SCF 2022
+households giving that answer (orange; their other facts differ, so this line also carries the facts' effect).}
+\label{fig:curve}
+\end{figure}
+
 \begin{itemize}
-\item \todo{prompt wording: three alternative instructions (paid run, to be approved).}
-\item \todo{more households: a larger SCF panel sample (paid run, to be approved).}
-\item \todo{response curves: advice at every answer level for fixed profiles (paid run, to be approved).}
-\item \todo{temperature and repeated sampling; parse failures (10 of 15,624 answers).}
+\item \textbf{Prompt wording.} A fiduciary system prompt, the client describing themselves in the first person,
+  and a three-asset (stocks, bonds, cash) answer format leave the swing where it was: 11.8 to 20.5 points, and no
+  model's interval excludes its original-prompt value (Table~\ref{tab:robust}). The swing is not an artefact of
+  one wording.
+\item \textbf{Sample size.} The 600 households added to the first 200 give a swing of 10.3 to 15.7 points on
+  their own; the first 200 alone give 11.2 to 18.1 (first repeat) and sat at the high end. The ranking
+  of models and the gap to real holdings do not depend on which set is used.
+\item \textbf{Response curves.} 100 SCF 2022 households were each described eleven times, once at every answer
+  to the 0--10 question \citep{dohmen}. Advice rises 5.3 (Claude Haiku 5.5) to 7.8 (Mistral Large 4) points per
+  answer point, roughly linearly up to 9, spanning 50 to 79 points from 0 to 10. At an answer of 0, GPT-6.1 Sol and Gemini 3.8 Flash put every
+  client, whatever their age or wealth, in 0\% stocks (Figure~\ref{fig:curve}). In real holdings, with the same facts controlled, one
+  answer point goes with 0.9 points of equity share, and the raw mean rises only from 16\% to 43\% and then
+  falls at the top of the scale.
+\item \textbf{Sampling and parsing.} Two repeats of every main-run prompt (same prompt twice: 1 to 4 points);
+  all 20{,}300 robustness answers were read (4 provider-busy failures were retried), against 10 unreadable of
+  15{,}624 in the main runs.
+  \todo{temperature.}
 \end{itemize}
 
 \section{Discussion}
