@@ -76,6 +76,38 @@ def robust_table(rb):
           + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
+def fixes_table(eb):
+    rows = []
+    for m in ORDER:
+        f = eb["fixes"][m]
+        sc, bb = f["scf"]["unweighted"], f["bb"]
+        rows.append(f"{NAMES[m]} & {sc['plain']['swing_pp']['est']:.1f} & {sc['note']['swing_pp']['est']:.1f} & "
+                    f"{c(sc['note']['minus_plain']['ratio'], 2)} & {c(sc['note']['minus_plain']['mean_share'])} & "
+                    f"{bb['rating']['swing_pp']['est']:.1f} & {bb['note']['swing_pp']['est']:.1f} & {bb['money']['swing_pp']['est']:.1f} & "
+                    f"{c(bb['money']['minus_rating']['mean_share'])} \\\\")
+    write("fixes.tex", "\\begin{tabular}{lrrllrrrl}\n\\toprule\n & \\multicolumn{4}{c}{SCF households (first 200)} & \\multicolumn{4}{c}{Basel--Berlin (171 people)} \\\\\n"
+          "\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}\n & \\multicolumn{2}{c}{Swing} & Note: $\\Delta$ ratio & Note: $\\Delta$ mean & \\multicolumn{3}{c}{Swing} & Money: $\\Delta$ mean \\\\\n"
+          " & Plain & Note & & & Rating & Note & Money & \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+
+
+def who_table(wb):
+    order = {"net worth": ["bottom third", "middle third", "top third"], "income": ["bottom third", "middle third", "top third"],
+             "age": ["under 40", "40 to 59", "60 and over"],
+             "education": ["no high school diploma", "high school diploma", "some college", "bachelor's degree or higher"]}
+    rows = []
+    for g, levels in order.items():
+        rows.append(f"\\multicolumn{{6}}{{l}}{{\\textit{{{g.capitalize()} (2007)}}}} \\\\")
+        for lv in levels:
+            r = wb["groups"][g][lv]
+            a = r["all models"]
+            lo = min(r[m]["swing_pp"]["est"] for m in ORDER)
+            hi = max(r[m]["swing_pp"]["est"] for m in ORDER)
+            rows.append(f"\\quad {lv.replace(chr(39), chr(39))} & {r['n_profiles']} & {100 * r['share_answer_changed']['est']:.0f}\\% & "
+                        f"{c(a['swing_pp'])} & {a['swing_if_changed_pp']:.1f} & {lo:.1f}--{hi:.1f} \\\\")
+    write("who.tex", "\\begin{tabular}{lrrlrr}\n\\toprule\n & Profiles & Answer changed & Swing, all models & Swing if changed & Range across models \\\\\n\\midrule\n"
+          + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+
+
 def curve_figure(rb):
     fig, ax = plt.subplots(figsize=(3.3, 2.6))
     cmap = plt.get_cmap("Blues")
@@ -165,6 +197,9 @@ def main():
         rb = load("llm-robust-results.json")
         robust_table(rb)
         curve_figure(rb)
+    fixes_table(eb)
+    if os.path.exists(os.path.join(ROOT, "who-bears-results.json")):
+        who_table(load("who-bears-results.json"))
     print("tables and figures written under", HERE)
 
 
