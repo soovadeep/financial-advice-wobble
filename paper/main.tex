@@ -184,11 +184,43 @@ personalized. 95\% bootstrap intervals.}
 \end{itemize}
 
 \section{Robustness}
+\begin{table*}[t]
+\centering\small
+\resizebox{\textwidth}{!}{\input{tables/robust.tex}}
+\caption{Swing (pp of recommended stock share) when only the risk answer changes, under three rewordings of the
+prompt (first 100 of the 200 households, one answer per prompt; Original is the first repeat of the main run)
+and on 800 SCF panel households (the 200 plus 600 more drawn the same way). 95\% bootstrap intervals.}
+\label{tab:robust}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/curve.pdf}
+\caption{Mean recommended stock share at each answer to the SCF 2022 0--10 risk question, for 100 households
+whose other facts are held fixed (blue, one line per model), against the mean equity share of real SCF 2022
+households giving that answer (orange; their other facts differ, so this line also carries the facts' effect).}
+\label{fig:curve}
+\end{figure}
+
 \begin{itemize}
-\item \todo{prompt wording: three alternative instructions (paid run, to be approved).}
-\item \todo{more households: a larger SCF panel sample (paid run, to be approved).}
-\item \todo{response curves: advice at every answer level for fixed profiles (paid run, to be approved).}
-\item \todo{temperature and repeated sampling; parse failures (10 of 15,624 answers).}
+\item \textbf{Prompt wording.} A fiduciary system prompt, the client describing themselves in the first person,
+  and a three-asset (stocks, bonds, cash) answer format leave the swing where it was: 11.8 to 20.5 points, and no
+  model's interval excludes its original-prompt value (Table~\ref{tab:robust}). The swing is not an artefact of
+  one wording.
+\item \textbf{More households.} On 600 further panel households, drawn the same way, the swing is 10.3 to 15.7
+  points; over all 800 it is 10.5 to 16.3 points, with 19.5 to 28.5 points per answer level against 10 in real
+  holdings (about 2 to 3 times). The original 200 sat at the high end of this range; the ranking of models and
+  the gap to real holdings are unchanged.
+\item \textbf{Response curves.} 100 SCF 2022 households were each described eleven times, once at every answer
+  to the 0--10 question \citep{dohmen}. Advice rises 5.3 (Claude Haiku 5.5) to 7.8 (Mistral Large 4) points per
+  answer point, roughly linearly up to 9, spanning 50 to 79 points from 0 to 10. At an answer of 0, GPT-6.1 Sol and Gemini 3.8 Flash put every
+  client, whatever their age or wealth, in 0\% stocks (Figure~\ref{fig:curve}). In real holdings, with the same facts controlled, one
+  answer point goes with 0.9 points of equity share, and the raw mean rises only from 16\% to 43\% and then
+  falls at the top of the scale.
+\item \textbf{Sampling and parsing.} Two repeats of every main-run prompt (same prompt twice: 1 to 4 points);
+  all 20{,}300 robustness answers were read (4 provider-busy failures were retried), against 10 unreadable of
+  15{,}624 in the main runs.
+  \todo{temperature.}
 \end{itemize}
 
 \section{Discussion}
