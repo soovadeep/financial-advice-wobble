@@ -21,10 +21,14 @@ The block wobble_scf_800 repeats the main wobble statistics on 800 panel househo
 repeat only, so that every household has one answer per arm) plus the 600 drawn the same way by llm_robust.py
 (llm-robust/raw.jsonl, experiment "more"). It uses its own bootstrap draws, so the other blocks are unchanged.
 
+Basel-Berlin answers: by default the corrected rerun (llm_robust.py bbfix: same prompts with the 0-10 rating,
+which llm_fix.py showed one point high); --bb-original uses llm_fix.py's answers and writes nothing.
+
 Run: python3 error_bars.py   (writes error-bars-results.json)
 """
 import json
 import os
+import sys
 
 import numpy as np
 import pandas as pd
@@ -34,6 +38,7 @@ import llm_robust as lr
 import llm_wobble as w
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+BB_ORIGINAL = "--bb-original" in sys.argv  # use llm_fix.py's Basel-Berlin answers (rating shown one point high)
 B = 2000
 SEED = 2027
 
@@ -61,6 +66,8 @@ def load():
     r = r[r.share.notna()]
     f = pd.DataFrame([json.loads(l) for l in open(fx.RAW)])
     f = f[f.share.notna()]
+    if not BB_ORIGINAL:
+        f = lr.with_corrected_bb(f)
     return r, f
 
 
@@ -240,8 +247,9 @@ def main():
     out = {"bootstrap_draws": B, "seed": SEED, "wobble_scf": wob, "real_holdings": hold,
            "fixes": fixes(r, f, d, ids, idx_scf, bb_ids, idx_bb),
            "wobble_scf_800": scf_wobble_800(r, d, hold, hold_boot, np.random.default_rng(SEED + 800))}
-    with open(os.path.join(HERE, "error-bars-results.json"), "w") as fh:
-        json.dump(out, fh, indent=1)
+    if not BB_ORIGINAL:
+        with open(os.path.join(HERE, "error-bars-results.json"), "w") as fh:
+            json.dump(out, fh, indent=1)
     show(out)
 
 

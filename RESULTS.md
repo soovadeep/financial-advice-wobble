@@ -188,3 +188,20 @@ bootstrap intervals), and the share of all 2,859 panel households in the group w
 - Among households whose answer changed, a one-level change moves advice by about 32 pp for the bottom wealth third
   and the under-40s, against 24 to 26 pp for the top third and the over-60s, although the size of the answer change
   is the same (1.1 to 1.2 levels). The models lean more on the single answer for younger and less wealthy clients.
+
+## Basel–Berlin rerun with the corrected rating (`llm_robust.py run bbfix`)
+
+The `llm_fix.py` Basel–Berlin prompts showed the 0–10 rating one point high (the scores file stores it as 1–11). The
+three conditions (rating alone, noise note, three money questions) were rerun with the rating on its 0–10 scale and
+otherwise identical prompts: 171 people (the duplicated id 65053301 kept once) × 3 conditions × 2 sessions × 7
+models = 7,182 answers, all parsed, $14.92. `error_bars.py` and `benchmark.py` now use these answers for
+Basel–Berlin (`--bb-original` prints the old ones without writing); the SCF results are unchanged. **These numbers
+supersede the Basel–Berlin figures in the sections above.**
+
+- **Rating alone:** swing 11.2 to 17.7 pp (was 11.5 to 18.7); mean advice 9 to 11 pp lower than before, as expected
+  from showing every rating one point lower. Swing/spread ratio 0.59 to 0.65; benchmark ratio 0.57 to 0.61.
+- **Noise note:** the ratio falls for no model and rises for Claude Haiku 5.5 (+0.15 [0.06, 0.25]) and Claude Sonnet
+  5.5 (+0.07 [0.01, 0.12]); Haiku's swing (7.9 pp) is near its benchmark (7.4 pp) but its mean advice rises 16.1 pp
+  [14.4, 17.6]; mean advice rises 2.1 to 16.1 pp for six models (GPT-6.1 Sol −1.2).
+- **Three money questions:** ratio unchanged for six models (Mistral Large 4 −0.07 [−0.15, −0.00]); mean advice falls
+  5.8 to 12.1 pp (was 8.5 to 18.2).

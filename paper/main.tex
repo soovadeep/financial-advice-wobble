@@ -83,7 +83,7 @@ contributions are:
   youngest households (Section~\ref{sec:who}).
 \item \textbf{Two cheap mitigations}, one of which helps only when the profile holds other stable facts and
   shifts average advice as a side effect (Section~\ref{sec:fix}).
-\item \textbf{A reusable audit.} Code and all 36,000 model answers, so that a deployer or regulator can run the
+\item \textbf{A reusable audit.} Code and all 43,000 model answers, so that a deployer or regulator can run the
   same-person audit on any adviser (Section~\ref{sec:discussion}). \todo{release link after review.}
 \end{enumerate}
 
@@ -217,7 +217,7 @@ spread between them is small next to the gap between any model and real holdings
 \section{Robustness}\label{sec:robust}
 
 \paragraph{Not the crisis.} The SCF panel straddles 2008. In the Basel--Berlin retest, six months apart with no
-crisis, the rating alone moves advice by 11.5 to 18.7 points: the same size as the two-year SCF swing. The swing is
+crisis, the rating alone moves advice by 11.2 to 17.7 points: the same size as the two-year SCF swing. The swing is
 noise in the answer, not a reaction to real change in circumstances.
 
 \paragraph{Not the wording.} On the first 100 households we re-asked every model with three rewritten prompts:
@@ -287,7 +287,7 @@ benchmark swing is 4.9 to 7.2 points, still well below every model.
 
 In the Basel--Berlin profiles, which hold no other informative facts ($R^2 \approx 0$), $\lambda = \rho = 0.57$.
 Without facts to lean on, the best any adviser can do is shrink all advice towards the middle; the benchmark
-swing/spread ratio (0.56 to 0.61) is then close to the plain prompt's (0.61 to 0.68), because both swing and spread
+swing/spread ratio (0.57 to 0.61) is then close to the plain prompt's (0.59 to 0.65), because both swing and spread
 shrink together. The benchmark makes a sharp prediction that we test in Section~\ref{sec:fix}: telling the model
 the answer is noisy should help much more when the profile holds other stable facts.
 
@@ -354,13 +354,15 @@ But the note has a side effect the benchmark does not: it raises average advice 
 models.
 
 As the benchmark predicts, the note behaves differently when there is nothing else to lean on. In the Basel--Berlin
-profiles it shrinks swing and spread together and leaves the ratio unchanged; Claude Haiku 5.5 lands on the
-benchmark swing (7.3 against 7.7 points) but raises average advice by 11.7 points.
+profiles it shrinks the swing for most models, but it shrinks the spread across people as well: the ratio falls
+for no model and rises for Claude Haiku 5.5 ($+0.15$ [0.06, 0.25]) and Claude Sonnet 5.5 ($+0.07$ [0.01, 0.12]).
+Claude Haiku 5.5 lands near its benchmark swing (7.9 against 7.4 points), but the note also raises its average
+advice by 16.1 points [14.4, 17.6], and raises average advice by 2.1 to 16.1 points for six of the seven models.
 
 \paragraph{Three money questions.} Adding the client's answers to three everyday investing questions from the same
 study (how likely they would be to invest 10\% of income in a growth fund, 5\% in a conservative stock, 10\% in
-government bonds) leaves every model's swing/spread ratio unchanged (all intervals include zero) and lowers
-average advice by 8.5 to 18.2 points. More questions of this kind add caution, not stability.
+government bonds) leaves the swing/spread ratio unchanged for six models (their intervals include zero; Mistral
+Large 4's falls by 0.07 [0.00, 0.15]) and lowers average advice by 5.8 to 12.1 points. More questions of this kind add caution, not stability.
 
 The lesson is that mitigation by prompt is model-specific and has side effects. A deployer cannot assume that
 telling a model about measurement error makes it use the answer correctly; it has to measure.
@@ -372,7 +374,7 @@ telling a model about measurement error makes it use the answer correctly; it ha
 checks that advice moves sensibly, cannot reveal this problem; it rewards exactly the sensitivity that amplifies
 noise. The same-person audit is cheap: pair each test profile with its retest answer (from a panel such as the
 SCF, or from the deployer's own returning clients), report the swing, the swing/spread ratio and the benchmark,
-and treat a swing far above the benchmark as a defect. Our 36,000 answers cost under \$75 in API fees.
+and treat a swing far above the benchmark as a defect. Our 43,000 answers cost under \$90 in API fees.
 
 \paragraph{For design: do not let one answer drive the allocation.} Advice should rest on stable facts and on
 several measurements of attitude, combined with weights that reflect their reliability. The benchmark gives a
@@ -398,10 +400,9 @@ justifies, and the excess falls unevenly.
 There is no ground truth for the right advice. The benchmark assumes a linear rule, classical measurement error
 independent of the facts, and each model's own view of how attitude should map to stock share; it measures
 consistency, not correctness. The SCF panel straddles the 2008 crisis, so some answer changes are real; the
-Basel--Berlin retest addresses this but its profiles lack age and wealth (the public files do not hold them), and
-its scores file codes the 0--10 rating as 1--11, so the Basel--Berlin prompts showed every rating one point higher
-than given. Within-person changes, and therefore swings, are unaffected; advice levels and the mitigations' effects
-on mean advice in that sample are not. \todo{rerun the Basel--Berlin prompts with the corrected rating.} We test
+Basel--Berlin retest addresses this but its profiles lack age and wealth (the public files do not hold them), so
+they rest on the rating alone. (The study's scores file stores the 0--10 rating as 1--11; all Basel--Berlin results
+reported here use prompts with the rating on its 0--10 scale.) We test
 single prompts, not multi-turn advisory conversations; one point in time for each model; and English only. The
 group analysis is descriptive: wealth, age and income are correlated, and we do not separate their effects.
 
