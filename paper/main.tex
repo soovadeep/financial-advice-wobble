@@ -147,7 +147,7 @@ correlation is 0.47 (95\% interval 0.44 to 0.50); 41\% chose a different answer 
 four levels. The two interviews straddle the 2008 crisis, so part of the change is real \citep{bricker}. But the
 average barely moved (1.72 to 1.83 on the 1--4 scale): most of the change is churn in both directions.
 
-\paragraph{Basel--Berlin Risk Study.} The Basel--Berlin study \citep{frey} asked the 0--10 financial risk rating
+\paragraph{Basel--Berlin Risk Study.} The Basel--Berlin study \citep{frey,pedroni} asked the 0--10 financial risk rating
 \citep{dohmen} (``How would you rate your willingness to take risks in the following areas? \ldots{} in financial
 matters'', from 0, unwilling, to 10, fully prepared) and retested a
 subsample six months later, with no crisis in between. In the Berlin retest, the correlation is 0.54; a third of
@@ -252,7 +252,7 @@ run) and on all 800 households. 95\% bootstrap intervals.}
 \label{tab:robust}
 \end{table}
 
-\paragraph{The full response curve.} To see the mapping directly, we described 100 households from the SCF 2022
+\paragraph{The full response curve.} To see the mapping directly, we described 100 households from the SCF 2022 \citep{scf2022}
 cross-section eleven times each, once at every answer to the 0--10 rating, keeping their other facts fixed
 (Figure~\ref{fig:curve}). Advice rises by 5.3 (Claude Haiku 5.5) to 7.8 (Mistral Large 4) points per answer
 point, almost linearly through the middle of the scale before flattening at the top, and advice at an answer of 10 sits 48 to 72 points above advice at 0. At an answer of 0, GPT-6.1
@@ -449,12 +449,17 @@ group analysis is descriptive: wealth, age and income are correlated, and we do 
 
 % ---------------------------------------------------------------------------------------------------------------
 \section*{Ethical considerations statement}
-All data are public and de-identified: the Survey of Consumer Finances (public domain) and the Basel--Berlin Risk
-Study (CC-BY 4.0). No new participants were recruited and no individual is identifiable from the profiles, which
-use rounded values. Model outputs were collected through commercial APIs under their terms of use and are not
-financial advice. An adverse use of this work would be to tune an adviser to pass a retest audit on the panel
+All data are public and de-identified: the Federal Reserve Board's public Survey of Consumer Finances files
+\citep{scf,scf2022}, which are in the public domain, and the Basel--Berlin Risk Study data (Frey et al.,
+\url{https://osf.io/rce7g}, CC BY 4.0), from which we derived each person's two financial risk ratings and
+answers to three investment questions. No new participants were recruited and no individual is identifiable from the profiles, which
+use rounded values. Model outputs were collected through OpenRouter. We checked its terms and those of
+each model provider: each assigns ownership of outputs to the user or claims none, and their rules on personalised
+financial advice concern advice delivered to people, which this audit never did. \todo{read xAI's current enterprise
+terms for a benchmarking clause.} The released answers are for research and auditing, not financial advice, and
+not training data. An adverse use of this work would be to tune an adviser to pass a retest audit on the panel
 used here without improving its behaviour on real clients; we therefore release the method, not a fixed test set,
-and recommend audits on the deployer's own returning clients. \todo{licences and model terms checked.}
+and recommend audits on the deployer's own returning clients.
 
 \section*{Generative AI usage statement}
 Generative AI (Claude, Anthropic; \todo{model name}) was used as a coding assistant for the analysis
