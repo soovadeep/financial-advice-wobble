@@ -21,6 +21,9 @@ Same OpenRouter setup and pacing as llm_wobble.py, one repeat. Raw answers go to
 requests already answered are skipped, so runs can be resumed.
 
 Run: python3 llm_fix.py run --models ...     python3 llm_fix.py analyze   (writes llm-fix-results.json)
+
+The Basel-Berlin conditions were rerun with the corrected rating by llm_robust.py (experiment bbfix); the paper
+uses those answers. This script's Basel-Berlin answers are kept as the record of the original run.
 """
 import argparse
 import concurrent.futures as cf
