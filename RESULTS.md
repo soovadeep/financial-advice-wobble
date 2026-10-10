@@ -149,6 +149,12 @@ household bootstrap draws, as above.
   prompt, the client speaking in the first person, and a stocks/bonds/cash split instead of one number. Swing
   11.8 to 20.5 pp across models and wordings, against 11.8 to 18.2 pp for the original prompt on the same
   households; no model's interval moves away from its original value. The swing is not a wording artefact.
+- **Headline on 800 households** (`error_bars.py` block `wobble_scf_800`, `benchmark.py` block `scf_800`; the
+  200 use their first repeat so every household has one answer per arm). Swing 10.5 to 16.3 pp, 24 to 35 pp when
+  the answer changed, 23 to 35% of households moved 20 pp or more, 19.5 to 28.5 pp per level = 1.9 to 2.7 times
+  real holdings. Benchmark swing 3.3 to 4.8 pp (4.9 to 7.2 at ρ = 0.6); observed swing is 3.1 to 3.4 times the
+  benchmark; swing/spread ratio 0.43 to 0.52 plain vs 0.17 to 0.24 benchmark. The noise-note comparisons stay on
+  the first 200 (the 600 were asked the plain prompt only).
 - **600 more households**, drawn from the rest of the panel the same way (PPS by panel weight, seed 2028).
   Swing 10.3 to 15.7 pp on the new 600; 10.5 to 16.3 pp on all 800 (Claude Sonnet 5.5 lowest, Mistral Large 4
   highest). Per answer level 19.5 to 28.5 pp against 10 in real holdings, about 2 to 3 times. The original 200
