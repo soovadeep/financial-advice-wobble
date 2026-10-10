@@ -164,7 +164,9 @@ household bootstrap draws, as above.
   5.5) to 7.8 (Mistral Large 4) pp per point, nearly linearly up to 9, spanning 50 to 79 pp. At an answer of 0,
   GPT-6.1 Sol and Gemini 3.8 Flash give every client 0% stocks whatever their age or wealth. Real SCF 2022
   households: 0.9 pp of equity share per point with the same facts controlled; the raw mean rises from 16% (0)
-  to 43% (7) and falls to 31% at 10.
+  to 43% (7) and falls to 31% at 10. For the same 100 households, a panel-weighted regression of equity share on
+  answer dummies plus the facts implies 26% to 37% across the whole scale (`same_facts_by_answer`; this is the
+  orange line in the paper's response-curve figure).
 
 | Model | Swing, original (100) | Fiduciary | Client voice | Three assets | Swing, 800 households | pp per point (0–10) |
 |---|---|---|---|---|---|---|
