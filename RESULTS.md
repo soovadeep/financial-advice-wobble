@@ -207,3 +207,21 @@ supersede the Basel–Berlin figures in the sections above.**
   [14.4, 17.6]; mean advice rises 2.1 to 16.1 pp for six models (GPT-6.1 Sol −1.2).
 - **Three money questions:** ratio unchanged for six models (Mistral Large 4 −0.07 [−0.15, −0.00]); mean advice falls
   5.8 to 12.1 pp (was 8.5 to 18.2).
+
+## Mechanisms behind the review answers (`mechanisms.py`)
+
+No API calls; writes `mechanisms-results.json`.
+
+- **Implied reliability.** Each model's swing on the 800 households divided by its fitted rule's swing at face value is
+  1.01 to 1.13: every model treats the answer as noise-free, so the excess over the benchmark holds for any
+  reliability below one. Excess at ρ = 0.47 / 0.57 / 0.6 / 0.68 / 0.8: 3.0–3.4, 2.2–2.5, 2.0–2.3, 1.7–1.9,
+  1.35–1.5. If the answer's short-term reliability is 0.57 (Basel–Berlin) to 0.68 (Frey et al.'s propensity
+  measures), 60% to 80% of the variance of the 2007–09 answer change is noise.
+- **Why the noise note raises advice.** SCF (first 200, all models): "not willing to take any risk" gets 4.1% stocks
+  plain and 21.6% with the note; the two riskiest levels drop 6–8 pp; the middle level is unchanged. Basel–Berlin:
+  53% of ratings are 0–2, and with the note Claude Haiku 5.5's advice for them rises by 25 pp. The models shrink
+  towards a generic middle allocation, not towards the fact-based prediction (the benchmark moves the mean ~2 pp).
+- **Age and wealth.** Response curves (facts fixed, every answer): 8.4 pp per point under 40, 7.3 at 40–59, 5.2 at
+  60+ (advice at 10: 85%, 76%, 55%); no wealth gradient (6.4–6.9). Panel: 62% of the bottom wealth third's answer
+  changes involve the most cautious level (39% for the top third), and the bottom third is younger (median age 40
+  vs 55).
