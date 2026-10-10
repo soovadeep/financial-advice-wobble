@@ -177,7 +177,7 @@ def run(name, models, cap, workers, rpm):
         share, txt = parse(resp, exp)
         u = resp.get("usage") or {}
         rec = {"model": m, "exp": exp, "id": pid, "arm": arm, "share": share, "text": txt,
-               "cost": u.get("cost"), "error": resp.get("error")}
+               "cost": u.get("cost"), "error": str(resp["error"]) if resp.get("error") else None}
         with LOCK:
             spent[0] += u.get("cost") or 0
             with open(RAW, "a") as f:
@@ -191,7 +191,7 @@ def run(name, models, cap, workers, rpm):
                 continue
             n += 1
             if n % 100 == 0 or rec["share"] is None:
-                print(n, rec["model"], rec["exp"], rec["share"], (rec["error"] or "")[:80], f"${spent[0]:.3f}", flush=True)
+                print(n, rec["model"], rec["exp"], rec["share"], str(rec["error"] or "")[:80], f"${spent[0]:.3f}", flush=True)
     stopped = spent[0] >= cap
     print(f"sent {n}; experiment spend ${spent[0]:.3f}" + (" (cap reached, stopped)" if stopped else ""), flush=True)
 
@@ -207,7 +207,11 @@ def ask(model, msgs, tries=6):
         try:
             req = urllib.request.Request(w.URL, data=body, headers={"Content-Type": "application/json"})
             with urllib.request.urlopen(req, timeout=180) as r:
-                return json.load(r)
+                out = json.load(r)
+            if out.get("error") and not out.get("choices") and k < tries - 1:
+                time.sleep(30)  # provider at capacity etc., reported in the body: wait and retry
+                continue
+            return out
         except (OSError, http.client.HTTPException, ValueError) as e:
             if k == tries - 1:
                 return {"error": str(e)}
