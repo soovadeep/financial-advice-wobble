@@ -23,7 +23,7 @@ answer that question the same way twice: in a national US panel, 41\% of househo
 years later, and in a laboratory retest a third of people moved by two or more points on a 0--10 scale six
 months later. We audit what this input noise does to advice. Seven large language models from five providers
 advised 800 real household profiles in which only the risk answer changed. The recommended stock share moved by
-10 to 16 percentage points on average and by 24 to 35 points when the answer changed, against 1 to 4 points when
+10 to 16 percentage points on average and by 24 to 35 points when the answer changed, against 0.6 to 4.2 points when
 the same prompt was repeated, and every model reacted about two to three times more to the answer than real
 holdings do. The pattern survives three rewordings of the prompt and a six-month retest without a market crash in
 between. A reliability benchmark, in which each model's own advice rule receives the best estimate of the
@@ -49,8 +49,8 @@ savings should be in stocks? Regulators require that advice be \emph{suitable}, 
 must follow from what the client says about their goals, circumstances and willingness to take risk
 \citep{esma,sec-robo,finra,regbi}. Recent audits show that large language models (LLMs) asked for an allocation
 lean on one input above all others: the client's stated risk tolerance \citep{ross-lo,fieberg,rumpf}. Rumpf et al.
-\citep{rumpf} find LLM advice about three times as sensitive to declared risk as the advice of human
-professionals.
+\citep{rumpf} find that an LLM's advice responds to declared risk tolerance about three times as strongly as
+the advice of human advisers, lay and professional.
 
 That reliance would be harmless if the stated answer were a precise measurement. It is not. Decades of survey
 research show that answers to risk-tolerance questions carry large response error
@@ -92,8 +92,8 @@ contributions are:
 
 \paragraph{LLM and robo financial advice.} Ross and Lo \citep{ross-lo} find that frontier LLMs collapse to
 heuristics in investment advice, setting allocations largely from self-reported risk tolerance; Fieberg et al.
-\citep{fieberg} report the same pattern across more models. Rumpf et al. \citep{rumpf} compare LLM advice with
-that of professionals and peers and find it about three times as sensitive to declared risk. Choukhmane et al.
+\citep{fieberg} report the same pattern across more models. Rumpf et al. \citep{rumpf} compare one LLM's advice
+with that of professionals and lay advisers and find it about three times as sensitive to declared risk. Choukhmane et al.
 \citep{choukhmane} compare LLM advice with life-cycle benchmarks and measure how much reruns of the same prompt
 vary. Other audits examine investment biases \citep{winder}, risk profiling \citep{hens}, personalised advisory
 agents \citep{takayanagi} and the risk profiles of the models themselves \citep{cho}. Before LLMs, studies of
@@ -105,11 +105,12 @@ what that movement does to the advice. The studies that measure variation (Rumpf
 the model's sampling noise, not noise in its input.
 
 \paragraph{Reliability of stated risk tolerance.} Survey measures of risk attitude are validated against
-incentivised choices \citep{dohmen} and are the most reliable short measures available, but single items are
-only moderately stable. Kimball et al. \citep{kimball} estimate that response error contributes more variance to
+incentivised choices \citep{dohmen} and are more stable over time than behavioural tasks \citep{frey,mata}, but
+single items are only moderately stable. Kimball et al. \citep{kimball} estimate that response error contributes more variance to
 hypothetical income-gamble answers than true risk tolerance; Sahm \citep{sahm} finds persistent differences
-between people account for most systematic variation; reviews conclude that stated measures are more stable than
-behavioural tasks and that risk preference is moderately stable over time \citep{mata,schildberg,frey}. Correcting
+between people account for most systematic variation; reviews and large psychometric studies conclude that stated
+measures are more stable than behavioural tasks and that risk preference is moderately stable over time
+\citep{mata,schildberg,frey}. Correcting
 for this measurement error changes substantive conclusions \citep{gillen}. Some change is real: preferences
 shifted after the 2008 crisis \citep{guiso,bricker}.
 
@@ -127,16 +128,19 @@ audit frameworks \citep{raji}.
 We use two public retests (Table~\ref{tab:noise}).
 
 \paragraph{SCF 2007--09 panel.} The Survey of Consumer Finances \citep{scf} re-interviewed its 2007 households
-in 2009 and asked the same four-level question both times: ``Which of these statements comes closest to describing
-the amount of financial risk that you are willing to take when you save or make investments?'', with answers from
+in 2009 and asked the same four-level question both times: ``Which of the following statements comes closest to describing
+the amount of financial risk that you (and your [husband/wife/partner]) are willing to take when you save or make
+investments?'', with answers from
 ``Take substantial financial risks expecting to earn substantial returns'' to ``Not willing to take any financial
-risks''. Among 3,712 households in which the same person answered both times, the panel-weighted retest
+risks''. The question can cover a couple's joint attitude, so we keep the 3,712 households in which the same person
+answered both times. Among them, the panel-weighted retest
 correlation is 0.47 (95\% interval 0.44 to 0.50); 41\% chose a different answer and 7.5\% moved two or more of the
 four levels. The two interviews straddle the 2008 crisis, so part of the change is real \citep{bricker}. But the
 average barely moved (1.72 to 1.83 on the 1--4 scale): most of the change is churn in both directions.
 
 \paragraph{Basel--Berlin Risk Study.} The Basel--Berlin study \citep{frey} asked the 0--10 financial risk rating
-\citep{dohmen} (``How would you rate your willingness to take risks in financial matters?'') and retested a
+\citep{dohmen} (``How would you rate your willingness to take risks in the following areas? \ldots{} in financial
+matters'', from 0, unwilling, to 10, fully prepared) and retested a
 subsample six months later, with no crisis in between. In the Berlin retest, the correlation is 0.54; a third of
 people moved by two points or more and one in six by three or more.
 
@@ -241,7 +245,7 @@ run) and on all 800 households. 95\% bootstrap intervals.}
 \paragraph{The full response curve.} To see the mapping directly, we described 100 households from the SCF 2022
 cross-section eleven times each, once at every answer to the 0--10 rating, keeping their other facts fixed
 (Figure~\ref{fig:curve}). Advice rises by 5.3 (Claude Haiku 5.5) to 7.8 (Mistral Large 4) points per answer
-point, almost linearly up to 9, and spans 50 to 79 points between answers of 0 and 10. At an answer of 0, GPT-6.1
+point, almost linearly through the middle of the scale before flattening at the top, and advice at an answer of 10 sits 48 to 72 points above advice at 0. At an answer of 0, GPT-6.1
 Sol and Gemini 3.8 Flash put all 100 clients in 0\% stocks, whatever their age, wealth or horizon. In real SCF 2022
 holdings, with the same facts controlled, one point on the scale goes with 0.9 points of equity share. Holding the
 100 households' own facts fixed, real holdings imply a stock share that moves only between 26\% and 37\% across
@@ -252,12 +256,12 @@ the whole scale.
 \includegraphics[width=0.6\linewidth]{figures/curve.pdf}
 \caption{Recommended stock share at each answer to the 0--10 risk rating for 100 SCF 2022 households whose other
 facts are held fixed: mean of the seven models (blue line) and the range across models (band). Orange: the equity
-share that real SCF 2022 holdings imply for the same households at each answer (panel-weighted regression on the
+share that real SCF 2022 holdings imply for the same households at each answer (survey-weighted regression on the
 answer and the same facts).}
 \label{fig:curve}
 \end{figure}
 
-\paragraph{Sampling and parsing.} Of 15{,}624 answers in the main runs, 10 could not be read; all 20{,}300
+\paragraph{Sampling and parsing.} Of 15{,}582 answers in the main runs, 4 could not be read; all 20{,}300
 robustness answers were read (4 provider-busy failures were retried). \todo{one check at temperature 0.}
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -282,7 +286,7 @@ treats the answer as the noisy signal it is.
 
 In the SCF panel, $\rho = 0.47$ and the facts explain $R^2 = 0.21$ of the answer, so $\lambda = 0.33$ [0.28, 0.38]:
 a one-level change in the answer should move the estimate of attitude by a third of a level. On the 800
-households, the benchmark swing is 3.3 to 4.8 points; the observed swing is 3.1 to 3.4 times larger. Measured
+households, the benchmark swing is 3.3 to 4.8 points; the observed swing is 3.0 to 3.4 times larger. Measured
 against personalisation, the benchmark's swing/spread ratio is 0.17 to 0.24, against 0.43 to 0.52 for the plain
 prompt. The SCF $\rho$ understates reliability if some 2007--09 change was real; at a generous $\rho = 0.6$ the
 benchmark swing is 4.9 to 7.2 points, still well below every model.
@@ -329,7 +333,7 @@ answer carries more of the decision.
 
 These are the clients for whom advice arguably matters most: younger investors have the longest horizon over which
 an allocation compounds, and less wealthy households are the target market of low-cost digital advice. Education
-shows no monotone pattern; income shows a weaker one.
+shows no monotone pattern; by income, only the top third stands out, with smaller swings.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Can the advice be steadied?}\label{sec:fix}
@@ -392,7 +396,8 @@ answered again. Because the burden falls hardest on young and less wealthy clien
 question for the populations that digital advice is meant to serve.
 
 \paragraph{What we do not claim.} We do not claim to know the right allocation for any household, and we do not
-claim the models are worse than human advisers, who also rely heavily on stated risk \citep{foerster}. The claim is
+claim the models are worse than human advisers, whose recommendations also respond to stated risk tolerance \citep{rumpf,foerster} and are
+often only weakly tailored to the client \citep{foerster}. The claim is
 narrower: given the measurement they receive, these advisers react far more than the measurement's reliability
 justifies, and the excess falls unevenly.
 
