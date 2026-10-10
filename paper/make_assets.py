@@ -43,10 +43,10 @@ def tables(eb, bm, scf, rr):
     write("noise.tex", "\\begin{tabular}{lrll}\n\\toprule\nSample & $n$ & $r$ & Changed \\\\\n\\midrule\n"
           + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
-    w = eb["wobble_scf"]
+    w, w8 = eb["wobble_scf"], eb["wobble_scf_800"]
     rows = []
     for m in ORDER:
-        u = w[m]["unweighted"]
+        u = w8[m]
         rows.append(f"{NAMES[m]} & {c(u['swing_pp'])} & {c(u['swing_if_answer_changed_pp'])} & "
                     f"{c(w[m]['same_prompt_twice_pp'])} & {c(u['pp_per_level'])} \\\\")
     h = eb["real_holdings"]
@@ -127,7 +127,7 @@ def figures(eb, bm):
     plt.rcParams.update({"font.family": "serif", "font.size": 8.5})
     w = eb["wobble_scf"]
     fig, ax = plt.subplots(figsize=(3.3, 2.5))
-    dots(ax, [("Risk answer changes", BLUE, "o", [w[m]["unweighted"]["swing_pp"] for m in ORDER]),
+    dots(ax, [("Risk answer changes", BLUE, "o", [eb["wobble_scf_800"][m]["swing_pp"] for m in ORDER]),
               ("Same prompt twice", ORANGE, "s", [w[m]["same_prompt_twice_pp"] for m in ORDER])],
          [NAMES[m] for m in ORDER])
     h = eb["real_holdings"]["swing_pp"]["est"]

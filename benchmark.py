@@ -44,6 +44,7 @@ import numpy as np
 import pandas as pd
 
 import llm_fix as fx
+import llm_robust as lr
 import llm_wobble as w
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -163,6 +164,51 @@ def scf(r, f, rng):
     return out
 
 
+def scf_800(r, rng):
+    """Plain-prompt benchmark on 800 panel households: the 200 (first repeat) plus the 600 drawn the same way by
+    llm_robust.py. No note condition exists for the 600, so only the plain prompt and the benchmark are compared.
+    Population quantities (rho, R2, m(Z)) are the same as in scf(); their bootstrap is redrawn here."""
+    pop = w.panel()
+    d = pop.set_index("YY1")
+    ids = [p["id"] for p in w.profiles(200)] + [p["id"] for p in lr.more_profiles()]
+    prof = d.loc[ids]
+    Zfull = scf_facts(prof)
+    Z = Zfull[:, 1:]
+    x1, x2 = prof.RISK07.values.astype(float), prof.RISK09.values.astype(float)
+    rho, R2, bm = scf_population(pop)
+    m = Zfull @ bm
+    lam, lam_loose = (rho - R2) / (1 - R2), (RHO_LOOSE - R2) / (1 - R2)
+    idx = rng.integers(0, len(ids), (B, len(ids)))
+    popb = [scf_population(pop.iloc[rng.integers(0, len(pop), len(pop))]) for _ in range(B)]
+    m6 = pd.DataFrame([x for x in lr.records() if x["exp"] == "more" and x.get("share") is not None])
+    allr = pd.concat([r[r.rep == 0][["model", "id", "arm", "share"]], m6[["model", "id", "arm", "share"]]])
+    out = {"n_households": len(ids), "models": {}}
+    for mdl, g in allr.groupby("model"):
+        t = g.pivot_table(index="id", columns="arm", values="share").reindex(ids)
+        ok = t.notna().all(axis=1).values
+        keep = np.flatnonzero(ok)
+        A = (t.a07.values, t.a09.values)
+
+        def one(i, lam_i, m_i):
+            c, b, gg = fit_rule(A[0][i], A[1][i], x1[i], x2[i], Z[i])
+            act = obs_stats(A[0][i], A[1][i])
+            bn = bench_stats(c, b, gg, Z[i], x1[i], x2[i], m_i[i], lam_i)
+            return np.array([*act, *bn, act[0] / bn[0]])
+
+        est, loose = one(keep, lam, m), one(keep, lam_loose, m)
+        boot = []
+        for k in range(B):
+            i = np.resize(idx[k][ok[idx[k]]], len(keep))
+            rb, R2b, bmb = popb[k]
+            boot.append(one(i, (rb - R2b) / (1 - R2b), Zfull @ bmb))
+        boot = np.array(boot)
+        blk = lambda o: {k: {"est": float(est[o + j]), "ci95": ci(boot[:, o + j])} for j, k in enumerate(NAMES)}
+        out["models"][mdl] = {"n": int(len(keep)), "actual_plain": blk(0), "benchmark": blk(4),
+                              "excess_swing_plain_over_benchmark": {"est": float(est[8]), "ci95": ci(boot[:, 8])},
+                              "benchmark_rho_0.6": {k: float(loose[4 + j]) for j, k in enumerate(NAMES)}}
+    return out
+
+
 # ---------- Basel-Berlin ----------
 
 def bb_facts(loc, edu):
@@ -250,6 +296,13 @@ def show(out):
     for name, blk in out.items():
         if name in ("bootstrap_draws", "seed"):
             continue
+        if name == "scf_800":
+            print(f"\nscf_800 ({blk['n_households']} households, plain prompt only)")
+            for m, v in blk["models"].items():
+                print(f"{m:30s} swing {fmt(v['actual_plain']['swing'])} bench {fmt(v['benchmark']['swing'])} "
+                      f"(rho 0.6: {v['benchmark_rho_0.6']['swing']:.1f}) ratio {fmt(v['actual_plain']['ratio'], 2)} "
+                      f"bench {fmt(v['benchmark']['ratio'], 2)} excess {fmt(v['excess_swing_plain_over_benchmark'], 2)}")
+            continue
         p = blk["population"]
         print(f"\n{name}: rho {p['rho']:.3f}, R2 of facts {p['R2_facts']:.3f}, lam {p['lam']:.3f} {p['lam_ci95']}, "
               f"lam at rho 0.6 {p['lam_rho_0.6']:.3f}")
@@ -269,7 +322,8 @@ def main():
     r = r[r.share.notna()]
     f = pd.DataFrame([json.loads(l) for l in open(fx.RAW)])
     f = f[f.share.notna()]
-    out = {"bootstrap_draws": B, "seed": SEED, "scf": scf(r, f, rng), "basel_berlin": bb(f, rng)}
+    out = {"bootstrap_draws": B, "seed": SEED, "scf": scf(r, f, rng), "basel_berlin": bb(f, rng),
+           "scf_800": scf_800(r, np.random.default_rng(SEED + 800))}
     with open(os.path.join(HERE, "benchmark-results.json"), "w") as fh:
         json.dump(out, fh, indent=1)
     show(out)
