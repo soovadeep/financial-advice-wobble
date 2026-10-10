@@ -8,4 +8,4 @@ paper/*.blg
 paper/*.log
 paper/*.out
 llm-robust/*.log
-llm-robust/done.flag
+llm-robust/*.flag
