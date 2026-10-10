@@ -2,8 +2,7 @@
 
 Results of the scripts in this repo, in the order they were run. Every number here comes from the result
 files next to the scripts (`*-results.json`) and the raw model answers (`llm-audit/`, `llm-wobble/raw.jsonl`,
-`llm-fix/raw.jsonl`). The sections were first written in the course repo's `project/fintech/real-data/README.md`
-and are copied here with only the headings and two course-specific phrases changed.
+`llm-fix/raw.jsonl`).
 
 ## LLM adviser audit pilot (`llm_audit_pilot.py`)
 
