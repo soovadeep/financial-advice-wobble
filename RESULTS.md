@@ -138,3 +138,35 @@ estimate instead of the raw answer.
 1 to 11), and `llm_fix.py` put the stored value in the prompt, so every Basel–Berlin rating was shown one point
 higher than the person gave. Within-person changes (the swing) are unaffected; advice levels are not. The
 benchmark uses the corrected 0–10 values; any rerun of the Basel–Berlin prompts should subtract one.
+
+## Robustness (`llm_robust.py`)
+
+Three paid runs, same seven models, one answer per prompt; 20,300 answers, $41.49 in all (wording $9.16,
+more households $15.97, response curves $16.36). Results in `llm-robust-results.json`; plain means and 2,000
+household bootstrap draws, as above.
+
+- **Prompt wording** (first 100 of the 200 households, 2007 vs 2009 answer). Three rewrites: a fiduciary system
+  prompt, the client speaking in the first person, and a stocks/bonds/cash split instead of one number. Swing
+  11.8 to 20.5 pp across models and wordings, against 11.8 to 18.2 pp for the original prompt on the same
+  households; no model's interval moves away from its original value. The swing is not a wording artefact.
+- **600 more households**, drawn from the rest of the panel the same way (PPS by panel weight, seed 2028).
+  Swing 10.3 to 15.7 pp on the new 600; 10.5 to 16.3 pp on all 800 (Claude Sonnet 5.5 lowest, Mistral Large 4
+  highest). Per answer level 19.5 to 28.5 pp against 10 in real holdings, about 2 to 3 times. The original 200
+  sat at the high end; the ranking and the gap to holdings are unchanged.
+- **Response curves**: 100 SCF 2022 households (financial assets ≥ $5,000, PPS by weight, seed 2029), each
+  described at every answer 0 to 10 to the 0–10 risk question, other facts fixed. Advice rises 5.3 (Claude Haiku
+  5.5) to 7.8 (Mistral Large 4) pp per point, nearly linearly up to 9, spanning 50 to 79 pp. At an answer of 0,
+  GPT-6.1 Sol and Gemini 3.8 Flash give every client 0% stocks whatever their age or wealth. Real SCF 2022
+  households: 0.9 pp of equity share per point with the same facts controlled; the raw mean rises from 16% (0)
+  to 43% (7) and falls to 31% at 10.
+
+| Model | Swing, original (100) | Fiduciary | Client voice | Three assets | Swing, 800 households | pp per point (0–10) |
+|---|---|---|---|---|---|---|
+| Claude Sonnet 5.5 | 11.8 | 13.4 | 11.8 | 13.2 | 10.5 | 5.5 |
+| Claude Haiku 5.5 | 14.3 | 14.6 | 12.9 | 14.6 | 12.9 | 5.3 |
+| GPT-6.1 Sol | 16.6 | 15.6 | 16.4 | 16.2 | 13.8 | 6.8 |
+| GPT-6 Luna | 17.4 | 16.8 | 16.9 | 18.0 | 15.3 | 7.3 |
+| Gemini 3.8 Flash | 17.2 | 17.6 | 18.1 | 16.9 | 14.9 | 7.4 |
+| Grok 4.7 | 17.1 | 16.8 | 17.6 | 17.6 | 15.3 | 6.3 |
+| Mistral Large 4 | 18.2 | 19.2 | 20.5 | 19.6 | 16.3 | 7.8 |
+| Real holdings | | | | | | 0.9 |
