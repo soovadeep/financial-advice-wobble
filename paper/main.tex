@@ -24,13 +24,15 @@ years later, and in a laboratory retest a third of people moved by two or more p
 months later. We audit what this input noise does to advice. Seven large language models from five providers
 advised 800 real household profiles in which only the risk answer changed. The recommended stock share moved by
 10 to 16 percentage points on average and by 24 to 35 points when the answer changed, against 0.6 to 4.2 points when
-the same prompt was repeated, and every model reacted about two to three times more to the answer than real
-holdings do. The pattern survives three rewordings of the prompt and a six-month retest without a market crash in
-between. A reliability benchmark, in which each model's own advice rule receives the best estimate of the
-person's attitude instead of the raw answer, would move advice a third as much. The burden is uneven: households
+the same prompt was repeated. In the laboratory retest, six months apart with no market crash in between, the
+rating alone moved advice by 11 to 18 points. Every model takes the answer at face value: it moves advice as much
+as a perfectly reliable answer would justify, about three times what a reliability benchmark built from the
+model's own advice rule allows, and still about twice as much under a generous reliability assumption. The pattern
+survives three rewordings of the prompt. The burden is uneven: households
 in the bottom third of wealth and those under 40 change their answer more often and see larger swings (17 and 20
 points, against 11 and 10 for the top third and those over 60). Telling the model that the answer is noisy steadies
-some models when the profile holds other stable facts, but it also shifts average advice; three extra money
+some models when the profile holds other stable facts, but it also raises average advice, because the models pull
+every client towards a generic middle allocation and most people give cautious answers; three extra money
 questions do not help. We argue that same-person retest audits should be a standard check for AI advisers and for
 the suitability processes that rely on them.
 \end{abstract}
@@ -70,6 +72,12 @@ adviser's recommendation change?} The test needs no view on what the right advic
 circumstances did not change should not receive very different advice, and if they do, the variation is a
 property of the system that a deployer, a regulator or a client can reasonably object to.
 
+The problem is not specific to AI, and we do not claim that LLMs advise worse than people. Any adviser, human or
+automated, that maps one noisy answer tightly to a portfolio would show the same swing. The question is whether an
+adviser treats its input with the reliability that input actually has. We audit LLMs because they are increasingly
+the adviser, and because, unlike a human adviser, the same one can be asked about the same client again with only
+the answer changed.
+
 We answer it with public retest data on real people and an audit of seven LLMs from five providers. Our
 contributions are:
 \begin{enumerate}
@@ -78,7 +86,8 @@ contributions are:
   robustness to prompt wording, sample size and a crisis-free six-month retest (Section~\ref{sec:robust}).
 \item \textbf{A reliability benchmark.} A model-specific benchmark for how much advice \emph{should} move, built
   from classical test theory \citep{spearman,kelley}, which keeps each model's own view of how attitude should
-  map to stock share and changes only how much the noisy answer is trusted (Section~\ref{sec:bench}).
+  map to stock share and changes only how much the noisy answer is trusted. Every model behaves as if the answer
+  were perfectly reliable (Section~\ref{sec:bench}).
 \item \textbf{Distribution of the burden.} Evidence that the noise falls hardest on the least wealthy and the
   youngest households (Section~\ref{sec:who}).
 \item \textbf{Two cheap mitigations}, one of which helps only when the profile holds other stable facts and
@@ -138,7 +147,7 @@ correlation is 0.47 (95\% interval 0.44 to 0.50); 41\% chose a different answer 
 four levels. The two interviews straddle the 2008 crisis, so part of the change is real \citep{bricker}. But the
 average barely moved (1.72 to 1.83 on the 1--4 scale): most of the change is churn in both directions.
 
-\paragraph{Basel--Berlin Risk Study.} The Basel--Berlin study \citep{frey} asked the 0--10 financial risk rating
+\paragraph{Basel--Berlin Risk Study.} The Basel--Berlin study \citep{frey,pedroni} asked the 0--10 financial risk rating
 \citep{dohmen} (``How would you rate your willingness to take risks in the following areas? \ldots{} in financial
 matters'', from 0, unwilling, to 10, fully prepared) and retested a
 subsample six months later, with no crisis in between. In the Berlin retest, the correlation is 0.54; a third of
@@ -208,14 +217,15 @@ twice. Dashed line: the change implied by real holdings. 95\% bootstrap interval
 \label{fig:swing}
 \end{figure}
 
-Per answer level, the models move advice by 19.5 to 28.5 points. Households that give a one-level different answer
-hold, other things equal, 10.4 points [8.5, 12.2] more or less in equities. Every model therefore reacts to the
-answer 1.9 to 2.7 times as strongly as real holdings do, in line with the roughly threefold sensitivity Rumpf et
-al. \citep{rumpf} report relative to human advisers. Real holdings are not the right target on their own (households are inert, and some of the gap may
-be good advice), so Section~\ref{sec:bench} builds a benchmark that does not rely on them.
+Per answer level, the models move advice by 19.5 to 28.5 points. How much of this the answer's reliability can
+justify is the subject of Section~\ref{sec:bench}. As a rough external reference only, households whose answer
+differs by one level hold, other things equal, 10.4 points [8.5, 12.2] more or less in equities, so the models
+react 1.9 to 2.7 times as strongly as real holdings. This comparison is weak on its own (households are inert, and
+some of the gap may be good advice), and none of our conclusions rests on it.
 
 The ordering of models is stable across analyses: Claude Sonnet 5.5 swings least, Mistral Large 4 most. The
-spread between them is small next to the gap between any model and real holdings.
+spread between them is small next to the gap between any model and the reliability benchmark
+(Section~\ref{sec:bench}).
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Robustness}\label{sec:robust}
@@ -242,7 +252,7 @@ run) and on all 800 households. 95\% bootstrap intervals.}
 \label{tab:robust}
 \end{table}
 
-\paragraph{The full response curve.} To see the mapping directly, we described 100 households from the SCF 2022
+\paragraph{The full response curve.} To see the mapping directly, we described 100 households from the SCF 2022 \citep{scf2022}
 cross-section eleven times each, once at every answer to the 0--10 rating, keeping their other facts fixed
 (Figure~\ref{fig:curve}). Advice rises by 5.3 (Claude Haiku 5.5) to 7.8 (Mistral Large 4) points per answer
 point, almost linearly through the middle of the scale before flattening at the top, and advice at an answer of 10 sits 48 to 72 points above advice at 0. At an answer of 0, GPT-6.1
@@ -288,8 +298,21 @@ In the SCF panel, $\rho = 0.47$ and the facts explain $R^2 = 0.21$ of the answer
 a one-level change in the answer should move the estimate of attitude by a third of a level. On the 800
 households, the benchmark swing is 3.3 to 4.8 points; the observed swing is 3.0 to 3.4 times larger. Measured
 against personalisation, the benchmark's swing/spread ratio is 0.17 to 0.24, against 0.43 to 0.52 for the plain
-prompt. The SCF $\rho$ understates reliability if some 2007--09 change was real; at a generous $\rho = 0.6$ the
-benchmark swing is 4.9 to 7.2 points, still well below every model.
+prompt.
+
+Because each model's rule is fitted to its own answers, the ratio of observed to benchmark swing is close to
+$1/\lambda$ by construction, so it is best read the other way round: as the reliability at which each model's
+swing \emph{would} be justified. Dividing each model's swing by the swing of its fitted rule at face value gives an
+implied $\lambda$ of 1.01 to 1.13: every model acts as if the answer were free of noise. The excess therefore holds
+for any reliability below one; the reliability only sets its size.
+
+How reliable is the answer? The SCF $\rho$ understates it if some 2007--09 change was real. The Basel--Berlin
+retest, six months apart with no crisis, gives $\rho = 0.57$, and stated risk-propensity measures retest at 0.68 on
+average in the same study \citep{frey}. If the answer's short-term reliability lies between these values, then 60\%
+to 80\% of the variance of the 2007--09 answer change is noise, and real updating accounts for the rest. At a
+generous $\rho = 0.6$ the benchmark swing is 4.9 to 7.2 points, and the models still swing 2.0 to 2.3 times as
+much; even at $\rho = 0.8$, above any single-item retest we know of, they would swing a third to a half more than
+the benchmark.
 
 In the Basel--Berlin profiles, which hold no other informative facts ($R^2 \approx 0$), $\lambda = \rho = 0.57$.
 Without facts to lean on, the best any adviser can do is shrink all advice towards the middle; the benchmark
@@ -327,9 +350,14 @@ against 10.0 [8.0, 11.9] for those 60 and over. Both exposure and sensitivity co
 young change their answer more often (48\% and 53\%, against 40\% and 34\%). And when the answer does change, the
 models move their advice further: among households whose answer moved, a one-level change moves advice by about
 32 points for the bottom wealth third and for the under-40s, against 24 to 26 points for the top third and the
-over-60s, although the size of the answer change is the same across groups (1.1 to 1.2 levels). For wealthier and
-older clients, the models appear to lean more on the other facts; for the young and less wealthy, the one noisy
-answer carries more of the decision.
+over-60s, although the size of the answer change is the same across groups (1.1 to 1.2 levels). The response curves of
+Section~\ref{sec:robust} test the sensitivity part directly, because there every household is asked at every
+answer with its facts fixed. The age gradient is built into the models' rules: advice moves 8.4 points per point of
+the 0--10 scale for clients under 40 and 5.2 for those 60 and over, because the models cap older clients' stock
+share (at an answer of 10, 85\% against 55\%). The curves show no wealth gradient (6.4 to 6.9 points per point
+across wealth thirds). The wealth gradient in the panel therefore reflects exposure, age (the bottom wealth third
+is younger, median age 40 against 55 for the top third), and where answers move: 62\% of the bottom third's answer
+changes involve the most cautious level, whose advice sits near 0\%, against 39\% for the top third.
 
 These are the clients for whom advice arguably matters most: younger investors have the longest horizon over which
 an allocation compounds, and less wealthy households are the target market of low-cost digital advice. Education
@@ -357,13 +385,19 @@ ratio falls clearly for Claude Sonnet 5.5 ($-0.18$ [$-0.24$, $-0.13$]), Mistral 
 ($-0.11$) and Gemini 3.8 Flash ($-0.07$), which means these models shift weight from the answer to the stable facts
 rather than merely flattening advice. Claude Sonnet 5.5 with the note swings 5.2 points, the benchmark swing under the generous $\rho = 0.6$.
 But the note has a side effect the benchmark does not: it raises average advice by 3.1 to 8.8 points for six
-models.
+models. The mechanism shows up by answer level. With the note, clients who said they were not willing to take any
+financial risk are advised 22\% stocks on average instead of 4\%, while clients at the two riskiest levels lose 6
+to 8 points. The models pull every client towards a generic middle allocation, not towards what the client's own
+facts predict (which is what the benchmark does, moving average advice by only about 2 points). Because cautious
+answers are common and their advice sits near 0\%, the pull raises the average.
 
 As the benchmark predicts, the note behaves differently when there is nothing else to lean on. In the Basel--Berlin
 profiles it shrinks the swing for most models, but it shrinks the spread across people as well: the ratio falls
 for no model and rises for Claude Haiku 5.5 ($+0.15$ [0.06, 0.25]) and Claude Sonnet 5.5 ($+0.07$ [0.01, 0.12]).
 Claude Haiku 5.5 lands near its benchmark swing (7.9 against 7.4 points), but the note also raises its average
 advice by 16.1 points [14.4, 17.6], and raises average advice by 2.1 to 16.1 points for six of the seven models.
+The same pull is at work: more than half of these ratings are 0 to 2 on the 0--10 scale, and for them Claude
+Haiku 5.5's advice rises by 25 points with the note.
 
 \paragraph{Three money questions.} Adding the client's answers to three everyday investing questions from the same
 study (how likely they would be to invest 10\% of income in a growth fund, 5\% in a conservative stock, 10\% in
@@ -415,15 +449,20 @@ group analysis is descriptive: wealth, age and income are correlated, and we do 
 
 % ---------------------------------------------------------------------------------------------------------------
 \section*{Ethical considerations statement}
-All data are public and de-identified: the Survey of Consumer Finances (public domain) and the Basel--Berlin Risk
-Study (CC-BY 4.0). No new participants were recruited and no individual is identifiable from the profiles, which
-use rounded values. Model outputs were collected through commercial APIs under their terms of use and are not
-financial advice. An adverse use of this work would be to tune an adviser to pass a retest audit on the panel
+All data are public and de-identified: the Federal Reserve Board's public Survey of Consumer Finances files
+\citep{scf,scf2022}, which are in the public domain, and the Basel--Berlin Risk Study data (Frey et al.,
+\url{https://osf.io/rce7g}, CC BY 4.0), from which we derived each person's two financial risk ratings and
+answers to three investment questions. No new participants were recruited and no individual is identifiable from the profiles, which
+use rounded values. Model outputs were collected through OpenRouter. We checked its terms and those of
+each model provider as of October 2026: each assigns ownership of outputs to the user or claims none, none
+prohibits benchmarking, and their rules on personalised financial advice concern advice delivered to people, which
+this audit never did. The released answers are for research and auditing, not financial advice, and
+not training data. An adverse use of this work would be to tune an adviser to pass a retest audit on the panel
 used here without improving its behaviour on real clients; we therefore release the method, not a fixed test set,
-and recommend audits on the deployer's own returning clients. \todo{licences and model terms checked.}
+and recommend audits on the deployer's own returning clients.
 
 \section*{Generative AI usage statement}
-Generative AI (Claude, Anthropic; \todo{model and version}) was used as a coding assistant for the analysis
+Generative AI (Claude, Anthropic; \todo{model name}) was used as a coding assistant for the analysis
 scripts and to draft and edit text. The authors directed the work, made every design decision, and reviewed every
 analysis and every sentence; all numbers in the paper are produced by the released scripts from the saved model
 answers. Claude models are among the systems audited; the audit protocol, prompts and sample were fixed before any
