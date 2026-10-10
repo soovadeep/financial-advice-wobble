@@ -243,15 +243,17 @@ cross-section eleven times each, once at every answer to the 0--10 rating, keepi
 (Figure~\ref{fig:curve}). Advice rises by 5.3 (Claude Haiku 5.5) to 7.8 (Mistral Large 4) points per answer
 point, almost linearly up to 9, and spans 50 to 79 points between answers of 0 and 10. At an answer of 0, GPT-6.1
 Sol and Gemini 3.8 Flash put all 100 clients in 0\% stocks, whatever their age, wealth or horizon. In real SCF 2022
-holdings, with the same facts controlled, one point on the scale goes with 0.9 points of equity share; even
-without controls, the mean equity share rises only from 16\% at 0 to 43\% at 7 and then falls.
+holdings, with the same facts controlled, one point on the scale goes with 0.9 points of equity share. Holding the
+100 households' own facts fixed, real holdings imply a stock share that moves only between 26\% and 37\% across
+the whole scale.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.6\linewidth]{figures/curve.pdf}
-\caption{Mean recommended stock share at each answer to the 0--10 risk rating, for 100 SCF 2022 households whose
-other facts are held fixed (blue, one line per model), against the mean equity share of real households giving
-that answer (orange; their other facts differ, so this line also carries the facts' effect).}
+\caption{Recommended stock share at each answer to the 0--10 risk rating for 100 SCF 2022 households whose other
+facts are held fixed: mean of the seven models (blue line) and the range across models (band). Orange: the equity
+share that real SCF 2022 holdings imply for the same households at each answer (panel-weighted regression on the
+answer and the same facts).}
 \label{fig:curve}
 \end{figure}
 
