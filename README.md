@@ -98,3 +98,14 @@ Models used so far: `claude-sonnet-5.5`, `claude-haiku-5.5`, `gpt-6.1-sol`, `gpt
 ## Provenance
 
 Some of the scripts began in an earlier exploratory project; their git history was kept.
+
+## Data and terms
+
+- Survey of Consumer Finances: public files from the Federal Reserve Board, in the public domain; cite the Board.
+  `fetch_data.py` downloads them (not redistributed here). The Board re-issues files over time (the 2022 extract
+  is now in 2025 dollars), so results depend on the download date.
+- Basel–Berlin Risk Study (Frey et al. 2017; Pedroni et al. 2017), https://osf.io/rce7g, CC BY 4.0. The prompts
+  and answers here contain each person's two financial risk ratings and three investment-question answers derived
+  from it (the stored 1–11 rating is converted to the 0–10 scale).
+- Model answers (`llm-*/raw.jsonl`) were collected through OpenRouter. They are released for research and auditing
+  only: they are not financial advice and are not meant as training data.
