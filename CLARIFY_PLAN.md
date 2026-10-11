@@ -108,4 +108,4 @@ for a model, that is reported as a finding.
 
 ## Changes after the pilot
 
-(none yet)
+- 11 Oct 2026: the paper's lead author read the six scripted replies for ambiguity and found none (no change).
