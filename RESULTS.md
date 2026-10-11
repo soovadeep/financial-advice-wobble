@@ -206,7 +206,7 @@ supersede the Basel–Berlin figures in the sections above.**
 - **Noise note:** the ratio falls for no model and rises for Claude Haiku 5.5 (+0.15 [0.06, 0.25]) and Claude Sonnet
   5.5 (+0.07 [0.01, 0.12]); Haiku's swing (7.9 pp) is near its benchmark (7.4 pp) but its mean advice rises 16.1 pp
   [14.4, 17.6]; mean advice rises 2.1 to 16.1 pp for six models (GPT-6.1 Sol −1.2).
-- **Three money questions:** ratio unchanged for six models (Mistral Large 4 −0.07 [−0.15, −0.00]); mean advice falls
+- **Three money questions:** no statistically detectable change in the ratio for six models (Mistral Large 4 −0.07 [−0.15, −0.00]); mean advice falls
   5.8 to 12.1 pp (was 8.5 to 18.2).
 
 ## Mechanisms behind the review answers (`mechanisms.py`)
@@ -221,7 +221,7 @@ No API calls; writes `mechanisms-results.json`.
   uses it. The excess by ρ here is for the original benchmark; the corrected values are in the last section.) If the answer's short-term reliability is 0.57 (Basel–Berlin) to 0.68 (Frey et al.'s propensity
   measures), 60% to 80% of the variance of the 2007–09 answer change is noise.
 - **Why the noise note raises advice.** SCF (first 200, all models): "not willing to take any risk" gets 4.1% stocks
-  plain and 21.6% with the note; the two riskiest levels drop 6–8 pp; the middle level is unchanged. Basel–Berlin:
+  plain and 21.6% with the note; the two riskiest levels drop 6–8 pp; the middle level barely moves. Basel–Berlin:
   53% of ratings are 0–2, and with the note Claude Haiku 5.5's advice for them rises by 25 pp. The models shrink
   towards a generic middle allocation, not towards the fact-based prediction (the benchmark moves the mean ~2 pp).
 - **Age and wealth.** Response curves (facts fixed, every answer): 8.4 pp per point under 40, 7.3 at 40–59, 5.2 at
@@ -279,7 +279,7 @@ No API calls; writes `review-checks-results.json`.
   requests are the first Basel–Berlin run (rating shown one point high), released but not used. Table 7 of the
   paper (`paper/tables/accounting.tex`).
 - **Money questions (Basel–Berlin, from `error-bars-results.json`).** Raw swing falls 1.5 to 5.4 pp for six models
-  (Gemini 3.8 Flash −1.5 [−3.4, 0.5]), but the spread across people falls too, so the ratio is unchanged.
+  (Gemini 3.8 Flash −1.5 [−3.4, 0.5]), but the spread across people falls too, so the ratio shows no statistically detectable change.
 
 ## Corrected benchmark: the answer slope when told the answer is very reliable (`llm_robust.py run reliable`, `reliable_check.py`)
 
