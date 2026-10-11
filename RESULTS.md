@@ -232,3 +232,12 @@ The original prompt for the first 100 SCF panel households, both answers, sent a
 all read, $2.56). Swing 12.1 to 17.6 pp against 11.8 to 18.2 at the default temperature on the same households;
 paired differences −0.6 to +0.5 pp, every interval includes zero (`llm-robust-results.json`, `temp0`). Some
 providers may ignore the setting for reasoning models.
+
+## Who bears it: regression (mechanisms.py, swing_regression)
+
+Each of the 800 households' swing (mean over the seven models) regressed on facts together (OLS, unweighted;
+money in log10; 2,000 household bootstrap draws). Net worth alone: -2.2 pp per tenfold [-3.7, -0.9]. With age,
+income and education: net worth -0.8 [-2.4, 0.6], age -2.5 pp per decade [-3.5, -1.6], income -0.6 [-3.9, 1.9],
+education -1.1 per step [-2.5, 0.4]. Adding levels moved (+10.0 pp each) and whether the change involves "not
+willing" (+36.8 pp): age -1.7 per decade [-2.1, -1.4], net worth +0.5 [0.0, 0.9], income +0.7 [0.2, 1.4]. The raw
+wealth gradient is age and where answers move; age is the robust predictor.
