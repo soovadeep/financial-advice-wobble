@@ -1,7 +1,8 @@
 """How noisy is the risk rating, and how much would that noise move LLM advice?
 
 Data: the Berlin retest subsample of the Basel-Berlin Risk Study (OSF rce7g, data/retest_berlin/quest,
-downloaded into data/retest_berlin on first run). Retest ids are the main-session id plus one.
+downloaded into data/retest_berlin on first run), and the Berlin and Basel retests pooled (the 171 people the
+audit uses). Retest ids are the main-session id plus one.
 Measures: retest correlation of the SOEP financial and general risk ratings and of the three investing
 money questions (growth fund, conservative stock, government bonds); how far the financial rating moves
 between sessions; and, using the LLM advisers' sensitivity from llm_audit_pilot.py (percentage points of
@@ -39,6 +40,21 @@ def load(folder, shift):
     return d.apply(pd.to_numeric, errors="coerce")
 
 
+def pooled():
+    """The Basel and Berlin retests together: the 171 people the audit and the benchmark use (one person appears
+    twice in the main files; their two copies are averaged, as in benchmark.py). Ratings stored 1-11, so
+    differences and correlations are unaffected."""
+    import llm_fix as fx
+    people = {}
+    for p in fx.bb_people():
+        people.setdefault(p["id"], []).append(p)
+    x1 = np.array([np.mean([q["SOEPfin_1"] for q in v]) for v in people.values()])
+    x2 = np.array([np.mean([q["SOEPfin_2"] for q in v]) for v in people.values()])
+    d = np.abs(x2 - x1)
+    return {"n": len(people), "retest_r": float(np.corrcoef(x1, x2)[0, 1]),
+            "share_2plus": float((d >= 2).mean()), "share_3plus": float((d >= 3).mean())}
+
+
 def main():
     fetch()
     a, b = load(DATA, 0), load(RETEST, 1)
@@ -52,6 +68,7 @@ def main():
     d = (m.SOEPfin_2 - m.SOEPfin_1).abs()
     res["fin_rating_change"] = {"mean_abs": float(d.mean()), "share_2plus": float((d >= 2).mean()),
                                 "share_3plus": float((d >= 3).mean())}
+    res["pooled_basel_berlin"] = pooled()
     with open(os.path.join(HERE, "llm-audit-results.json")) as f:
         audit = json.load(f)
     res["advice_change_pp"] = {}
