@@ -1,0 +1,521 @@
+{
+ "wording_paired": {
+  "anthropic/claude-haiku-5.5": {
+   "fiduciary": {
+    "minus_original_pp": {
+     "est": 0.25,
+     "ci95": [
+      -0.85,
+      1.4
+     ]
+    }
+   },
+   "client": {
+    "minus_original_pp": {
+     "est": -1.4,
+     "ci95": [
+      -2.9,
+      0.0
+     ]
+    }
+   },
+   "mix": {
+    "minus_original_pp": {
+     "est": 0.25,
+     "ci95": [
+      -0.9,
+      1.35
+     ]
+    }
+   }
+  },
+  "anthropic/claude-sonnet-5.5": {
+   "fiduciary": {
+    "minus_original_pp": {
+     "est": 1.65,
+     "ci95": [
+      0.69875,
+      2.7
+     ]
+    }
+   },
+   "client": {
+    "minus_original_pp": {
+     "est": 0.05,
+     "ci95": [
+      -0.85,
+      0.95
+     ]
+    }
+   },
+   "mix": {
+    "minus_original_pp": {
+     "est": 1.35,
+     "ci95": [
+      0.45,
+      2.3
+     ]
+    }
+   }
+  },
+  "google/gemini-3.8-flash": {
+   "fiduciary": {
+    "minus_original_pp": {
+     "est": 0.3,
+     "ci95": [
+      -0.35,
+      0.9
+     ]
+    }
+   },
+   "client": {
+    "minus_original_pp": {
+     "est": 0.85,
+     "ci95": [
+      0.35,
+      1.4
+     ]
+    }
+   },
+   "mix": {
+    "minus_original_pp": {
+     "est": -0.35,
+     "ci95": [
+      -1.1,
+      0.35
+     ]
+    }
+   }
+  },
+  "mistralai/mistral-large-4-0": {
+   "fiduciary": {
+    "minus_original_pp": {
+     "est": 1.1111111111111112,
+     "ci95": [
+      -0.45,
+      2.8282828282828283
+     ]
+    }
+   },
+   "client": {
+    "minus_original_pp": {
+     "est": 2.525252525252525,
+     "ci95": [
+      0.45918367346938777,
+      4.65
+     ]
+    }
+   },
+   "mix": {
+    "minus_original_pp": {
+     "est": 1.4646464646464648,
+     "ci95": [
+      -0.20408163265306123,
+      3.1313131313131315
+     ]
+    }
+   }
+  },
+  "openai/gpt-6-luna": {
+   "fiduciary": {
+    "minus_original_pp": {
+     "est": -0.65,
+     "ci95": [
+      -1.75,
+      0.45
+     ]
+    }
+   },
+   "client": {
+    "minus_original_pp": {
+     "est": -0.5,
+     "ci95": [
+      -1.35,
+      0.35
+     ]
+    }
+   },
+   "mix": {
+    "minus_original_pp": {
+     "est": 0.55,
+     "ci95": [
+      -0.6,
+      1.7
+     ]
+    }
+   }
+  },
+  "openai/gpt-6.1-sol": {
+   "fiduciary": {
+    "minus_original_pp": {
+     "est": -0.95,
+     "ci95": [
+      -1.7,
+      -0.25
+     ]
+    }
+   },
+   "client": {
+    "minus_original_pp": {
+     "est": -0.2,
+     "ci95": [
+      -1.0,
+      0.65
+     ]
+    }
+   },
+   "mix": {
+    "minus_original_pp": {
+     "est": -0.3,
+     "ci95": [
+      -0.95,
+      0.35
+     ]
+    }
+   }
+  },
+  "x-ai/grok-4.7": {
+   "fiduciary": {
+    "minus_original_pp": {
+     "est": -0.35,
+     "ci95": [
+      -1.3,
+      0.5
+     ]
+    }
+   },
+   "client": {
+    "minus_original_pp": {
+     "est": 0.5,
+     "ci95": [
+      -0.6,
+      1.6
+     ]
+    }
+   },
+   "mix": {
+    "minus_original_pp": {
+     "est": 0.55,
+     "ci95": [
+      -0.6,
+      1.65
+     ]
+    }
+   }
+  }
+ },
+ "note_rule": {
+  "anthropic/claude-haiku-5.5": {
+   "plain": {
+    "answer_slope_pp_per_level": -26.57865037701935,
+    "sd_facts_part": 9.394150311597818,
+    "sd_by_fact": {
+     "age": 8.725369750284699,
+     "income": 0.48972418164435033,
+     "net worth": 1.2741056820171164,
+     "financial assets": 4.475407761711623,
+     "education": 0.7705021014844163
+    },
+    "sd_answer_part": 20.736351484053667,
+    "r2_facts_alone": 0.384085213806001
+   },
+   "note": {
+    "answer_slope_pp_per_level": -12.229843149224283,
+    "sd_facts_part": 12.271341506152453,
+    "sd_by_fact": {
+     "age": 11.36699185844411,
+     "income": 1.596903340610153,
+     "net worth": 1.8323363889254496,
+     "financial assets": 5.098821156145433,
+     "education": 0.4089599298313641
+    },
+    "sd_answer_part": 9.541580273633166,
+    "r2_facts_alone": 0.6458971840786738
+   }
+  },
+  "anthropic/claude-sonnet-5.5": {
+   "plain": {
+    "answer_slope_pp_per_level": -22.196438255695742,
+    "sd_facts_part": 10.743196506740976,
+    "sd_by_fact": {
+     "age": 9.419580418862548,
+     "income": 0.9754271698884177,
+     "net worth": 0.34922786802864164,
+     "financial assets": 3.998979409898086,
+     "education": 2.4374449273603207
+    },
+    "sd_answer_part": 17.31740095284022,
+    "r2_facts_alone": 0.492993450711562
+   },
+   "note": {
+    "answer_slope_pp_per_level": -9.857301977718096,
+    "sd_facts_part": 13.989335682219103,
+    "sd_by_fact": {
+     "age": 12.437926755225401,
+     "income": 1.9646847547985913,
+     "net worth": 0.383360318584127,
+     "financial assets": 3.8768921535080825,
+     "education": 2.680112145831756
+    },
+    "sd_answer_part": 7.690551461226701,
+    "r2_facts_alone": 0.7980822296447894
+   }
+  },
+  "google/gemini-3.8-flash": {
+   "plain": {
+    "answer_slope_pp_per_level": -33.83026754915583,
+    "sd_facts_part": 7.8613203510758245,
+    "sd_by_fact": {
+     "age": 7.824458262175455,
+     "income": 1.715643485503426,
+     "net worth": 0.9447463323241576,
+     "financial assets": 3.235493788982093,
+     "education": 1.860120022591064
+    },
+    "sd_answer_part": 26.393978202347732,
+    "r2_facts_alone": 0.29953927020608306
+   },
+   "note": {
+    "answer_slope_pp_per_level": -23.982456793137928,
+    "sd_facts_part": 11.704781360791966,
+    "sd_by_fact": {
+     "age": 11.007220330105001,
+     "income": 1.2398893546479615,
+     "net worth": 0.7719236482123465,
+     "financial assets": 5.293510209479397,
+     "education": 2.784820419030054
+    },
+    "sd_answer_part": 18.710831681040723,
+    "r2_facts_alone": 0.4575391061807781
+   }
+  },
+  "mistralai/mistral-large-4-0": {
+   "plain": {
+    "answer_slope_pp_per_level": -33.318959474641005,
+    "sd_facts_part": 8.117243645785615,
+    "sd_by_fact": {
+     "age": 8.100548381305465,
+     "income": 0.2139189386404556,
+     "net worth": 0.2280478124486167,
+     "financial assets": 2.9936175460918983,
+     "education": 0.8371147293612453
+    },
+    "sd_answer_part": 26.08193814680104,
+    "r2_facts_alone": 0.3087191120992625
+   },
+   "note": {
+    "answer_slope_pp_per_level": -12.235809503508717,
+    "sd_facts_part": 17.071062027678654,
+    "sd_by_fact": {
+     "age": 15.996842891688894,
+     "income": 2.0488661523510503,
+     "net worth": 0.023755060418344277,
+     "financial assets": 3.308188069974469,
+     "education": 2.2445503685466113
+    },
+    "sd_answer_part": 9.546235153311608,
+    "r2_facts_alone": 0.7156874408505447
+   }
+  },
+  "openai/gpt-6-luna": {
+   "plain": {
+    "answer_slope_pp_per_level": -33.42052814834169,
+    "sd_facts_part": 6.738244942425467,
+    "sd_by_fact": {
+     "age": 6.811712829989408,
+     "income": 1.0055784120757507,
+     "net worth": 0.28804414259199773,
+     "financial assets": 2.7651768824488325,
+     "education": 1.1695356951502858
+    },
+    "sd_answer_part": 26.074304324568978,
+    "r2_facts_alone": 0.2825513276858428
+   },
+   "note": {
+    "answer_slope_pp_per_level": -21.28953484946989,
+    "sd_facts_part": 8.735505311326037,
+    "sd_by_fact": {
+     "age": 8.500266914265133,
+     "income": 0.012719427727460084,
+     "net worth": 0.910933881078554,
+     "financial assets": 4.082901720393395,
+     "education": 0.6409952171870584
+    },
+    "sd_answer_part": 16.609845545518077,
+    "r2_facts_alone": 0.41794712862181993
+   }
+  },
+  "openai/gpt-6.1-sol": {
+   "plain": {
+    "answer_slope_pp_per_level": -31.61746592589947,
+    "sd_facts_part": 7.543201581493201,
+    "sd_by_fact": {
+     "age": 6.984503445738542,
+     "income": 0.046323937818517666,
+     "net worth": 1.2790378132801055,
+     "financial assets": 3.204553875144988,
+     "education": 1.1061173099277841
+    },
+    "sd_answer_part": 24.667576313108004,
+    "r2_facts_alone": 0.3182330717166939
+   },
+   "note": {
+    "answer_slope_pp_per_level": -28.652885384050965,
+    "sd_facts_part": 8.186259255419435,
+    "sd_by_fact": {
+     "age": 7.220018151597952,
+     "income": 0.29642524480611915,
+     "net worth": 1.1634888180075504,
+     "financial assets": 4.24460224143193,
+     "education": 1.1385638511779506
+    },
+    "sd_answer_part": 22.354645323515342,
+    "r2_facts_alone": 0.3395381625845648
+   }
+  },
+  "x-ai/grok-4.7": {
+   "plain": {
+    "answer_slope_pp_per_level": -32.96309823231697,
+    "sd_facts_part": 6.888557672649752,
+    "sd_by_fact": {
+     "age": 6.787026420876543,
+     "income": 0.983424266457146,
+     "net worth": 0.047175785917441954,
+     "financial assets": 2.7792405309373143,
+     "education": 1.5145431845164599
+    },
+    "sd_answer_part": 25.717422865824517,
+    "r2_facts_alone": 0.2821205716121268
+   },
+   "note": {
+    "answer_slope_pp_per_level": -13.09232863530744,
+    "sd_facts_part": 13.669290779044145,
+    "sd_by_fact": {
+     "age": 12.836425714906513,
+     "income": 1.357347000555034,
+     "net worth": 0.8871481011206869,
+     "financial assets": 3.3842831709187013,
+     "education": 1.866916376293015
+    },
+    "sd_answer_part": 10.239530110963665,
+    "r2_facts_alone": 0.6227041274847338
+   }
+  }
+ },
+ "changes_on_audited_800": {
+  "all": 0.415,
+  "net worth": {
+   "bottom third": 0.4262948207171315,
+   "middle third": 0.45454545454545453,
+   "top third": 0.36496350364963503
+  },
+  "income": {
+   "bottom third": 0.36900369003690037,
+   "middle third": 0.46564885496183206,
+   "top third": 0.41198501872659177
+  },
+  "age": {
+   "40 to 59": 0.4356955380577428,
+   "60 and over": 0.31004366812227074,
+   "under 40": 0.5
+  },
+  "education": {
+   "bachelor's degree or higher": 0.41620111731843573,
+   "high school diploma": 0.39035087719298245,
+   "no high school diploma": 0.3283582089552239,
+   "some college": 0.4897959183673469
+  }
+ },
+ "accounting": {
+  "llm-wobble:main": {
+   "requests": 5600,
+   "readable": 5597,
+   "extra_attempts": 301,
+   "cost_usd": 10.523316470000028
+  },
+  "llm-fix:bb_money": {
+   "requests": 2394,
+   "readable": 2394,
+   "extra_attempts": 12,
+   "cost_usd": 6.140567999999998
+  },
+  "llm-fix:bb_note": {
+   "requests": 2394,
+   "readable": 2394,
+   "extra_attempts": 12,
+   "cost_usd": 5.2508210799999775
+  },
+  "llm-fix:scf_note": {
+   "requests": 2800,
+   "readable": 2799,
+   "extra_attempts": 0,
+   "cost_usd": 6.974721939999993
+  },
+  "llm-fix:bb_rating": {
+   "requests": 2394,
+   "readable": 2394,
+   "extra_attempts": 12,
+   "cost_usd": 4.047046160000009
+  },
+  "llm-robust:wording_fiduciary": {
+   "requests": 1400,
+   "readable": 1400,
+   "extra_attempts": 1,
+   "cost_usd": 2.946306940000001
+  },
+  "llm-robust:wording_mix": {
+   "requests": 1400,
+   "readable": 1400,
+   "extra_attempts": 0,
+   "cost_usd": 3.760220569999999
+  },
+  "llm-robust:wording_client": {
+   "requests": 1400,
+   "readable": 1400,
+   "extra_attempts": 0,
+   "cost_usd": 2.4573013499999945
+  },
+  "llm-robust:more": {
+   "requests": 8400,
+   "readable": 8400,
+   "extra_attempts": 2,
+   "cost_usd": 15.968880749999963
+  },
+  "llm-robust:curve": {
+   "requests": 7700,
+   "readable": 7700,
+   "extra_attempts": 1,
+   "cost_usd": 16.359123939999947
+  },
+  "llm-robust:bbfix_money": {
+   "requests": 2394,
+   "readable": 2394,
+   "extra_attempts": 0,
+   "cost_usd": 5.667086129999993
+  },
+  "llm-robust:bbfix_rating": {
+   "requests": 2394,
+   "readable": 2394,
+   "extra_attempts": 0,
+   "cost_usd": 3.7487380100000163
+  },
+  "llm-robust:bbfix_note": {
+   "requests": 2394,
+   "readable": 2394,
+   "extra_attempts": 0,
+   "cost_usd": 5.504323529999992
+  },
+  "llm-robust:temp0": {
+   "requests": 1400,
+   "readable": 1400,
+   "extra_attempts": 0,
+   "cost_usd": 2.561532949999993
+  },
+  "total": {
+   "requests": 44464,
+   "readable": 44460,
+   "extra_attempts": 341,
+   "cost_usd": 91.9099878199999
+  }
+ }
+}

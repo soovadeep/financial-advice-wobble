@@ -10,8 +10,8 @@ panel, Basel–Berlin retest), and how much seven LLM advisers' stock-share advi
 changes. The main metric is advice consistency per person, reported as the swing between a person's two
 answers and as the swing/spread ratio (swing divided by the spread of advice across people).
 
-Results are in [RESULTS.md](RESULTS.md); the paper source is in `paper/`. The repo holds all 44,000 model answers
-the paper uses (about $92 of API calls), so every number can be rebuilt without calling a model.
+Results are in [RESULTS.md](RESULTS.md); the paper source is in `paper/`. The repo holds the replies to all 44,464
+requests behind the paper (about $92 of API calls), so every number can be rebuilt without calling a model.
 
 ## Data
 
@@ -46,6 +46,7 @@ python3 fetch_data.py
 | `error_bars.py` | 95% bootstrap intervals for the wobble and fix results, and the design-consistent estimator | `error-bars-results.json` | no |
 | `benchmark.py` | Reliability benchmark: how much each model's advice should move given the answer's reliability | `benchmark-results.json` | no |
 | `mechanisms.py` | Checks behind the reviewer answers: each model's implied reliability, why the noise note raises average advice, age and wealth on the response curves, the swing regression on age, wealth, income and education, and the benchmark redone on a latent scale that treats the four SCF answers as ordinal (polychoric correlation, ordered probit) | `mechanisms-results.json` | no |
+| `review_checks.py` | Checks behind the second outside review: paired wording differences, what the noise note changes in each model's advice rule, answer changes on the audited households, and the accounting of every request | `review-checks-results.json` | no |
 | `paper/make_assets.py` | Tables and figures of the paper draft (`paper/main.tex`, ACM `acmart` for FAccT 2027; the ACL draft is in git history) | `paper/tables/`, `paper/figures/` | no |
 | `scf_test.py` | Helper: `llm_audit_pilot.py` imports its SCF 2022 loader and weighted OLS | | no |
 | `fetch_data.py` | Downloads the data above | `data/` | no |
@@ -62,6 +63,7 @@ python3 benchmark.py
 python3 llm_robust.py analyze
 python3 who_bears.py
 python3 mechanisms.py            # reads benchmark-results.json
+python3 review_checks.py
 python3 paper/make_assets.py      # then in paper/: pdflatex main, bibtex main, pdflatex main twice
 ```
 
