@@ -511,11 +511,17 @@
    "extra_attempts": 0,
    "cost_usd": 2.561532949999993
   },
+  "llm-robust:reliable": {
+   "requests": 2800,
+   "readable": 2800,
+   "extra_attempts": 0,
+   "cost_usd": 5.812467729999994
+  },
   "total": {
-   "requests": 44464,
-   "readable": 44460,
+   "requests": 47264,
+   "readable": 47260,
    "extra_attempts": 341,
-   "cost_usd": 91.9099878199999
+   "cost_usd": 97.72245554999989
   }
  }
 }

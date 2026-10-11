@@ -127,7 +127,8 @@ def accounting_table(rc):
             ("Rewordings, first 100 households (three prompts)",
              ["llm-robust:wording_fiduciary", "llm-robust:wording_client", "llm-robust:wording_mix"]),
             ("Response curve, 100 SCF 2022 households (answers 0--10)", ["llm-robust:curve"]),
-            ("Temperature 0, first 100 households", ["llm-robust:temp0"])]
+            ("Temperature 0, first 100 households", ["llm-robust:temp0"]),
+            ("Reliable-answer note, first 200 SCF households (two answers)", ["llm-robust:reliable"])]
     keys = [k for _, ks in runs for k in ks]
     assert sorted(keys) == sorted(k for k in a if k != "total"), "accounting groups do not cover every run"
     rows = []

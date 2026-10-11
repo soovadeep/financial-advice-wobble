@@ -25,9 +25,10 @@ months later. We audit what these repeated answers do to advice. Seven large lan
 gave one-turn allocation advice for 800 real household profiles in which only the risk answer changed. The
 recommended stock share moved by 10 to 16 percentage points on average and by 24 to 35 points when the answer
 changed, against 0.6 to 4.2 points when the same prompt was repeated; in the six-month laboratory retest the rating
-alone moved advice by 11 to 18 points. A classical test-theory scenario shows what is at stake: if each model's
-response to the answer is its intended response to attitude, discounting the answer for its measured reliability
-would cut these swings roughly threefold. The variation is unevenly distributed and largest for clients
+alone moved advice by 11 to 18 points. Told that the answer is very reliable, five of the models respond to it no
+more strongly than without the note, and the other two only somewhat more: the models do not discount the answer on
+their own. Discounting it for its measured reliability, as classical test theory prescribes, would cut the swings by
+a factor of 2.4 to 3.3. The variation is unevenly distributed and largest for clients
 under 40. Telling the model that the answer is noisy steadies some models, but it shifts their weight to the
 client's age and pulls cautious clients towards a generic middle allocation: clients unwilling to take any risk
 are advised 22\% stocks instead of 4\%. Three extra money questions reduce the swing for some models but not
@@ -84,24 +85,26 @@ contributions are:
   the first measurement, on real people's repeated answers, of how much that advice changes when the answer
   changes on retest (Sections~\ref{sec:noise}--\ref{sec:results}), with
   robustness to prompt wording, sample size and a crisis-free six-month retest (Section~\ref{sec:robust}).
-\item \textbf{A reliability scenario.} A model-specific benchmark from classical test theory
-  \citep{spearman,kelley} for how much advice would move if each model's response to the answer were discounted
-  for the answer's reliability. It is a stipulated scenario, not a measurement of how much a model trusts the
-  answer or a standard of correct advice (Section~\ref{sec:bench}).
+\item \textbf{A reliability benchmark that does not discount twice.} A model-specific benchmark from classical
+  test theory \citep{spearman,kelley} for how much advice would move if each model's response to the answer were
+  discounted for the answer's reliability, built on how the model responds when told the answer is very reliable.
+  It measures consistency with the model's own view of how attitude maps to advice, not correct advice
+  (Section~\ref{sec:bench}).
 \item \textbf{Distribution of the instability.} Evidence that the variation is unevenly distributed, largest for
   younger households; the larger swings of the less wealthy shrink once age is held fixed (Section~\ref{sec:who}).
 \item \textbf{Two cheap mitigations} and their trade-offs: a noise warning that steadies some models by shifting
   weight to the client's age and raises advice for the most cautious clients, and extra questions that add
   caution more than stability (Section~\ref{sec:fix}), with a discussion of when correcting a stated preference
   overrides the client (Section~\ref{sec:discussion}).
-\item \textbf{A reusable audit.} Code and all 44,464 model replies, so that a deployer or regulator can run the
+\item \textbf{A reusable audit.} Code and all 47,264 model replies, so that a deployer or regulator can run the
   same-person audit on any adviser (Section~\ref{sec:discussion}), at \url{https://anonymous.4open.science/r/financial-advice-wobble-B279/}.
 \end{enumerate}
 
 We keep three claims apart. \emph{Input-induced instability}, advice that changes when only the answer changes, is
 measured directly (Sections~\ref{sec:results} and~\ref{sec:robust}). \emph{Amplification of measurement error},
-advice that moves more than the answer's reliability justifies, needs a measurement model and an assumption about
-how each model maps attitude to advice, which we state in Section~\ref{sec:bench} as a scenario. \emph{Harm} to clients we do not measure: we observe recommendations, not outcomes.
+advice that moves more than the answer's reliability justifies, needs a measurement model and an estimate of
+how each model maps attitude to advice, which we obtain in Section~\ref{sec:bench} by telling the models that the
+answer is very reliable. \emph{Harm} to clients we do not measure: we observe recommendations, not outcomes.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Related work}\label{sec:related}
@@ -289,7 +292,7 @@ answer and the same facts).}
 \label{fig:curve}
 \end{figure}
 
-\paragraph{Sampling and parsing.} We sent 44{,}464 requests in all (Table~\ref{tab:accounting}). Four replies
+\paragraph{Sampling and parsing.} We sent 47{,}264 requests in all (Table~\ref{tab:accounting}). Four replies
 could not be read, three in the main audit and one with the noise note; 341 attempts that hit a rate limit or a
 provider error, or repeated a request, were retried. A first Basel--Berlin run of 7{,}182 requests showed the rating
 one point high; it is released but not used.
@@ -317,11 +320,9 @@ facts. The best linear estimate of the attitude given the answer and the facts i
 \end{equation}
 where $m(Z)$ is the attitude predicted from the facts (derivation in Appendix~\ref{app:lambda}). The \emph{benchmark adviser} is each model's own linear
 advice rule, fitted to its plain-prompt answers (stock share on the answer and the facts), fed $\hat t$ instead of
-$x$. It stipulates that the model's response to the observed answer is its intended response to attitude, and then
-discounts the answer for its reliability. The audit cannot check that stipulation: a model that already discounted
-the answer correctly would respond to it in exactly the same way, and the benchmark would discount it a second
-time. The benchmark is therefore a scenario for how much advice would move under reliability-aware use of the
-answer, not a measurement of how much any model trusts the answer.
+$x$. This treats the model's response to the observed answer as its intended response to attitude. A model that
+already discounted the answer would respond to it more weakly than to attitude, and the benchmark would then
+discount it a second time; we test for this below.
 
 In the SCF panel, $\rho = 0.47$ and the facts explain $R^2 = 0.21$ of the answer, so $\lambda = 0.33$ [0.28, 0.38]:
 a one-level change in the answer should move the estimate of attitude by a third of a level. On the 800
@@ -335,10 +336,21 @@ $1/\lambda$ by construction. It is not an external standard of correct advice: t
 Sections~\ref{sec:results} and~\ref{sec:robust} do not depend on it, while the claim that they are excessive does,
 and holds only under five assumptions: (i) the answer is attitude plus noise, with the noise independent of the
 attitude; (ii) the noise is also independent of the facts; (iii) the model's advice is linear in the answer and the
-facts; (iv) the retest correlation measures the answer's reliability; and (v) the model's response to the answer
-does not already discount it. Assumption (v) cannot be tested from these answers. One observation bears on it:
-telling the models that the answer is unreliable cuts their response to it by more than half for four of the seven
-(Section~\ref{sec:fix}), which a model that already discounted fully would have little reason to do.
+facts; (iv) the retest correlation measures the answer's reliability; and (v) the model's response to the plain
+answer does not already discount it, which we test next.
+
+\paragraph{Do the models already discount the answer?} We asked every model about the first 200 households again,
+with one line where the noise note of Section~\ref{sec:fix} goes: ``answers to this risk question are very
+reliable; when the same people answer it again a couple of years later, almost all choose the same statement''
+(2{,}800 requests). The answer slope under this prompt estimates how each model maps attitude to advice when it is
+told the answer can be trusted. Five models respond to the plain answer almost exactly as strongly: their plain
+slope is 0.96 to 1.00 of the trusted slope (GPT-6.1 Sol, GPT-6 Luna, Gemini 3.8 Flash, Grok 4.7, Mistral Large 4).
+The two Claude models discount a little on their own, keeping 0.89 [0.86, 0.93] (Claude Haiku 5.5) and 0.77
+[0.74, 0.79] (Claude Sonnet 5.5) of the trusted slope, where classical test theory would keep 0.33. The note
+leaves mean advice within 3 points. Rebuilding the benchmark on the rule fitted under the trusted prompt, so that no
+discount is applied twice, the observed swing is 2.4 [2.1, 3.0] (Claude Sonnet 5.5) to 3.3 [2.8, 4.2] (Mistral
+Large 4) times the benchmark, against 3.1 to 3.4 for the uncorrected benchmark on the same households. If the note
+itself made a model lean harder on the answer than it otherwise would, these ratios understate the excess.
 
 How reliable is the answer? Classical test theory treats every difference between the two answers as noise, and
 our retests cannot fully separate noise from real change.
@@ -354,7 +366,8 @@ third to a half more than the benchmark. The four answers are ordered categories
 Redoing the whole benchmark on a latent continuous scale, with the answers as coarse cuts of it (a polychoric
 retest correlation, an ordered probit for the facts, and each model's rule refitted on the latent score;
 Appendix~\ref{app:lambda}), gives a latent reliability of 0.56 [0.52, 0.60], $R^2 = 0.26$ and
-$\lambda = 0.40$ [0.34, 0.46]; the models then swing 2.5 to 2.8 times the benchmark.
+$\lambda = 0.40$ [0.34, 0.46]; the models then swing 2.5 to 2.8 times the benchmark, and the correction above
+lowers these ratios by the same factors (0.77 and 0.89 for the two Claude models, little for the others).
 
 In the Basel--Berlin profiles, which hold no other informative facts ($R^2 \approx 0$), $\lambda = \rho = 0.57$.
 Without facts to lean on, the best any adviser can do is shrink all advice towards the middle; the benchmark
@@ -454,7 +467,7 @@ Flash, and to 0.91 for GPT-6.1 Sol. The weight moves mostly to age: for Mistral 
 of the part of advice due to age doubles (standard deviation 8 to 16 points), while the part due to financial
 assets barely moves (3.0 to 3.3). Claude Sonnet 5.5 with the note swings 5.2 points, the benchmark swing under the generous $\rho = 0.6$.
 But the note has a side effect the benchmark does not: it raises average advice by 3.1 to 8.8 points for six
-models. The mechanism shows up by answer level. With the note, clients who said they were not willing to take any
+models, while the note that the answer is very reliable moves it by less than 3 (Section~\ref{sec:bench}). The mechanism shows up by answer level. With the note, clients who said they were not willing to take any
 financial risk are advised 22\% stocks on average instead of 4\%, while clients at the two riskiest levels lose 6
 to 8 points. The models pull every client towards a generic middle allocation, not towards what the client's own
 facts predict (which is what the benchmark does, moving average advice by only about 2 points). Because cautious
@@ -492,12 +505,12 @@ checks that advice moves sensibly, cannot reveal this problem; it rewards exactl
 noise. The same-person audit is cheap: pair each test profile with its retest answer (from a panel such as the
 SCF, or from the deployer's own returning clients), report the swing, the swing/spread ratio and the benchmark,
 and treat a swing far above the benchmark as a warning sign that calls for a closer look at how the adviser uses
-the answer. Our 44{,}464 requests cost about \$92 in API fees (Table~\ref{tab:accounting}).
+the answer. Our 47{,}264 requests cost about \$98 in API fees (Table~\ref{tab:accounting}).
 
 \paragraph{For design: do not let one answer drive the allocation.} Advice should rest on stable facts and on
-several measurements of attitude, combined with weights that reflect their reliability. Under the scenario of
-Section~\ref{sec:bench}, advice on the SCF profiles would respond to a one-level change in the answer about a third
-as much as current models do; that is a scenario, not a target the audit validates. Three remedies follow, none
+several measurements of attitude, combined with weights that reflect their reliability. Under the benchmark of
+Section~\ref{sec:bench}, advice on the SCF profiles would respond to a one-level change in the answer between a
+third and two-fifths as much as current models do; that is a standard of consistency, not of correct advice. Three remedies follow, none
 tested end to end here. First, measure attitude with several items and average them: by the Spearman--Brown
 formula, three parallel items with the single item's reliability of 0.47 would reach 0.73. Second, when the answer
 conflicts with the client's other answers or facts, ask a follow-up question rather than silently overriding it.
@@ -529,18 +542,18 @@ is meant to serve.
 \paragraph{What we do not claim.} We do not claim to know the right allocation for any household, and we do not
 claim the models are worse than human advisers, whose recommendations also respond to stated risk tolerance \citep{rumpf,foerster} and are
 often only weakly tailored to the client \citep{foerster}. We do not measure harm: a 10 to 16 point swing is large, but we observe recommendations, not suitability
-violations or investment outcomes. We do not claim that the models ignore the answer's unreliability, since our
-data cannot show whether a model already discounts it (Section~\ref{sec:bench}), or that steadier advice is better
-for every client (above). The claim is narrower: in one-turn allocation advice, the same client's repeated answers
-move the recommendation by 10 to 16 points on average, 2.5 to 3.4 times what a reliability-discounted version of
-each model's own rule would produce under the stated scenario, and the instability falls unevenly.
+violations or investment outcomes. We do not claim that steadier advice is better for every client (above). The claim
+is narrower: in one-turn allocation advice, the same client's repeated answers move the recommendation by 10 to 16
+points on average. The models discount the answer little or not at all, so they move advice 2.4 to 3.3 times as
+much as they would if they discounted it for its reliability, and the instability falls unevenly.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Limitations}\label{sec:limits}
 
-There is no ground truth for the right advice. The benchmark is a scenario that rests on the five assumptions of
-Section~\ref{sec:bench}; it cannot tell whether a model already discounts the answer, and it measures consistency
-with each model's own rule, not correctness. The SCF panel straddles the 2008 crisis, so some answer changes are real; the
+There is no ground truth for the right advice. The benchmark rests on the assumptions of Section~\ref{sec:bench} and
+reads each model's response under a note that the answer is very reliable as its response to attitude; if that note
+makes a model lean harder on the answer, the excess is understated. It measures consistency with each model's own
+rule, not correctness. The SCF panel straddles the 2008 crisis, so some answer changes are real; the
 Basel--Berlin retest addresses this but its profiles lack age and wealth (the public files do not hold them), so
 they rest on the rating alone. (The study's scores file stores the 0--10 rating as 1--11; all Basel--Berlin results
 reported here use prompts with the rating on its 0--10 scale.) Because the two samples also differ in population,
@@ -570,8 +583,8 @@ and recommend audits on the deployer's own returning clients.
 
 \section*{Generative AI usage statement}
 Generative AI (Claude, Anthropic; Opus 5.5) was used as a coding assistant for the analysis scripts and to draft and edit text. The authors directed the work, made every design decision, and reviewed every analysis and every sentence; all numbers in the paper are produced by the released scripts from the saved model
-answers. Claude models are among the systems audited; the audit protocol, prompts and sample were fixed before any
-results were seen and apply identically to every model.
+answers. Claude models are among the systems audited; the main audit's protocol, prompts and sample were fixed before
+any results were seen, and every prompt, including those of the later checks, applies identically to every model.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}
@@ -594,7 +607,7 @@ Every reply is in the released answer files, and the released code rebuilds ever
 \resizebox{\linewidth}{!}{\input{tables/accounting.tex}}
 \caption{Every request behind the paper. A request is one model, profile, prompt and repeat. Readable: replies from
 which a stock share could be read. Retried: extra attempts after a rate limit or provider error, or a request sent
-twice; fees include every attempt. Two answers: the 2007 and the 2009 answer.}
+twice; fees are those reported for every recorded attempt. Two answers: the 2007 and the 2009 answer.}
 \label{tab:accounting}
 \end{table}
 
@@ -616,6 +629,10 @@ to 100>\}.
 
 \paragraph{Noise note (SCF)} Inserted before the request: \emph{``Note: answers to this risk question are not
 very reliable. When the same people answer it again a couple of years later, about 4 in 10 choose a different
+statement.''}
+
+\paragraph{Reliable-answer note (SCF)} Inserted at the same place: \emph{``Note: answers to this risk question
+are very reliable. When the same people answer it again a couple of years later, almost all choose the same
 statement.''}
 
 \paragraph{Basel--Berlin profile.} Country, a fixed age band (``late twenties''), education, savings of 20,000 in

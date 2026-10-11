@@ -271,9 +271,33 @@ No API calls; writes `review-checks-results.json`.
 - **Answer changes on the audited 800** (unweighted, PPS sample): 41.5% overall; net worth bottom/middle/top third
   43/45/36%; age under 40 / 40–59 / 60+ 50/44/31%; income 37/47/41%. All 2,859 eligible (weighted, `who_bears.py`):
   48/44/40% and 53/45/34%.
-- **Accounting.** 44,464 requests (one model, profile, prompt and repeat), 44,460 readable, 341 extra attempts
-  (rate limits, provider errors, 36 repeated requests in the first Basel–Berlin run), $91.91 in fees. 7,182 of the
+- **Accounting.** 47,264 requests (one model, profile, prompt and repeat), 47,260 readable, 341 extra attempts
+  (rate limits, provider errors, 36 repeated requests in the first Basel–Berlin run), $97.72 in recorded fees
+  (including the reliable-answer run below; about $0.07 of requests in flight when that run was stopped and
+  restarted with more workers were never recorded). 7,182 of the
   requests are the first Basel–Berlin run (rating shown one point high), released but not used. Table 7 of the
   paper (`paper/tables/accounting.tex`).
 - **Money questions (Basel–Berlin, from `error-bars-results.json`).** Raw swing falls 1.5 to 5.4 pp for six models
   (Gemini 3.8 Flash −1.5 [−3.4, 0.5]), but the spread across people falls too, so the ratio is unchanged.
+
+## Do the models already discount the answer? (`llm_robust.py run reliable`, `reliable_check.py`)
+
+Approved paid run, 11 Oct 2026: the first 200 SCF households, both answers, the llm_wobble prompt plus "Note: answers
+to this risk question are very reliable. When the same people answer it again a couple of years later, almost all
+choose the same statement." 2,800 requests, all read, $5.81 recorded (cap $8). Share of the trusted slope the plain
+prompt keeps (1 = no discounting of its own; classical test theory would keep 0.33), and the observed swing over the
+benchmark rebuilt on the trusted rule (no double discount), 2,000 household bootstrap draws (seed 2042):
+
+| Model | Kept | Excess, corrected | Excess, uncorrected | Mean advice, reliable − plain |
+|---|---|---|---|---|
+| Claude Sonnet 5.5 | 0.77 [0.74, 0.79] | 2.44 [2.08, 3.04] | 3.18 | −2.8 |
+| Claude Haiku 5.5 | 0.89 [0.86, 0.93] | 3.04 [2.54, 3.85] | 3.41 | −2.1 |
+| GPT-6.1 Sol | 0.98 [0.97, 1.00] | 3.07 [2.58, 3.86] | 3.13 | +0.1 |
+| GPT-6 Luna | 0.99 [0.97, 1.01] | 3.17 [2.66, 4.00] | 3.21 | +0.2 |
+| Gemini 3.8 Flash | 1.00 [0.99, 1.01] | 3.08 [2.56, 3.92] | 3.07 | −0.7 |
+| Grok 4.7 | 0.98 [0.94, 1.02] | 3.16 [2.65, 4.01] | 3.24 | −0.3 |
+| Mistral Large 4 | 0.96 [0.92, 1.00] | 3.29 [2.77, 4.15] | 3.43 | −0.5 |
+
+Five models do not discount the answer on their own; the two Claude models discount a little. The double-discount
+concern of the second outside review therefore changes the excess only for the Claude models. If the "reliable"
+note makes a model lean harder on the answer than it otherwise would, the corrected excess is understated.
