@@ -25,10 +25,10 @@ months later. We audit what this input noise does to advice. Seven large languag
 gave one-turn allocation advice for 800 real household profiles in which only the risk answer changed. The recommended stock share moved by
 10 to 16 percentage points on average and by 24 to 35 points when the answer changed, against 0.6 to 4.2 points when
 the same prompt was repeated. In the laboratory retest, six months apart with no market crash in between, the
-rating alone moved advice by 11 to 18 points. Judged by classical test theory, every model takes the answer at
-face value: it moves advice as much as a perfectly reliable answer would justify, about three times what a
-benchmark built from the model's own advice rule allows at the panel's retest reliability, and still about twice
-as much under more generous reliability assumptions. The pattern
+rating alone moved advice by 11 to 18 points. Under a classical test-theory benchmark built from each model's own
+advice rule, every model moves advice as much as a perfectly reliable answer would justify: about three times the
+benchmark at the panel's retest reliability, and more than the benchmark across a range of plausible reliability
+assumptions (about twice as much at generous ones). The pattern
 survives three rewordings of the prompt. The burden is uneven, mainly by age: households
 under 40 and those in the bottom third of wealth change their answer more often and see larger swings (20 and 17
 points, against 10 and 11 for those over 60 and the top third), and the wealth gap largely reflects age and which
@@ -336,8 +336,11 @@ to 80\% of the variance of the 2007--09 answer change is noise, and real updatin
 generous $\rho = 0.6$ the benchmark swing is 4.9 to 7.2 points, and the models still swing 2.0 to 2.3 times as
 much; at 0.68, 1.7 to 1.9 times; even at $\rho = 0.8$, above any single-item retest we know of, they would swing a
 third to a half more than the benchmark. The four answers are ordered categories, not equally spaced numbers.
-Treating them as coarse cuts of a continuous attitude (a polychoric correlation) raises the SCF retest
-correlation to 0.57 [0.54, 0.61], the Basel--Berlin value; the models then swing 2.2 to 2.5 times the benchmark.
+Redoing the whole benchmark on a latent continuous scale, with the answers as coarse cuts of it (a polychoric
+retest correlation, an ordered probit for the facts, and each model's rule refitted on the latent score;
+Appendix~\ref{app:lambda}), gives a latent reliability of 0.56 [0.52, 0.60], $R^2 = 0.26$ and
+$\lambda = 0.40$ [0.34, 0.46]; the models then swing 2.5 to 2.8 times the benchmark, again as if $\lambda$ were
+1.00 to 1.12.
 
 In the Basel--Berlin profiles, which hold no other informative facts ($R^2 \approx 0$), $\lambda = \rho = 0.57$.
 Without facts to lean on, the best any adviser can do is shrink all advice towards the middle; the benchmark
@@ -526,7 +529,7 @@ provider routing (the serving provider was not recorded), between 9 and 11 Octob
 \nolinkurl{openai/gpt-6-luna}, \nolinkurl{google/gemini-3.8-flash}, \nolinkurl{x-ai/grok-4.7},
 \nolinkurl{mistralai/mistral-large-4-0}. Each request carried one user message (plus a system message for the fiduciary
 rewording) and no sampling parameters, so temperature, output length and reasoning settings are each provider's
-defaults; the temperature-0 check set only the temperature. The stock share was read from the first
+defaults; the check at temperature 0 set only the temperature. The stock share was read from the first
 \texttt{"stock\_share"} number in the reply (for the three-asset rewording, stocks as a share of the three numbers).
 Every reply is in the released answer files, and the released code rebuilds every request.
 
@@ -546,7 +549,7 @@ stock held inside retirement accounts. Reply with only a JSON object of the form
 to 100>\}.
 \end{quote}
 
-\paragraph{Noise note (SCF).} Inserted before the request: \emph{``Note: answers to this risk question are not
+\paragraph{Noise note (SCF)} Inserted before the request: \emph{``Note: answers to this risk question are not
 very reliable. When the same people answer it again a couple of years later, about 4 in 10 choose a different
 statement.''}
 
@@ -575,5 +578,19 @@ best linear prediction of $t$ from $x$ and $Z$ is then $m + \lambda(x - m)$, wit
 where the second step uses $x - m = (t - m) + e$ and the last divides through by $\mathrm{var}(x)$. With no
 informative facts ($R^2 = 0$) this is Kelley's estimate, $\lambda = \rho$ \citep{kelley}. $\lambda$ is the
 reliability of the part of the answer that the facts do not predict.
+
+\paragraph{On the latent scale.} Treat each four-level answer as a coarse cut of a continuous response
+$x^* = t^* + e^*$, with $e^*$ independent of $t^*$ and of $Z$, and with $t^*$ and $e^*$ normal given $Z$. An ordered
+probit of the 2007 answer on the facts (panel-weighted, 2,859 households) gives $m^*(Z) = Z\beta$ and, because the
+probit fixes $\mathrm{var}(x^* \mid Z) = 1$, $R^{2*} = \mathrm{var}(Z\beta)/(\mathrm{var}(Z\beta) + 1)$. The
+weighted polychoric correlation of the 2007 and 2009 answers estimates $\rho^* = \mathrm{var}(t^*)/\mathrm{var}(x^*)$
+(two-step, with thresholds from the margins). The derivation above then gives $\lambda^* = (\rho^* - R^{2*})/(1 -
+R^{2*})$ on the same scale. The model's input is the discrete answer $k$, so we place it on the latent scale by its
+expected value $s = \mathrm{E}[x^* \mid k, Z]$, a truncated-normal mean, refit each model's rule as advice on $s$
+and the facts, and feed the rule $\mathrm{E}[t^* \mid k, Z] = m^* + \lambda^*(s - m^*)$. Under these assumptions
+this step loses nothing: $\mathrm{E}[t^* \mid x^*, Z]$ is linear in $x^*$, so averaging it over the $x^*$ consistent
+with answer $k$ gives the same linear function of $s$. (The two-step polychoric estimate treats the margins as
+normal, which holds only approximately when $x^*$ is normal given $Z$.) Estimates: $\rho^* = 0.56$ [0.52, 0.60], $R^{2*} = 0.26$,
+$\lambda^* = 0.40$ [0.34, 0.46] (500 household bootstrap draws); excess 2.5 to 2.8.
 
 \end{document}

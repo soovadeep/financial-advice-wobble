@@ -13,10 +13,16 @@
    age, net worth, income and education together (unweighted, since the profiles are a PPS draw), then also on the
    number of levels the answer moved and whether the change involves the most cautious level; net worth alone for
    comparison. Money in log10(1 + amount); 95% intervals from 2,000 household bootstrap draws (seed 2031).
-5. Ordinal reliability: the SCF 2007-09 retest correlation treating the four answers as coarse cuts of a continuous
-   attitude (weighted polychoric correlation, the same 3,712 households and weights as scf_panel_retest.py) instead
-   of equally spaced numbers, and the excess over the benchmark at that reliability. 95% interval from 1,000
-   household bootstrap draws (seed 2032).
+5. Ordinal benchmark: the benchmark of benchmark.py redone on one latent scale. The four SCF answers are treated as
+   coarse cuts of a continuous response x* = t* + e* (t* attitude, e* noise independent of t* and of the facts Z).
+   On the 2,859 panel households with the panel weights: an ordered probit of the 2007 answer on Z gives
+   m*(Z) = Z b and R2* = var(Z b) / (var(Z b) + 1); the weighted polychoric correlation of the 2007 and 2009
+   answers gives rho* (two-step: thresholds from the margins); lam* = (rho* - R2*) / (1 - R2*). The model's input
+   is the discrete answer, so each answer is placed on the latent scale by s = E[x* | answer, Z] (a truncated-normal
+   mean), each model's advice rule is refitted as advice on s and the facts, and the benchmark adviser feeds that
+   rule E[t* | answer, Z] = m* + lam* (s - m*), which is exact when t* and e* are normal given Z, because
+   E[t* | x*, Z] is linear in x*. Excess = observed swing / benchmark swing on the 800 households. Intervals for
+   rho*, R2* and lam* from 500 household bootstrap draws (seed 2032).
 
 Run: python3 mechanisms.py   (writes mechanisms-results.json)
 """
@@ -27,9 +33,9 @@ import statistics
 import numpy as np
 import pandas as pd
 
+import benchmark as bmk
 import llm_robust as lr
 import llm_wobble as w
-import scf_panel_retest as spr
 import who_bears as wb
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -142,6 +148,10 @@ def _phi(z):
     return 0.5 * (1 + np.sign(z) * y)
 
 
+def _pdf(z):
+    return np.exp(-np.square(z) / 2) / np.sqrt(2 * np.pi)
+
+
 def _bvn(a, b, r, n=4001):
     """P(X < a, Y < b) for a standard bivariate normal with correlation r."""
     if a == -np.inf or b == -np.inf:
@@ -149,17 +159,19 @@ def _bvn(a, b, r, n=4001):
     if a == np.inf or b == np.inf:
         return float(_phi(np.array(min(a, b))))
     x = np.linspace(-9, a, n)
-    f = np.exp(-x * x / 2) / np.sqrt(2 * np.pi) * _phi((b - r * x) / np.sqrt(1 - r * r))
+    f = _pdf(x) * _phi((b - r * x) / np.sqrt(1 - r * r))
     return float(np.sum((f[1:] + f[:-1]) / 2 * np.diff(x)))
+
+
+def _cuts(v, w, k=4):
+    cum = np.cumsum([w[v == j].sum() for j in range(1, k + 1)]) / w.sum()
+    return [statistics.NormalDist().inv_cdf(c) for c in cum[:-1]]
 
 
 def polychoric(a, b, w, k=4):
     """Weighted two-step polychoric correlation of two ordinal answers coded 1..k (thresholds from the margins,
     then the correlation by maximum likelihood, golden-section search)."""
-    def cuts(v):
-        cum = np.cumsum([w[v == j].sum() for j in range(1, k + 1)]) / w.sum()
-        return [-np.inf] + [statistics.NormalDist().inv_cdf(c) for c in cum[:-1]] + [np.inf]
-    ta, tb = cuts(a), cuts(b)
+    ta, tb = [-np.inf] + _cuts(a, w, k) + [np.inf], [-np.inf] + _cuts(b, w, k) + [np.inf]
     n = np.array([[w[(a == i) & (b == j)].sum() for j in range(1, k + 1)] for i in range(1, k + 1)])
 
     def ll(r):
@@ -173,22 +185,81 @@ def polychoric(a, b, w, k=4):
     return (lo + hi) / 2
 
 
-def ordinal_reliability(B=1000, seed=2032):
-    a, b, wt = spr.load()
-    rho = polychoric(a, b, wt)
+def ordered_probit(y, X, w, k=4, iters=200):
+    """Weighted ordered probit of y (1..k) on X (no constant): slopes b and thresholds tau, by BHHH."""
+    wn = w / w.mean()
+    th = np.concatenate([np.zeros(X.shape[1]), _cuts(y, w, k)])
+    for _ in range(iters):
+        b, tau = th[:X.shape[1]], np.concatenate([[-np.inf], th[X.shape[1]:], [np.inf]])
+        xb = X @ b
+        hi, lo = tau[y] - xb, tau[y - 1] - xb
+        p = np.clip(_phi(hi) - _phi(lo), 1e-12, None)
+        fh, fl = np.where(np.isfinite(hi), _pdf(np.where(np.isfinite(hi), hi, 0)), 0), np.where(np.isfinite(lo), _pdf(np.where(np.isfinite(lo), lo, 0)), 0)
+        G = np.zeros((len(y), len(th)))
+        G[:, :X.shape[1]] = -X * ((fh - fl) / p)[:, None]
+        for j in range(k - 1):
+            G[:, X.shape[1] + j] = ((y == j + 1) * fh - (y == j + 2) * fl) / p
+        g = (G * wn[:, None]).sum(0)
+        step = np.linalg.solve((G * wn[:, None]).T @ G, g)
+        th = th + step
+        if np.max(np.abs(step)) < 1e-9:
+            break
+    return th[:X.shape[1]], th[X.shape[1]:]
+
+
+def _latent_population(pop):
+    Z = bmk.scf_facts(pop)[:, 1:]
+    mu, sd = Z.mean(0), Z.std(0)
+    wt = pop.WGT09.values
+    y07, y09 = pop.RISK07.values.astype(int), pop.RISK09.values.astype(int)
+    b, tau = ordered_probit(y07, (Z - mu) / sd, wt)
+    xb = ((Z - mu) / sd) @ b
+    v = np.average((xb - np.average(xb, weights=wt)) ** 2, weights=wt)
+    R2, rho = v / (v + 1), polychoric(y07, y09, wt)
+    return {"rho": rho, "R2": R2, "lam": (rho - R2) / (1 - R2), "b": b, "tau": tau, "mu": mu, "sd": sd}
+
+
+def ordinal_benchmark(B=500, seed=2032):
+    pop = w.panel()
+    P = _latent_population(pop)
     rng = np.random.default_rng(seed)
-    bs = [polychoric(a[i], b[i], wt[i]) for i in (rng.integers(0, len(a), len(a)) for _ in range(B))]
-    ir = implied_reliability()
-    R2 = json.load(open(os.path.join(HERE, "benchmark-results.json")))["scf"]["population"]["R2_facts"]
-    lam = (rho - R2) / (1 - R2)
-    lo, hi = min(ir["implied_lam"].values()), max(ir["implied_lam"].values())
-    return {"n": int(len(a)), "polychoric_r": {"est": rho, "ci95": [float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))]},
-            "lam": lam, "excess_low": lo / lam, "excess_high": hi / lam}
+    boot = [_latent_population(pop.iloc[rng.integers(0, len(pop), len(pop))]) for _ in range(B)]
+    d = pop.set_index("YY1")
+    ids = [p["id"] for p in w.profiles(200)] + [p["id"] for p in lr.more_profiles()]
+    prof = d.loc[ids]
+    Z = bmk.scf_facts(prof)[:, 1:]
+    m = ((Z - P["mu"]) / P["sd"]) @ P["b"]
+    tau = np.concatenate([[-np.inf], P["tau"], [np.inf]])
+
+    def score(y):
+        hi, lo = tau[y] - m, tau[y - 1] - m
+        fh = np.where(np.isfinite(hi), _pdf(np.where(np.isfinite(hi), hi, 0)), 0)
+        fl = np.where(np.isfinite(lo), _pdf(np.where(np.isfinite(lo), lo, 0)), 0)
+        return m + (fl - fh) / (_phi(hi) - _phi(lo))
+    s1, s2 = score(prof.RISK07.values.astype(int)), score(prof.RISK09.values.astype(int))
+    base = pd.DataFrame([json.loads(l) for l in open(w.RAW)])
+    m6 = pd.DataFrame([x for x in lr.records() if x["exp"] == "more" and x.get("share") is not None])
+    allr = pd.concat([base[base.rep == 0][["model", "id", "arm", "share"]], m6[["model", "id", "arm", "share"]]])
+    models = {}
+    for mdl, g in allr.groupby("model"):
+        t = g.pivot_table(index="id", columns="arm", values="share").reindex(ids)
+        k = np.flatnonzero(t.notna().all(axis=1).values)
+        a1, a2 = t.a07.values[k], t.a09.values[k]
+        c, b, _ = bmk.fit_rule(a1, a2, s1[k], s2[k], Z[k])
+        obs = float(np.mean(np.abs(a2 - a1)))
+        face = float(np.mean(np.abs(b * (s2[k] - s1[k]))))
+        models[mdl] = {"n": int(len(k)), "swing": obs, "rule_slope_latent": float(b), "swing_rule_face_value": face,
+                       "swing_benchmark": P["lam"] * face, "implied_lam": obs / face, "excess": obs / (P["lam"] * face)}
+    ci = lambda key: [float(np.percentile([x[key] for x in boot], q)) for q in (2.5, 97.5)]
+    ex = [v["excess"] for v in models.values()]
+    return {"n_population": int(len(pop)), "rho_latent": {"est": P["rho"], "ci95": ci("rho")},
+            "R2_latent": {"est": P["R2"], "ci95": ci("R2")}, "lam_latent": {"est": P["lam"], "ci95": ci("lam")},
+            "excess_range": [min(ex), max(ex)], "models": models}
 
 
 def main():
     out = {"implied_reliability": implied_reliability(), "note_by_level": note_by_level(), "age_wealth": age_wealth(),
-           "swing_regression": swing_regression(), "ordinal_reliability": ordinal_reliability()}
+           "swing_regression": swing_regression(), "ordinal_benchmark": ordinal_benchmark()}
     with open(os.path.join(HERE, "mechanisms-results.json"), "w") as f:
         json.dump(out, f, indent=1)
     ir = out["implied_reliability"]
@@ -199,9 +270,11 @@ def main():
     print("BB share rating 0-2:", round(out["note_by_level"]["bb_share_rating_0_to_2"], 2))
     print("curves:", json.dumps(out["age_wealth"]["curves"], indent=0))
     print("panel:", json.dumps(out["age_wealth"]["panel"], indent=0))
-    o = out["ordinal_reliability"]
-    print(f"ordinal: polychoric r {o['polychoric_r']['est']:.3f} {[round(c, 3) for c in o['polychoric_r']['ci95']]}, "
-          f"lambda {o['lam']:.2f}, excess {o['excess_low']:.2f}-{o['excess_high']:.2f}")
+    o = out["ordinal_benchmark"]
+    print(f"ordinal benchmark: rho* {o['rho_latent']['est']:.3f} {[round(c, 3) for c in o['rho_latent']['ci95']]}, "
+          f"R2* {o['R2_latent']['est']:.3f}, lambda* {o['lam_latent']['est']:.3f} "
+          f"{[round(c, 3) for c in o['lam_latent']['ci95']]}, excess {o['excess_range'][0]:.2f}-{o['excess_range'][1]:.2f}")
+    print("  implied lambda*:", {m.split('/')[1]: round(v['implied_lam'], 2) for m, v in o["models"].items()})
     for spec, coefs in out["swing_regression"].items():
         if spec != "n_households":
             print(spec, {k: (round(v["est"], 2), [round(c, 2) for c in v["ci95"]]) for k, v in coefs.items()})
