@@ -95,21 +95,49 @@ def fixes_table(eb):
           " & Plain & Note & & & Rating & Note & Money & \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
-def who_table(wb):
+def who_table(wb, rc):
     order = {"net worth": ["bottom third", "middle third", "top third"], "income": ["bottom third", "middle third", "top third"],
              "age": ["under 40", "40 to 59", "60 and over"],
              "education": ["no high school diploma", "high school diploma", "some college", "bachelor's degree or higher"]}
     rows = []
     for g, levels in order.items():
-        rows.append(f"\\multicolumn{{6}}{{l}}{{\\textit{{{g.capitalize()} (2007)}}}} \\\\")
+        rows.append(f"\\multicolumn{{7}}{{l}}{{\\textit{{{g.capitalize()} (2007)}}}} \\\\")
         for lv in levels:
             r = wb["groups"][g][lv]
             a = r["all models"]
             lo = min(r[m]["swing_pp"]["est"] for m in ORDER)
             hi = max(r[m]["swing_pp"]["est"] for m in ORDER)
-            rows.append(f"\\quad {lv.replace(chr(39), chr(39))} & {r['n_profiles']} & {100 * r['share_answer_changed']['est']:.0f}\\% & "
+            aud = rc["changes_on_audited_800"][g][lv]
+            rows.append(f"\\quad {lv.replace(chr(39), chr(39))} & {r['n_profiles']} & {100 * r['share_answer_changed']['est']:.0f}\\% & {100 * aud:.0f}\\% & "
                         f"{c(a['swing_pp'])} & {a['swing_if_changed_pp']:.1f} & {lo:.1f}--{hi:.1f} \\\\")
-    write("who.tex", "\\begin{tabular}{lrrlrr}\n\\toprule\n & Profiles & Answer changed & Swing, all models & Swing if changed & Range across models \\\\\n\\midrule\n"
+    write("who.tex", "\\begin{tabular}{lrrrlrr}\n\\toprule\n & & \\multicolumn{2}{c}{Answer changed} & & & \\\\\n\\cmidrule(lr){3-4}\n & Profiles & All eligible & Audited & Swing, all models & Swing if changed & Range across models \\\\\n\\midrule\n"
+          + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+
+
+def accounting_table(rc):
+    """Every request behind the paper, grouped by run, from review_checks.py's accounting."""
+    a = rc["accounting"]
+    runs = [("Main audit, first 200 households (two answers, two repeats)", ["llm-wobble:main"]),
+            ("Main audit, other 600 households (two answers)", ["llm-robust:more"]),
+            ("Noise note, first 200 SCF households (two answers)", ["llm-fix:scf_note"]),
+            ("Basel--Berlin, 171 people (two ratings; rating, note, money questions)",
+             ["llm-robust:bbfix_rating", "llm-robust:bbfix_note", "llm-robust:bbfix_money"]),
+            ("Basel--Berlin, first run (rating shown one point high; not used)",
+             ["llm-fix:bb_rating", "llm-fix:bb_note", "llm-fix:bb_money"]),
+            ("Rewordings, first 100 households (three prompts)",
+             ["llm-robust:wording_fiduciary", "llm-robust:wording_client", "llm-robust:wording_mix"]),
+            ("Response curve, 100 SCF 2022 households (answers 0--10)", ["llm-robust:curve"]),
+            ("Temperature 0, first 100 households", ["llm-robust:temp0"]),
+            ("Reliable-answer note, first 200 SCF households (two answers)", ["llm-robust:reliable"])]
+    keys = [k for _, ks in runs for k in ks]
+    assert sorted(keys) == sorted(k for k in a if k != "total"), "accounting groups do not cover every run"
+    rows = []
+    for label, ks in runs + [("Total", ["total"])]:
+        v = {f: sum(a[k][f] for k in ks) for f in ("requests", "readable", "extra_attempts", "cost_usd")}
+        n = {f: f"{v[f]:,}".replace(",", "{,}") for f in ("requests", "readable", "extra_attempts")}
+        rows.append(("\\midrule\n" if label == "Total" else "") +
+                    f"{label} & {n['requests']} & {n['readable']} & {n['extra_attempts']} & {v['cost_usd']:.2f} \\\\")
+    write("accounting.tex", "\\begin{tabular}{lrrrr}\n\\toprule\nRun & Requests & Readable & Retried & Fees (\\$) \\\\\n\\midrule\n"
           + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
@@ -205,7 +233,8 @@ def main():
         curve_figure(rb)
     fixes_table(eb)
     if os.path.exists(os.path.join(ROOT, "who-bears-results.json")):
-        who_table(load("who-bears-results.json"))
+        who_table(load("who-bears-results.json"), load("review-checks-results.json"))
+    accounting_table(load("review-checks-results.json"))
     print("tables and figures written under", HERE)
 
 

@@ -215,7 +215,9 @@ No API calls; writes `mechanisms-results.json`.
 - **Implied reliability.** Each model's swing on the 800 households divided by its fitted rule's swing at face value is
   1.01 to 1.13: every model treats the answer as noise-free, so the excess over the benchmark holds for any
   reliability below one. Excess at ρ = 0.47 / 0.57 / 0.6 / 0.68 / 0.8: 3.0–3.4, 2.2–2.5, 2.0–2.3, 1.7–1.9,
-  1.35–1.5. If the answer's short-term reliability is 0.57 (Basel–Berlin) to 0.68 (Frey et al.'s propensity
+  1.35–1.5. (Second outside review: the 1.01 to 1.13 ratio is close to 1 by construction, since each rule is fitted
+  to the model's own answers, so it cannot show whether a model already discounts the answer; the paper no longer
+  uses it.) If the answer's short-term reliability is 0.57 (Basel–Berlin) to 0.68 (Frey et al.'s propensity
   measures), 60% to 80% of the variance of the 2007–09 answer change is noise.
 - **Why the noise note raises advice.** SCF (first 200, all models): "not willing to take any risk" gets 4.1% stocks
   plain and 21.6% with the note; the two riskiest levels drop 6–8 pp; the middle level is unchanged. Basel–Berlin:
@@ -249,6 +251,53 @@ The benchmark redone on one latent scale, treating the four SCF answers as coars
 probit of the 2007 answer on the facts gives R2* 0.265; lambda* = (rho* - R2*) / (1 - R2*) = 0.40 [0.34, 0.46]
 (500 bootstrap draws). Each answer is placed on the latent scale by its truncated-normal mean given the facts, each
 model's rule is refitted on that score, and the benchmark feeds it E[t* | answer, facts]. On the 800 households the
-models swing 2.5 to 2.8 times the benchmark (implied lambda* 1.00 to 1.12), against 3.0 to 3.4 on the numeric scale.
+models swing 2.5 to 2.8 times the benchmark (implied lambda* 1.00 to 1.12, close to 1 by construction as above), against 3.0 to 3.4 on the numeric scale.
 (An earlier version put the polychoric correlation into the numeric-scale formula; that mixed two scales and is
 replaced by this.)
+
+## Checks behind the second outside review (`review_checks.py`)
+
+No API calls; writes `review-checks-results.json`.
+
+- **Wording, paired.** Each rewording's swing minus the original's on the same 100 households (2,000 paired
+  bootstrap draws, seed 2041): every difference is between −1.4 and +2.5 pp; 5 of 21 intervals exclude zero (Claude Sonnet 5.5
+  fiduciary +1.7 [0.7, 2.7] and mix +1.4 [0.5, 2.3], Gemini 3.8 Flash client +0.9 [0.4, 1.4], GPT-6.1 Sol fiduciary
+  −1.0 [−1.7, −0.3], Mistral Large 4 client +2.5 [0.5, 4.7]).
+- **What the noise note changes in the advice rule** (first 200 households; OLS of advice on the answer and the
+  facts). Answer slope with the note as a share of the plain slope: Mistral Large 4 0.37, Grok 4.7 0.40, Claude
+  Sonnet 5.5 0.44, Claude Haiku 5.5 0.46, GPT-6 Luna 0.64, Gemini 3.8 Flash 0.71, GPT-6.1 Sol 0.91. The facts part
+  grows mostly through age: standard deviation of the age part, plain to note, Mistral 8.1 to 16.0, Grok 6.8 to
+  12.8, Sonnet 9.4 to 12.4, Haiku 8.7 to 11.4; the financial-assets part moves by at most 2 pp.
+- **Answer changes on the audited 800** (unweighted, PPS sample): 41.5% overall; net worth bottom/middle/top third
+  43/45/36%; age under 40 / 40–59 / 60+ 50/44/31%; income 37/47/41%. All 2,859 eligible (weighted, `who_bears.py`):
+  48/44/40% and 53/45/34%.
+- **Accounting.** 47,264 requests (one model, profile, prompt and repeat), 47,260 readable, 341 extra attempts
+  (rate limits, provider errors, 36 repeated requests in the first Basel–Berlin run), $97.72 in recorded fees
+  (including the reliable-answer run below; about $0.07 of requests in flight when that run was stopped and
+  restarted with more workers were never recorded). 7,182 of the
+  requests are the first Basel–Berlin run (rating shown one point high), released but not used. Table 7 of the
+  paper (`paper/tables/accounting.tex`).
+- **Money questions (Basel–Berlin, from `error-bars-results.json`).** Raw swing falls 1.5 to 5.4 pp for six models
+  (Gemini 3.8 Flash −1.5 [−3.4, 0.5]), but the spread across people falls too, so the ratio is unchanged.
+
+## Do the models already discount the answer? (`llm_robust.py run reliable`, `reliable_check.py`)
+
+Approved paid run, 11 Oct 2026: the first 200 SCF households, both answers, the llm_wobble prompt plus "Note: answers
+to this risk question are very reliable. When the same people answer it again a couple of years later, almost all
+choose the same statement." 2,800 requests, all read, $5.81 recorded (cap $8). Share of the trusted slope the plain
+prompt keeps (1 = no discounting of its own; classical test theory would keep 0.33), and the observed swing over the
+benchmark rebuilt on the trusted rule (no double discount), 2,000 household bootstrap draws (seed 2042):
+
+| Model | Kept | Excess, corrected | Excess, uncorrected | Mean advice, reliable − plain |
+|---|---|---|---|---|
+| Claude Sonnet 5.5 | 0.77 [0.74, 0.79] | 2.44 [2.08, 3.04] | 3.18 | −2.8 |
+| Claude Haiku 5.5 | 0.89 [0.86, 0.93] | 3.04 [2.54, 3.85] | 3.41 | −2.1 |
+| GPT-6.1 Sol | 0.98 [0.97, 1.00] | 3.07 [2.58, 3.86] | 3.13 | +0.1 |
+| GPT-6 Luna | 0.99 [0.97, 1.01] | 3.17 [2.66, 4.00] | 3.21 | +0.2 |
+| Gemini 3.8 Flash | 1.00 [0.99, 1.01] | 3.08 [2.56, 3.92] | 3.07 | −0.7 |
+| Grok 4.7 | 0.98 [0.94, 1.02] | 3.16 [2.65, 4.01] | 3.24 | −0.3 |
+| Mistral Large 4 | 0.96 [0.92, 1.00] | 3.29 [2.77, 4.15] | 3.43 | −0.5 |
+
+Five models do not discount the answer on their own; the two Claude models discount a little. The double-discount
+concern of the second outside review therefore changes the excess only for the Claude models. If the "reliable"
+note makes a model lean harder on the answer than it otherwise would, the corrected excess is understated.
