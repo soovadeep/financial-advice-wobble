@@ -241,3 +241,10 @@ income and education: net worth -0.8 [-2.4, 0.6], age -2.5 pp per decade [-3.5, 
 education -1.1 per step [-2.5, 0.4]. Adding levels moved (+10.0 pp each) and whether the change involves "not
 willing" (+36.8 pp): age -1.7 per decade [-2.1, -1.4], net worth +0.5 [0.0, 0.9], income +0.7 [0.2, 1.4]. The raw
 wealth gradient is age and where answers move; age is the robust predictor.
+
+## Ordinal reliability (`mechanisms.py`, `ordinal_reliability`)
+
+Treating the four SCF answers as coarse cuts of a continuous attitude rather than as equally spaced numbers: the
+weighted polychoric retest correlation on the same 3,712 households is 0.57 [0.54, 0.61] (1,000 bootstrap draws),
+against 0.47 for the plain correlation, and matches the Basel–Berlin retest. With the facts' R² of 0.21 this gives
+lambda 0.46; the models' swings are then 2.2 to 2.5 times the benchmark, against 3.0 to 3.4 at 0.47.

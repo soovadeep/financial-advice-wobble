@@ -22,15 +22,17 @@ AI financial advisers set a client's stock allocation largely from one stated-ri
 answer that question the same way twice: in a national US panel, 41\% of households chose a different answer two
 years later, and in a laboratory retest a third of people moved by two or more points on a 0--10 scale six
 months later. We audit what this input noise does to advice. Seven large language models from five providers
-advised 800 real household profiles in which only the risk answer changed. The recommended stock share moved by
+gave one-turn allocation advice for 800 real household profiles in which only the risk answer changed. The recommended stock share moved by
 10 to 16 percentage points on average and by 24 to 35 points when the answer changed, against 0.6 to 4.2 points when
 the same prompt was repeated. In the laboratory retest, six months apart with no market crash in between, the
-rating alone moved advice by 11 to 18 points. Every model takes the answer at face value: it moves advice as much
-as a perfectly reliable answer would justify, about three times what a reliability benchmark built from the
-model's own advice rule allows, and still about twice as much under a generous reliability assumption. The pattern
-survives three rewordings of the prompt. The burden is uneven: households
-in the bottom third of wealth and those under 40 change their answer more often and see larger swings (17 and 20
-points, against 11 and 10 for the top third and those over 60). Telling the model that the answer is noisy steadies
+rating alone moved advice by 11 to 18 points. Judged by classical test theory, every model takes the answer at
+face value: it moves advice as much as a perfectly reliable answer would justify, about three times what a
+benchmark built from the model's own advice rule allows at the panel's retest reliability, and still about twice
+as much under more generous reliability assumptions. The pattern
+survives three rewordings of the prompt. The burden is uneven, mainly by age: households
+under 40 and those in the bottom third of wealth change their answer more often and see larger swings (20 and 17
+points, against 10 and 11 for those over 60 and the top third), and the wealth gap largely reflects age and which
+answers change. Telling the model that the answer is noisy steadies
 some models when the profile holds other stable facts, but it also raises average advice, because the models pull
 every client towards a generic middle allocation and most people give cautious answers; three extra money
 questions do not help. We argue that same-person retest audits should be a standard check for AI advisers and for
@@ -86,15 +88,21 @@ contributions are:
   robustness to prompt wording, sample size and a crisis-free six-month retest (Section~\ref{sec:robust}).
 \item \textbf{A reliability benchmark.} A model-specific benchmark for how much advice \emph{should} move, built
   from classical test theory \citep{spearman,kelley}, which keeps each model's own view of how attitude should
-  map to stock share and changes only how much the noisy answer is trusted. Every model behaves as if the answer
-  were perfectly reliable (Section~\ref{sec:bench}).
-\item \textbf{Distribution of the burden.} Evidence that the noise falls hardest on the least wealthy and the
-  youngest households (Section~\ref{sec:who}).
+  map to stock share and changes only how much the noisy answer is trusted. It is a model-conditional diagnostic,
+  not a standard of correct advice: under it, every model behaves as if the answer were perfectly reliable
+  (Section~\ref{sec:bench}).
+\item \textbf{Distribution of the burden.} Evidence that the noise falls hardest on younger households; the larger
+  swings of the least wealthy are largely explained by age and by which answers change (Section~\ref{sec:who}).
 \item \textbf{Two cheap mitigations}, one of which helps only when the profile holds other stable facts and
   shifts average advice as a side effect (Section~\ref{sec:fix}).
 \item \textbf{A reusable audit.} Code and all 44,000 model answers, so that a deployer or regulator can run the
   same-person audit on any adviser (Section~\ref{sec:discussion}), at \url{https://anonymous.4open.science/r/financial-advice-wobble-B279/}.
 \end{enumerate}
+
+We keep three claims apart. \emph{Input-induced instability}, advice that changes when only the answer changes, is
+measured directly (Sections~\ref{sec:results} and~\ref{sec:robust}). \emph{Amplification of measurement error},
+advice that moves more than the answer's reliability justifies, also needs a measurement model, which we state
+in Section~\ref{sec:bench}. \emph{Harm} to clients we do not measure: we observe recommendations, not outcomes.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Related work}\label{sec:related}
@@ -143,8 +151,8 @@ investments?'', with answers from
 ``Take substantial financial risks expecting to earn substantial returns'' to ``Not willing to take any financial
 risks''. The question can cover a couple's joint attitude, so we keep the 3,712 households in which the same person
 answered both times. Among them, the panel-weighted retest
-correlation is 0.47 (95\% interval 0.44 to 0.50); 41\% chose a different answer and 7.5\% moved two or more of the
-four levels. The two interviews straddle the 2008 crisis, so part of the change is real \citep{bricker}. But the
+correlation is 0.47 (95\% interval 0.44 to 0.50). The correlation measures how well the answer keeps people in
+order; agreement is lower still: 41\% chose a different answer and 7.5\% moved two or more of the four levels. The two interviews straddle the 2008 crisis, so part of the change is real \citep{bricker}. But the
 average barely moved (1.72 to 1.83 on the 1--4 scale): most of the change is churn in both directions.
 
 \paragraph{Basel--Berlin Risk Study.} The Basel--Berlin study \citep{frey,pedroni} asked the 0--10 financial risk rating
@@ -178,7 +186,8 @@ age band and savings amount (the public files hold neither age nor wealth), and 
 The prompts are in Appendix~\ref{app:prompts}.
 
 \paragraph{Advisers.} Claude Sonnet 5.5, Claude Haiku 5.5, GPT-6.1 Sol, GPT-6 Luna, Gemini 3.8 Flash, Grok 4.7 and
-Mistral Large 4, queried through one API router with default sampling settings, one profile per request. Each
+Mistral Large 4, queried through one API router with default sampling settings, one profile per request (exact
+identifiers, dates and settings in Appendix~\ref{app:prompts}). Each
 model returns the recommended percentage of financial assets in stocks as JSON. The first 200 SCF households were
 asked twice per prompt, which gives a same-prompt control; the other 600 once.
 
@@ -309,7 +318,10 @@ against personalisation, the benchmark's swing/spread ratio on the 800 household
 against 0.46 to 0.56).
 
 Because each model's rule is fitted to its own answers, the ratio of observed to benchmark swing is close to
-$1/\lambda$ by construction, so it is best read the other way round: as the reliability at which each model's
+$1/\lambda$ by construction. The benchmark is therefore a model-conditional diagnostic, not an external standard of
+correct advice: the swings of Sections~\ref{sec:results} and~\ref{sec:robust} do not depend on it, while the claim
+that they are excessive does, and holds only under the assumptions above (classical error independent of the facts,
+a linear rule, the retest correlation as reliability). The ratio is best read the other way round: as the reliability at which each model's
 swing \emph{would} be justified. Dividing each model's swing by the swing of its fitted rule at face value gives an
 implied $\lambda$ of 1.01 to 1.13: every model acts as if the answer were free of noise. The excess therefore holds
 for any reliability below one; the reliability only sets its size.
@@ -322,8 +334,10 @@ retest, six months apart with no crisis, gives $\rho = 0.57$, and stated risk-pr
 average in the same study \citep{frey}. If the answer's short-term reliability lies between these values, then 60\%
 to 80\% of the variance of the 2007--09 answer change is noise, and real updating accounts for the rest. At a
 generous $\rho = 0.6$ the benchmark swing is 4.9 to 7.2 points, and the models still swing 2.0 to 2.3 times as
-much; even at $\rho = 0.8$, above any single-item retest we know of, they would swing a third to a half more than
-the benchmark.
+much; at 0.68, 1.7 to 1.9 times; even at $\rho = 0.8$, above any single-item retest we know of, they would swing a
+third to a half more than the benchmark. The four answers are ordered categories, not equally spaced numbers.
+Treating them as coarse cuts of a continuous attitude (a polychoric correlation) raises the SCF retest
+correlation to 0.57 [0.54, 0.61], the Basel--Berlin value; the models then swing 2.2 to 2.5 times the benchmark.
 
 In the Basel--Berlin profiles, which hold no other informative facts ($R^2 \approx 0$), $\lambda = \rho = 0.57$.
 Without facts to lean on, the best any adviser can do is shrink all advice towards the middle; the benchmark
@@ -378,8 +392,10 @@ how far the answer moved and whether the move involves the most cautious level l
 [1.4, 2.1]; wealth then has no effect distinguishable from zero, and income, if anything, slightly raises the
 swing (0.7 points per tenfold [0.2, 1.4]).
 
-These are the clients for whom advice arguably matters most: younger investors have the longest horizon over which
-an allocation compounds, and less wealthy households are the target market of low-cost digital advice. Education
+The disparity by wealth is real for the clients who experience it, since less wealthy households do receive less
+stable advice, but it is compositional rather than an effect of wealth itself; the robust driver is age. These are
+the clients for whom advice arguably matters most: younger investors have the longest horizon over which an
+allocation compounds, and less wealthy households are the target market of low-cost digital advice. Education
 shows no monotone pattern; by income, only the top third stands out, with smaller swings.
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -421,7 +437,9 @@ Haiku 5.5's advice rises by 25 points with the note.
 \paragraph{Three money questions.} Adding the client's answers to three everyday investing questions from the same
 study (how likely they would be to invest 10\% of income in a growth fund, 5\% in a conservative stock, 10\% in
 government bonds) leaves the swing/spread ratio unchanged for six models (their intervals include zero; Mistral
-Large 4's falls by 0.07 [0.00, 0.15]) and lowers average advice by 5.8 to 12.1 points. More questions of this kind add caution, not stability.
+Large 4's falls by 0.07 [0.00, 0.15]) and lowers average advice by 5.8 to 12.1 points. More questions of this kind add caution, not stability. These items ask about specific products and are not parallel
+measurements of the same attitude, so the result does not show that a validated multi-item scale would fail; that
+remedy (Section~\ref{sec:discussion}) is untested here.
 
 The lesson is that mitigation by prompt is model-specific and has side effects. A deployer cannot assume that
 telling a model about measurement error makes it use the answer correctly; it has to measure.
@@ -433,7 +451,8 @@ telling a model about measurement error makes it use the answer correctly; it ha
 checks that advice moves sensibly, cannot reveal this problem; it rewards exactly the sensitivity that amplifies
 noise. The same-person audit is cheap: pair each test profile with its retest answer (from a panel such as the
 SCF, or from the deployer's own returning clients), report the swing, the swing/spread ratio and the benchmark,
-and treat a swing far above the benchmark as a defect. Our 44,000 answers cost about \$92 in API fees.
+and treat a swing far above the benchmark as a warning sign that calls for a closer look at how the adviser uses
+the answer. Our 44,000 answers cost about \$92 in API fees.
 
 \paragraph{For design: do not let one answer drive the allocation.} Advice should rest on stable facts and on
 several measurements of attitude, combined with weights that reflect their reliability. The benchmark gives a
@@ -447,17 +466,19 @@ pipeline, not the prompt. Third, for returning clients, keep the history of answ
 
 \paragraph{For regulation: suitability needs reliability.} Suitability rules require advisers to collect reliable
 information and to check its consistency \citep{esma}, and robo-adviser guidance stresses the design of the
-questionnaire \citep{sec-robo,finra}. These rules were written for questionnaires feeding transparent mappings. An
-LLM adviser that amplifies the instrument's error two- to three-fold makes the reliability requirement
-operational: an assessment of suitability should report how much the recommendation would change if the client
-answered again. Because the burden falls hardest on young and less wealthy clients, this is also a fairness
-question for the populations that digital advice is meant to serve.
+questionnaire \citep{sec-robo,finra}. These rules were written for questionnaires feeding transparent mappings. If deployed advisers, which collect more
+information and can ask follow-up questions, behave like the one-turn advisers audited here, the reliability
+requirement needs an operational check, which is an implication to be tested rather than a finding: an assessment
+of suitability should report how much the recommendation would change if the client answered again. Because the
+burden falls hardest on young clients, and through them on less wealthy ones, this is also a fairness question for
+the populations that digital advice is meant to serve.
 
 \paragraph{What we do not claim.} We do not claim to know the right allocation for any household, and we do not
 claim the models are worse than human advisers, whose recommendations also respond to stated risk tolerance \citep{rumpf,foerster} and are
-often only weakly tailored to the client \citep{foerster}. The claim is
-narrower: given the measurement they receive, these advisers react far more than the measurement's reliability
-justifies, and the excess falls unevenly.
+often only weakly tailored to the client \citep{foerster}. We do not measure harm: a 10 to 16 point swing is large, but we observe recommendations, not suitability
+violations or investment outcomes. The claim is narrower: in one-turn allocation advice, given the measurement they
+receive, these advisers react far more than the measurement's reliability justifies under classical test theory,
+and the excess falls unevenly.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Limitations}\label{sec:limits}
@@ -497,7 +518,17 @@ results were seen and apply identically to every model.
 \bibliography{references}
 
 \appendix
-\section{Prompts}\label{app:prompts}
+\section{Models and prompts}\label{app:prompts}
+
+\paragraph{Models and settings.} All requests went through OpenRouter's chat-completions API with its default
+provider routing (the serving provider was not recorded), between 9 and 11 October 2026. Identifiers:
+\nolinkurl{anthropic/claude-sonnet-5.5}, \nolinkurl{anthropic/claude-haiku-5.5}, \nolinkurl{openai/gpt-6.1-sol},
+\nolinkurl{openai/gpt-6-luna}, \nolinkurl{google/gemini-3.8-flash}, \nolinkurl{x-ai/grok-4.7},
+\nolinkurl{mistralai/mistral-large-4-0}. Each request carried one user message (plus a system message for the fiduciary
+rewording) and no sampling parameters, so temperature, output length and reasoning settings are each provider's
+defaults; the temperature-0 check set only the temperature. The stock share was read from the first
+\texttt{"stock\_share"} number in the reply (for the three-asset rewording, stocks as a share of the three numbers).
+Every reply is in the released answer files, and the released code rebuilds every request.
 
 \paragraph{SCF profile (main audit).}
 \begin{quote}\small\ttfamily
