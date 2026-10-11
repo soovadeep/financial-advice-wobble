@@ -9,6 +9,10 @@
 3. Age and wealth: on the response curves (100 SCF 2022 households, every answer 0-10, facts fixed), each
    household's slope of advice on the answer (averaged over models) by age band and wealth third; and, in the 800
    panel households, the share of answer changes that involve the most cautious level, by group.
+4. Swing regression: each of the 800 panel households' swing (averaged over the seven models) regressed by OLS on
+   age, net worth, income and education together (unweighted, since the profiles are a PPS draw), then also on the
+   number of levels the answer moved and whether the change involves the most cautious level; net worth alone for
+   comparison. Money in log10(1 + amount); 95% intervals from 2,000 household bootstrap draws (seed 2031).
 
 Run: python3 mechanisms.py   (writes mechanisms-results.json)
 """
@@ -93,8 +97,40 @@ def age_wealth():
     return {"curves": curves, "panel": panel}
 
 
+def swing_regression(B=2000, seed=2031):
+    pop = w.panel()
+    ids = [p["id"] for p in w.profiles(200)] + [p["id"] for p in lr.more_profiles()]
+    d = pop.set_index("YY1").loc[ids]
+    base = pd.DataFrame([json.loads(l) for l in open(w.RAW)])
+    base = base[base.share.notna() & (base.rep == 0)]
+    more = pd.DataFrame([x for x in lr.records() if x["exp"] == "more" and x.get("share") is not None])
+    r = pd.concat([base[["model", "id", "arm", "share"]], more[["model", "id", "arm", "share"]]])
+    sw = {m: (lambda t: (t.a09 - t.a07).abs().values)(g.pivot_table(index="id", columns="arm", values="share").reindex(ids))
+          for m, g in r.groupby("model")}
+    y = pd.DataFrame(sw, index=ids).mean(axis=1, skipna=True).values
+    lg = lambda x: np.log10(1 + np.maximum(x, 0))
+    facts = {"age, per 10 years": d.AGE07.values / 10, "net worth, per tenfold": lg(d.NETWORTH07.values),
+             "income, per tenfold": lg(d.INCOME07.values), "education, per step (1-4)": d.EDCL07.values.astype(float)}
+    dx = np.abs(d.RISK09.values - d.RISK07.values).astype(float)
+    l4 = (((d.RISK09 == 4) | (d.RISK07 == 4)).values & (dx > 0)).astype(float)
+    specs = {"net worth alone": {"net worth, per tenfold": facts["net worth, per tenfold"]},
+             "facts together": facts,
+             "facts and answer change": {**facts, "levels the answer moved": dx, "change involves most cautious level": l4}}
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, len(y), (B, len(y)))
+    out = {"n_households": len(ids)}
+    for name, cols in specs.items():
+        X = np.column_stack([np.ones(len(y))] + list(cols.values()))
+        fit = lambda i: np.linalg.lstsq(X[i], y[i], rcond=None)[0]
+        b, bs = fit(slice(None)), np.array([fit(i) for i in idx])
+        out[name] = {k: {"est": float(b[j + 1]), "ci95": [float(np.percentile(bs[:, j + 1], 2.5)), float(np.percentile(bs[:, j + 1], 97.5))]}
+                     for j, k in enumerate(cols)}
+    return out
+
+
 def main():
-    out = {"implied_reliability": implied_reliability(), "note_by_level": note_by_level(), "age_wealth": age_wealth()}
+    out = {"implied_reliability": implied_reliability(), "note_by_level": note_by_level(), "age_wealth": age_wealth(),
+           "swing_regression": swing_regression()}
     with open(os.path.join(HERE, "mechanisms-results.json"), "w") as f:
         json.dump(out, f, indent=1)
     ir = out["implied_reliability"]
@@ -105,6 +141,9 @@ def main():
     print("BB share rating 0-2:", round(out["note_by_level"]["bb_share_rating_0_to_2"], 2))
     print("curves:", json.dumps(out["age_wealth"]["curves"], indent=0))
     print("panel:", json.dumps(out["age_wealth"]["panel"], indent=0))
+    for spec, coefs in out["swing_regression"].items():
+        if spec != "n_households":
+            print(spec, {k: (round(v["est"], 2), [round(c, 2) for c in v["ci95"]]) for k, v in coefs.items()})
 
 
 if __name__ == "__main__":
