@@ -92,7 +92,7 @@ contributions are:
   youngest households (Section~\ref{sec:who}).
 \item \textbf{Two cheap mitigations}, one of which helps only when the profile holds other stable facts and
   shifts average advice as a side effect (Section~\ref{sec:fix}).
-\item \textbf{A reusable audit.} Code and all 43,000 model answers, so that a deployer or regulator can run the
+\item \textbf{A reusable audit.} Code and all 44,000 model answers, so that a deployer or regulator can run the
   same-person audit on any adviser (Section~\ref{sec:discussion}). \todo{release link after review.}
 \end{enumerate}
 
@@ -271,8 +271,14 @@ answer and the same facts).}
 \label{fig:curve}
 \end{figure}
 
-\paragraph{Sampling and parsing.} Of 15{,}582 answers in the main runs, 4 could not be read; all 20{,}300
-robustness answers were read (4 provider-busy failures were retried). \todo{one check at temperature 0.}
+\paragraph{Sampling and parsing.} Of 15{,}582 answers in the main runs, 4 could not be read; all 21{,}700
+robustness answers were read (4 provider-busy failures were retried).
+
+\paragraph{Not sampling randomness.} The main runs use each provider's default temperature. Re-asking the first 100
+households at temperature 0 leaves the swing unchanged: 12.1 to 17.6 points, against 11.8 to 18.2 at the default,
+and no model's paired difference is distinguishable from zero ($-0.6$ to $+0.5$ points). Some providers may not
+apply the setting to reasoning models, but the result matches the same-prompt control: the swing comes from the
+answer, not from sampling.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{How much should advice move?}\label{sec:bench}
@@ -414,7 +420,7 @@ telling a model about measurement error makes it use the answer correctly; it ha
 checks that advice moves sensibly, cannot reveal this problem; it rewards exactly the sensitivity that amplifies
 noise. The same-person audit is cheap: pair each test profile with its retest answer (from a panel such as the
 SCF, or from the deployer's own returning clients), report the swing, the swing/spread ratio and the benchmark,
-and treat a swing far above the benchmark as a defect. Our 43,000 answers cost under \$90 in API fees.
+and treat a swing far above the benchmark as a defect. Our 44,000 answers cost about \$92 in API fees.
 
 \paragraph{For design: do not let one answer drive the allocation.} Advice should rest on stable facts and on
 several measurements of attitude, combined with weights that reflect their reliability. The benchmark gives a
