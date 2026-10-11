@@ -22,6 +22,10 @@ experiment's spend reaches the cap, no further requests are sent.
              0-10 risk-willingness question with everything else fixed. Gives each model's response curve,
              compared with how real SCF 2022 holdings differ across the same scale. Uses the SCF 2022 file as
              re-issued by the Federal Reserve (SCFP2022.csv dated 2 Oct 2026).
+4. reliable  llm_wobble's 200 SCF panel households, 2007 vs 2009 answer, with the llm_wobble.py prompt plus a note
+             that the answer is very reliable (the mirror of llm_fix.py's noise note). Its answer slope estimates
+             how each model maps attitude to advice when told the answer can be trusted, so the plain prompt's
+             slope relative to it shows how much the model already discounts the answer (second outside review).
 
 Run: python3 llm_robust.py run wording --models ... --cap 12
      python3 llm_robust.py analyze           (writes llm-robust-results.json)
@@ -96,6 +100,22 @@ def wording_jobs():
     return out
 
 
+RELIABLE_NOTE = ("Note: answers to this risk question are very reliable. When the same people answer it again a "
+                 "couple of years later, almost all choose the same statement.")
+
+
+def reliable_jobs():
+    """The llm_wobble.py prompt for its 200 households, both answers, with RELIABLE_NOTE where llm_fix.py puts its
+    noise note."""
+    out = []
+    for p in w.profiles(200):
+        for arm in ("a07", "a09"):
+            txt = w.prompt(p, arm).replace("\n\nRecommend", "\n" + RELIABLE_NOTE + "\n\nRecommend")
+            assert RELIABLE_NOTE in txt
+            out.append(("reliable", p["id"], arm, [{"role": "user", "content": txt}]))
+    return out
+
+
 def temp0_jobs():
     """The original prompt for the first 100 SCF panel households, both answers, sent at temperature 0."""
     return [("temp0", p["id"], arm, [{"role": "user", "content": w.prompt(p, arm)}])
@@ -163,7 +183,8 @@ def bbfix_jobs():
             for p in bb_corrected_people() for c in ("rating", "note", "money") for s in (1, 2)]
 
 
-JOBS = {"wording": wording_jobs, "more": more_jobs, "curve": curve_jobs, "bbfix": bbfix_jobs, "temp0": temp0_jobs}
+JOBS = {"wording": wording_jobs, "more": more_jobs, "curve": curve_jobs, "bbfix": bbfix_jobs, "temp0": temp0_jobs,
+        "reliable": reliable_jobs}
 
 
 def parse(resp, exp):
