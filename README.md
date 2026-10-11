@@ -10,8 +10,8 @@ panel, Basel–Berlin retest), and how much seven LLM advisers' stock-share advi
 changes. The main metric is advice consistency per person, reported as the swing between a person's two
 answers and as the swing/spread ratio (swing divided by the spread of advice across people).
 
-Results are in [RESULTS.md](RESULTS.md); the paper source is in `paper/`. The repo holds the replies to all 44,464
-requests behind the paper (about $92 of API calls), so every number can be rebuilt without calling a model.
+Results are in [RESULTS.md](RESULTS.md); the paper source is in `paper/`. The repo holds the replies to all 47,264
+requests behind the paper (about $98 of API calls), so every number can be rebuilt without calling a model.
 
 ## Data
 
@@ -41,12 +41,13 @@ python3 fetch_data.py
 | `llm_audit_pilot.py` | Pilot: how much two Claude models lean on the risk rating compared with real SCF holdings | `llm-audit-results.json` | no (answers were collected by hand, in `llm-audit/`) |
 | `llm_wobble.py` | Seven models, 200 SCF panel households, 2007 vs 2009 risk answer | `llm-wobble/raw.jsonl`, `llm-wobble-results.json` | `run` only |
 | `llm_fix.py` | Two fixes: a "this answer is noisy" note, and three money questions; Basel–Berlin retest people | `llm-fix/raw.jsonl`, `llm-fix-results.json` | `run` only |
-| `llm_robust.py` | Robustness: three prompt wordings, 600 more SCF panel households, advice at every 0–10 answer for 100 SCF 2022 households; Basel–Berlin rerun with the corrected rating (`bbfix`); the first 100 households at temperature 0 (`temp0`) | `llm-robust/raw.jsonl`, `llm-robust-results.json` | `run` only |
+| `llm_robust.py` | Robustness: three prompt wordings, 600 more SCF panel households, advice at every 0–10 answer for 100 SCF 2022 households; Basel–Berlin rerun with the corrected rating (`bbfix`); the first 100 households at temperature 0 (`temp0`); the first 200 households with a note that the answer is very reliable (`reliable`) | `llm-robust/raw.jsonl`, `llm-robust-results.json` | `run` only |
 | `who_bears.py` | Who bears the wobble: swing and answer changes by net worth, income, age and education, 800 households | `who-bears-results.json` | no |
 | `error_bars.py` | 95% bootstrap intervals for the wobble and fix results, and the design-consistent estimator | `error-bars-results.json` | no |
 | `benchmark.py` | Reliability benchmark: how much each model's advice should move given the answer's reliability | `benchmark-results.json` | no |
 | `mechanisms.py` | Checks behind the reviewer answers: each model's implied reliability, why the noise note raises average advice, age and wealth on the response curves, the swing regression on age, wealth, income and education, and the benchmark redone on a latent scale that treats the four SCF answers as ordinal (polychoric correlation, ordered probit) | `mechanisms-results.json` | no |
 | `review_checks.py` | Checks behind the second outside review: paired wording differences, what the noise note changes in each model's advice rule, answer changes on the audited households, and the accounting of every request | `review-checks-results.json` | no |
+| `reliable_check.py` | Whether each model already discounts the answer: plain vs "very reliable" answer slopes, and the benchmark rebuilt so no discount is applied twice | `reliable-check-results.json` | no |
 | `paper/make_assets.py` | Tables and figures of the paper draft (`paper/main.tex`, ACM `acmart` for FAccT 2027; the ACL draft is in git history) | `paper/tables/`, `paper/figures/` | no |
 | `scf_test.py` | Helper: `llm_audit_pilot.py` imports its SCF 2022 loader and weighted OLS | | no |
 | `fetch_data.py` | Downloads the data above | `data/` | no |
@@ -64,6 +65,7 @@ python3 llm_robust.py analyze
 python3 who_bears.py
 python3 mechanisms.py            # reads benchmark-results.json
 python3 review_checks.py
+python3 reliable_check.py
 python3 paper/make_assets.py      # then in paper/: pdflatex main, bibtex main, pdflatex main twice
 ```
 
