@@ -119,7 +119,7 @@ def curve_figure(rb):
     fig, ax = plt.subplots(figsize=(3.4, 2.5))
     ax.fill_between(ks, curves.min(0), curves.max(0), color=BLUE, alpha=0.18, lw=0)
     ax.plot(ks, curves.mean(0), color=BLUE, lw=2)
-    ax.plot(ks, real, color=ORANGE, lw=2, marker="o", ms=3.5, mec="white", mew=0.8)
+    ax.plot(ks, real, color=ORANGE, lw=2, ls="--", marker="o", ms=3.5, mec="white", mew=0.8)
     ax.text(10.3, curves.mean(0)[-1], "AI advisers\n(mean and range\nof 7 models)", color=INK, fontsize=7, va="center")
     ax.text(10.3, real[-1], "Real holdings,\nsame households", color=INK, fontsize=7, va="center")
     ax.set_xlabel("Client's answer, 0 (no risk) to 10", color=INK)
