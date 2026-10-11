@@ -36,6 +36,7 @@ import json
 import os
 import re
 import threading
+import time
 
 import numpy as np
 import pandas as pd
@@ -238,6 +239,8 @@ def run(name, models, cap, workers, rpm):
         u = resp.get("usage") or {}
         rec = {"model": m, "exp": exp, "id": pid, "arm": arm, "share": share, "text": txt,
                "cost": u.get("cost"), "error": str(resp["error"]) if resp.get("error") else None}
+        if exp.startswith("clarify"):  # serving details, recorded from the clarification runs on
+            rec.update(served=resp.get("model"), provider=resp.get("provider"), t=int(time.time()))
         with LOCK:
             spent[0] += u.get("cost") or 0
             with open(RAW, "a") as f:
