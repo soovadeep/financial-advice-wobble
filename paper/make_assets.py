@@ -40,8 +40,10 @@ def write(name, text):
 def tables(eb, bm, scf, rr):
     rows = [f"SCF panel, 4 levels, 2 years & {scf['n']:,} & {scf['retest_r']['est']:.2f} & "
             f"{100 * scf['share_changed']['est']:.0f}\\% \\\\",
-            f"Basel--Berlin, 0--10, 6 months & {rr['n']} & {rr['retest_r']['SOEPfin']:.2f} & "
-            f"{100 * rr['fin_rating_change']['share_2plus']:.0f}\\% ($\\geq$2 pts) \\\\"]
+            f"Basel--Berlin, 0--10, 6 months (Berlin) & {rr['n']} & {rr['retest_r']['SOEPfin']:.2f} & "
+            f"{100 * rr['fin_rating_change']['share_2plus']:.0f}\\% ($\\geq$2 pts) \\\\",
+            f"\\quad Basel and Berlin pooled (audit sample) & {rr['pooled_basel_berlin']['n']} & "
+            f"{rr['pooled_basel_berlin']['retest_r']:.2f} & {100 * rr['pooled_basel_berlin']['share_2plus']:.0f}\\% ($\\geq$2 pts) \\\\"]
     write("noise.tex", "\\begin{tabular}{lrll}\n\\toprule\nSample & $n$ & $r$ & Changed \\\\\n\\midrule\n"
           + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
@@ -67,10 +69,11 @@ def tables(eb, bm, scf, rr):
           + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
-def robust_table(rb):
+def robust_table(rb, eb):
+    """The 800-household column repeats Table 2's swing (error_bars.py), so both tables show the same interval."""
     rows = []
     for m in ORDER:
-        wd, mo = rb["wording"][m], rb["more"][m]["all_800"]
+        wd, mo = rb["wording"][m], eb["wobble_scf_800"][m]
         rows.append(f"{NAMES[m]} & " + " & ".join(c(wd[k]["swing_pp"]) for k in ("plain", "fiduciary", "client", "mix"))
                     + f" & {c(mo['swing_pp'])} \\\\")
     write("robust.tex", "\\begin{tabular}{llllll}\n\\toprule\n & \\multicolumn{4}{c}{Prompt wording (100 households)} & 800 households \\\\\n"
@@ -198,7 +201,7 @@ def main():
     figures(eb, bm)
     if os.path.exists(os.path.join(ROOT, "llm-robust-results.json")):
         rb = load("llm-robust-results.json")
-        robust_table(rb)
+        robust_table(rb, eb)
         curve_figure(rb)
     fixes_table(eb)
     if os.path.exists(os.path.join(ROOT, "who-bears-results.json")):
