@@ -225,3 +225,10 @@ No API calls; writes `mechanisms-results.json`.
   60+ (advice at 10: 85%, 76%, 55%); no wealth gradient (6.4–6.9). Panel: 62% of the bottom wealth third's answer
   changes involve the most cautious level (39% for the top third), and the bottom third is younger (median age 40
   vs 55).
+
+## Temperature 0 (`llm_robust.py run temp0`)
+
+The original prompt for the first 100 SCF panel households, both answers, sent at temperature 0 (1,400 answers,
+all read, $2.56). Swing 12.1 to 17.6 pp against 11.8 to 18.2 at the default temperature on the same households;
+paired differences −0.6 to +0.5 pp, every interval includes zero (`llm-robust-results.json`, `temp0`). Some
+providers may ignore the setting for reasoning models.
