@@ -10,7 +10,8 @@ panel, Basel–Berlin retest), and how much seven LLM advisers' stock-share advi
 changes. The main metric is advice consistency per person, reported as the swing between a person's two
 answers and as the swing/spread ratio (swing divided by the spread of advice across people).
 
-Results so far are in [RESULTS.md](RESULTS.md).
+Results are in [RESULTS.md](RESULTS.md); the paper source is in `paper/`. The repo holds all 44,000 model answers
+the paper uses (about $92 of API calls), so every number can be rebuilt without calling a model.
 
 ## Data
 
@@ -18,7 +19,7 @@ Nothing in `data/` is committed. `fetch_data.py` downloads all of it (about 160 
 
 | Source | Files | Used by |
 |---|---|---|
-| Survey of Consumer Finances 2007–09 panel, Federal Reserve (public domain) | `scf2009ps.zip` (full public file), `rscfp2009panelexcel.zip` (summary extract, trimmed to `scfp2009panel_small.csv`) | `scf_panel_retest.py`, `llm_wobble.py`, `llm_fix.py` |
+| Survey of Consumer Finances 2007–09 panel, Federal Reserve (public domain) | `scf2009ps.zip` (full public file), `rscfp2009panelexcel.zip` (summary extract, trimmed to `scfp2009panel_small.csv`) | `scf_panel_retest.py`, `llm_wobble.py`, `llm_fix.py`, `llm_robust.py`, `who_bears.py`, `benchmark.py` |
 | Survey of Consumer Finances 2022, Federal Reserve (public domain) | `scfp2022excel.zip`, `scf2022s.zip` | `llm_audit_pilot.py` (through `scf_test.py`) |
 | Basel–Berlin Risk Study, Frey et al. (2017, *Science Advances*) and Pedroni et al. (2017, *Nature Human Behaviour*), [osf.io/rce7g](https://osf.io/rce7g), CC-BY 4.0 | questionnaire scores and raw answers, main session and the Berlin and Basel retests | `rating_retest.py`, `llm_fix.py` |
 
@@ -40,10 +41,11 @@ python3 fetch_data.py
 | `llm_audit_pilot.py` | Pilot: how much two Claude models lean on the risk rating compared with real SCF holdings | `llm-audit-results.json` | no (answers were collected by hand, in `llm-audit/`) |
 | `llm_wobble.py` | Seven models, 200 SCF panel households, 2007 vs 2009 risk answer | `llm-wobble/raw.jsonl`, `llm-wobble-results.json` | `run` only |
 | `llm_fix.py` | Two fixes: a "this answer is noisy" note, and three money questions; Basel–Berlin retest people | `llm-fix/raw.jsonl`, `llm-fix-results.json` | `run` only |
-| `llm_robust.py` | Robustness: three prompt wordings, 600 more SCF panel households, advice at every 0–10 answer for 100 SCF 2022 households; Basel–Berlin rerun with the corrected rating (`bbfix`) | `llm-robust/raw.jsonl`, `llm-robust-results.json` | `run` only |
+| `llm_robust.py` | Robustness: three prompt wordings, 600 more SCF panel households, advice at every 0–10 answer for 100 SCF 2022 households; Basel–Berlin rerun with the corrected rating (`bbfix`); the first 100 households at temperature 0 (`temp0`) | `llm-robust/raw.jsonl`, `llm-robust-results.json` | `run` only |
 | `who_bears.py` | Who bears the wobble: swing and answer changes by net worth, income, age and education, 800 households | `who-bears-results.json` | no |
 | `error_bars.py` | 95% bootstrap intervals for the wobble and fix results, and the design-consistent estimator | `error-bars-results.json` | no |
 | `benchmark.py` | Reliability benchmark: how much each model's advice should move given the answer's reliability | `benchmark-results.json` | no |
+| `mechanisms.py` | Checks behind the reviewer answers: each model's implied reliability, why the noise note raises average advice, age and wealth on the response curves, and the swing regression on age, wealth, income and education | `mechanisms-results.json` | no |
 | `paper/make_assets.py` | Tables and figures of the paper draft (`paper/main.tex`, ACM `acmart` for FAccT 2027; the ACL draft is in git history) | `paper/tables/`, `paper/figures/` | no |
 | `scf_test.py` | Helper: `llm_audit_pilot.py` imports its SCF 2022 loader and weighted OLS | | no |
 | `fetch_data.py` | Downloads the data above | `data/` | no |
@@ -59,6 +61,7 @@ python3 error_bars.py
 python3 benchmark.py
 python3 llm_robust.py analyze
 python3 who_bears.py
+python3 mechanisms.py            # reads benchmark-results.json
 python3 paper/make_assets.py      # then in paper/: pdflatex main, bibtex main, pdflatex main twice
 ```
 
@@ -68,7 +71,8 @@ file it overwrites `llm-audit-results.json` with numbers that no longer match th
 ### Running the LLM experiments
 
 `run` sends requests to OpenRouter (`https://openrouter.ai/api/v1/chat/completions`) and costs money: the
-wobble run cost $10.52, the fix run $22.41 and the robustness runs $41.49, the Basel–Berlin rerun $14.92 (`llm_robust.py run <wording|more|curve> --cap <USD>`
+wobble run cost $10.52, the fix run $22.41 and the robustness runs $41.49, the Basel–Berlin rerun $14.92 and the temperature-0 run $2.56, about $92 in all
+(`llm_robust.py run <wording|more|curve|bbfix|temp0> --cap <USD>`
 stops sending once that experiment's recorded spend reaches the cap). The scripts never read an API key; they expect the
 environment's network proxy to add the `Authorization` header for `openrouter.ai`. Requests are paced at
 18 per minute per model (`RPM` in `llm_wobble.py`; OpenRouter allows 20). Answers are appended to
@@ -85,8 +89,8 @@ Models used so far: `claude-sonnet-5.5`, `claude-haiku-5.5`, `gpt-6.1-sol`, `gpt
 
 ## Reproducibility notes
 
-- With the data `fetch_data.py` downloads, `scf_panel_retest.py`, `rating_retest.py`, `llm_wobble.py analyze`
-  and `llm_fix.py analyze` reproduce the committed result files exactly, and `llm_wobble.py` draws the same
+- With the data `fetch_data.py` downloads, every command in the list above
+  reproduces the committed result files exactly, and `llm_wobble.py` draws the same
   200 households the committed answers belong to.
 - `llm_audit_pilot.py` does not. The Federal Reserve's current `SCFP2022.csv` (dated 2 Oct 2026 inside the
   zip) gives 3,486 households with financial assets of at least 5,000 instead of the 3,470 the pilot used,
