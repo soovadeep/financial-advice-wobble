@@ -1,10 +1,13 @@
-"""Does each model already discount the risk answer? The identification check asked for by the second outside review.
+"""The corrected benchmark: each model's answer slope when told the answer is very reliable (second and third outside
+reviews).
 
 The reliability benchmark (benchmark.py) fits each model's advice rule to its plain-prompt answers and feeds it
 Kelley's shrunken score. If a model already discounted the answer, that rule would already contain the discount
 and the benchmark would apply it twice. llm_robust.py's `reliable` experiment asks the same 200 SCF panel
 households again with a note that the answer is very reliable (the mirror of llm_fix.py's noise note). Its
-answer slope estimates how the model maps attitude to advice when it is told the answer can be trusted.
+answer slope is how the model responds to the answer when told it can be trusted. Reading it as the model's
+undiscounted response to attitude is an assumption: a model could ignore the note and keep discounting (the excess is
+then overstated) or lean harder on the answer because of it (understated).
 
 For each model, on the households with both answers under both prompts:
   kept      plain answer slope / reliable answer slope: the share of its trusted response the model keeps when
@@ -13,8 +16,14 @@ For each model, on the households with both answers under both prompts:
   benchmark the reliable-prompt rule fed m(Z) + lambda (x - m(Z)), as in benchmark.py but without the
             double discount; excess = plain swing / this benchmark swing (about kept / lambda)
   also      the plain and reliable swings, the mean advice under each, and the original benchmark's excess.
+  ratios    swing/spread of the plain prompt, the corrected and the original benchmark (Table 4 of the paper).
+  by_rho    the corrected and original excess at assumed reliabilities 0.57, 0.6, 0.68 and 0.8 (R2 and m(Z) as
+            estimated), with their paired difference.
+  latent    the same correction on the latent scale of mechanisms.py's ordinal benchmark: each rule refitted on
+            the truncated-normal score, the corrected benchmark fed m* + lambda* (s - m*).
 Intervals: 2,000 household bootstrap draws (seed 2042), each with its own resample of the 2,859 panel households
-for rho, R2 and m(Z), as in benchmark.py.
+for rho, R2 and m(Z), as in benchmark.py (latent: the same household draws, each with its own resample for the
+polychoric correlation and the ordered probit). All differences use the same draws, so they are paired.
 
 Run: python3 reliable_check.py   (writes reliable-check-results.json; no API calls)
 """
@@ -27,10 +36,11 @@ import pandas as pd
 import benchmark as bmk
 import llm_robust as lr
 import llm_wobble as w
+import mechanisms as mc
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 B = 2000
-LAM_LATENT = 0.40  # mechanisms.py ordinal_benchmark, lambda* on the latent scale
+RHOS = (0.57, 0.6, 0.68, 0.8)
 
 
 def ci(x):
@@ -44,6 +54,19 @@ def tables():
     return plain, rel
 
 
+def latent_scores(P, Z, y1, y2):
+    """E[x* | answer, facts] under the ordered probit P (as in mechanisms.ordinal_benchmark), for both answers."""
+    m = ((Z - P["mu"]) / P["sd"]) @ P["b"]
+    tau = np.concatenate([[-np.inf], P["tau"], [np.inf]])
+
+    def score(y):
+        hi, lo = tau[y] - m, tau[y - 1] - m
+        fh = np.where(np.isfinite(hi), mc._pdf(np.where(np.isfinite(hi), hi, 0)), 0)
+        fl = np.where(np.isfinite(lo), mc._pdf(np.where(np.isfinite(lo), lo, 0)), 0)
+        return m + (fl - fh) / (mc._phi(hi) - mc._phi(lo))
+    return m, score(y1), score(y2)
+
+
 def main():
     plain, rel = tables()
     pop = w.panel()
@@ -53,13 +76,26 @@ def main():
     Zfull = bmk.scf_facts(prof)
     Z = Zfull[:, 1:]
     x1, x2 = prof.RISK07.values.astype(float), prof.RISK09.values.astype(float)
+    y1, y2 = prof.RISK07.values.astype(int), prof.RISK09.values.astype(int)
     rho, R2, bm = bmk.scf_population(pop)
     lam = (rho - R2) / (1 - R2)
     m = Zfull @ bm
     rng = np.random.default_rng(2042)
     idx = rng.integers(0, len(ids), (B, len(ids)))
-    popb = [bmk.scf_population(pop.iloc[rng.integers(0, len(pop), len(pop))]) for _ in range(B)]
-    out = {"lam": float(lam), "models": {}}
+    pdraw = [rng.integers(0, len(pop), len(pop)) for _ in range(B)]
+    popb = [bmk.scf_population(pop.iloc[i]) for i in pdraw]
+    P0 = mc._latent_population(pop)
+    L0 = latent_scores(P0, Z, y1, y2)
+    Pb = [mc._latent_population(pop.iloc[i]) for i in pdraw]
+    Lb = [latent_scores(P, Z, y1, y2) for P in Pb]
+    out = {"lam": float(lam), "lam_latent": float(P0["lam"]), "models": {}}
+    names = ["slope_plain", "slope_reliable", "kept", "swing_plain", "swing_reliable", "swing_reliable_minus_plain",
+             "benchmark_swing_new", "excess_new", "excess_old", "mean_plain", "mean_reliable",
+             "mean_reliable_minus_plain", "ratio_plain", "ratio_benchmark_new", "ratio_benchmark_old",
+             "excess_new_minus_old"]
+    for r in RHOS:
+        names += [f"excess_new_rho{r}", f"excess_old_rho{r}", f"excess_new_minus_old_rho{r}"]
+    names += ["latent_kept", "latent_excess_new", "latent_excess_old", "latent_excess_new_minus_old"]
     for mdl in sorted(rel.model.unique()):
         t0 = plain[plain.model == mdl].pivot_table(index="id", columns="arm", values="share").reindex(ids)
         t1 = rel[rel.model == mdl].pivot_table(index="id", columns="arm", values="share").reindex(ids)
@@ -68,41 +104,49 @@ def main():
         P = (t0.a07.values, t0.a09.values)
         R = (t1.a07.values, t1.a09.values)
 
-        def one(i, lam_i, m_i):
+        def one(i, R2_i, lam_i, m_i, L):
             c0, b0, g0 = bmk.fit_rule(P[0][i], P[1][i], x1[i], x2[i], Z[i])
             c1, b1, g1 = bmk.fit_rule(R[0][i], R[1][i], x1[i], x2[i], Z[i])
             sp = bmk.obs_stats(P[0][i], P[1][i])
             sr = bmk.obs_stats(R[0][i], R[1][i])
             new = bmk.bench_stats(c1, b1, g1, Z[i], x1[i], x2[i], m_i[i], lam_i)
             old = bmk.bench_stats(c0, b0, g0, Z[i], x1[i], x2[i], m_i[i], lam_i)
-            return np.array([b0, b1, b0 / b1, sp[0], sr[0], sr[0] - sp[0], new[0], sp[0] / new[0], sp[0] / old[0],
-                             sp[3], sr[3], sr[3] - sp[3]])
+            row = [b0, b1, b0 / b1, sp[0], sr[0], sr[0] - sp[0], new[0], sp[0] / new[0], sp[0] / old[0],
+                   sp[3], sr[3], sr[3] - sp[3], sp[2], new[2], old[2], sp[0] / new[0] - sp[0] / old[0]]
+            for r in RHOS:
+                l = (r - R2_i) / (1 - R2_i)
+                en = sp[0] / bmk.bench_stats(c1, b1, g1, Z[i], x1[i], x2[i], m_i[i], l)[0]
+                eo = sp[0] / bmk.bench_stats(c0, b0, g0, Z[i], x1[i], x2[i], m_i[i], l)[0]
+                row += [en, eo, en - eo]
+            lam_l, (mm, s1, s2) = L
+            _, l0, _ = bmk.fit_rule(P[0][i], P[1][i], s1[i], s2[i], Z[i])
+            _, l1, _ = bmk.fit_rule(R[0][i], R[1][i], s1[i], s2[i], Z[i])
+            en = sp[0] / np.mean(np.abs(lam_l * l1 * (s2[i] - s1[i])))
+            eo = sp[0] / np.mean(np.abs(lam_l * l0 * (s2[i] - s1[i])))
+            return np.array(row + [l0 / l1, en, eo, en - eo])
 
-        est = one(keep, lam, m)
+        est = one(keep, R2, lam, m, (P0["lam"], L0))
         boot = []
         for k in range(B):
             i = np.resize(idx[k][ok[idx[k]]], len(keep))
             rb, R2b, bmb = popb[k]
-            boot.append(one(i, (rb - R2b) / (1 - R2b), Zfull @ bmb))
+            boot.append(one(i, R2b, (rb - R2b) / (1 - R2b), Zfull @ bmb, (Pb[k]["lam"], Lb[k])))
         boot = np.array(boot)
-        names = ["slope_plain", "slope_reliable", "kept", "swing_plain", "swing_reliable", "swing_reliable_minus_plain",
-                 "benchmark_swing_new", "excess_new", "excess_old", "mean_plain", "mean_reliable",
-                 "mean_reliable_minus_plain"]
         o = {"n": int(len(keep)), "cost_usd": float(sum(r.get("cost") or 0 for r in lr.records()
                                                         if r["exp"] == "reliable" and r["model"] == mdl))}
         for j, nm in enumerate(names):
             o[nm] = {"est": float(est[j]), "ci95": ci(boot[:, j])}
-        o["excess_new_latent_approx"] = float(est[2] / LAM_LATENT)
         out["models"][mdl] = o
     with open(os.path.join(HERE, "reliable-check-results.json"), "w") as f:
         json.dump(out, f, indent=1)
-    print(f"lambda {lam:.3f}")
+    print(f"lambda {lam:.3f}  lambda* {P0['lam']:.3f}")
     for mdl, o in out["models"].items():
         f = lambda k, p=2: f"{o[k]['est']:.{p}f} [{o[k]['ci95'][0]:.{p}f}, {o[k]['ci95'][1]:.{p}f}]"
-        print(mdl.split("/")[1], "n", o["n"], "| slope plain", f("slope_plain", 1), "reliable", f("slope_reliable", 1),
-              "| kept", f("kept"), "| swing", f("swing_plain", 1), "->", f("swing_reliable", 1),
-              "| excess new", f("excess_new"), "old", f("excess_old"), "| mean diff", f("mean_reliable_minus_plain", 1),
-              f"| ${o['cost_usd']:.2f}")
+        print(mdl.split("/")[1], "n", o["n"], "| kept", f("kept"), "| excess new", f("excess_new"), "old", f("excess_old"),
+              "| ratio plain/new/old", f("ratio_plain"), f("ratio_benchmark_new"), f("ratio_benchmark_old"))
+        print("   by rho:", {r: (f(f"excess_new_rho{r}"), f(f"excess_old_rho{r}")) for r in RHOS})
+        print("   latent: kept", f("latent_kept"), "excess new", f("latent_excess_new"), "old", f("latent_excess_old"),
+              "| mean diff", f("mean_reliable_minus_plain", 1), f"| ${o['cost_usd']:.2f}")
 
 
 if __name__ == "__main__":
