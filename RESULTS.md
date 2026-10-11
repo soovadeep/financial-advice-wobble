@@ -120,8 +120,9 @@ tables above.
 script header). If the stated answer is the true attitude plus noise, with reliability ρ (the retest
 correlation) and a share R² of the answer predicted by the steady facts in the profile, the best estimate of the
 attitude moves only λ = (ρ − R²)/(1 − R²) as much as the answer does (Kelley's true-score estimate, given the
-facts). The benchmark adviser is each model's own linear advice rule, fitted to its plain-prompt answers, fed that
-estimate instead of the raw answer.
+facts). The benchmark adviser (the original benchmark) is each model's own linear advice rule, fitted to its
+plain-prompt answers, fed that estimate instead of the raw answer; the corrected benchmark, fitted to answers given
+under a note that the answer is very reliable, is in the last section below.
 
 - **SCF:** ρ = 0.47, the facts explain R² = 0.21 of the answer, λ = 0.33 [0.28, 0.38]. The benchmark swing is 3.5
   to 5.3 pp (5.2 to 8.0 at a looser ρ = 0.6, allowing for real change across the crisis), against 11 to 18 pp
@@ -217,7 +218,7 @@ No API calls; writes `mechanisms-results.json`.
   reliability below one. Excess at ρ = 0.47 / 0.57 / 0.6 / 0.68 / 0.8: 3.0–3.4, 2.2–2.5, 2.0–2.3, 1.7–1.9,
   1.35–1.5. (Second outside review: the 1.01 to 1.13 ratio is close to 1 by construction, since each rule is fitted
   to the model's own answers, so it cannot show whether a model already discounts the answer; the paper no longer
-  uses it.) If the answer's short-term reliability is 0.57 (Basel–Berlin) to 0.68 (Frey et al.'s propensity
+  uses it. The excess by ρ here is for the original benchmark; the corrected values are in the last section.) If the answer's short-term reliability is 0.57 (Basel–Berlin) to 0.68 (Frey et al.'s propensity
   measures), 60% to 80% of the variance of the 2007–09 answer change is noise.
 - **Why the noise note raises advice.** SCF (first 200, all models): "not willing to take any risk" gets 4.1% stocks
   plain and 21.6% with the note; the two riskiest levels drop 6–8 pp; the middle level is unchanged. Basel–Berlin:
@@ -280,15 +281,16 @@ No API calls; writes `review-checks-results.json`.
 - **Money questions (Basel–Berlin, from `error-bars-results.json`).** Raw swing falls 1.5 to 5.4 pp for six models
   (Gemini 3.8 Flash −1.5 [−3.4, 0.5]), but the spread across people falls too, so the ratio is unchanged.
 
-## Do the models already discount the answer? (`llm_robust.py run reliable`, `reliable_check.py`)
+## Corrected benchmark: the answer slope when told the answer is very reliable (`llm_robust.py run reliable`, `reliable_check.py`)
 
 Approved paid run, 11 Oct 2026: the first 200 SCF households, both answers, the llm_wobble prompt plus "Note: answers
 to this risk question are very reliable. When the same people answer it again a couple of years later, almost all
 choose the same statement." 2,800 requests, all read, $5.81 recorded (cap $8). Share of the trusted slope the plain
 prompt keeps (1 = no discounting of its own; classical test theory would keep 0.33), and the observed swing over the
-benchmark rebuilt on the trusted rule (no double discount), 2,000 household bootstrap draws (seed 2042):
+corrected benchmark (the rule fitted to the answers under the note, fed Kelley's estimate), 2,000 household
+bootstrap draws (seed 2042), each with its own resample of the 2,859 panel households for ρ, R² and m(Z):
 
-| Model | Kept | Excess, corrected | Excess, uncorrected | Mean advice, reliable − plain |
+| Model | Kept | Excess, corrected | Excess, original | Mean advice, reliable − plain |
 |---|---|---|---|---|
 | Claude Sonnet 5.5 | 0.77 [0.74, 0.79] | 2.44 [2.08, 3.04] | 3.18 | −2.8 |
 | Claude Haiku 5.5 | 0.89 [0.86, 0.93] | 3.04 [2.54, 3.85] | 3.41 | −2.1 |
@@ -298,6 +300,28 @@ benchmark rebuilt on the trusted rule (no double discount), 2,000 household boot
 | Grok 4.7 | 0.98 [0.94, 1.02] | 3.16 [2.65, 4.01] | 3.24 | −0.3 |
 | Mistral Large 4 | 0.96 [0.92, 1.00] | 3.29 [2.77, 4.15] | 3.43 | −0.5 |
 
-Five models do not discount the answer on their own; the two Claude models discount a little. The double-discount
-concern of the second outside review therefore changes the excess only for the Claude models. If the "reliable"
-note makes a model lean harder on the answer than it otherwise would, the corrected excess is understated.
+Plain-prompt sensitivity stays close to sensitivity under the explicit high-reliability note: the same for five
+models, 0.89 and 0.77 of it for the two Claude models. This does not identify the model's undiscounted response to
+attitude: a model could ignore the note and keep discounting internally (both benchmarks then overstate the excess),
+or lean harder on the answer because of it (the corrected benchmark then understates it). The corrected benchmark
+reads the instructed response as the response to attitude, an extra assumption.
+
+Third outside review: every reliability scenario recomputed on the corrected benchmark, same households and draws,
+R² and m(Z) at their estimates (the earlier ρ sensitivity in `mechanisms.py` used the original benchmark). Observed
+swing over the corrected benchmark at assumed reliabilities, on the latent scale of `ordinal_benchmark` (rules
+refitted on the truncated-normal score, λ* = 0.40), and the paired difference from the original benchmark at
+ρ = 0.47:
+
+| Model | ρ = 0.57 | ρ = 0.6 | ρ = 0.68 | ρ = 0.8 | Latent scale | Corrected − original, ρ = 0.47 |
+|---|---|---|---|---|---|---|
+| Claude Sonnet 5.5 | 1.77 [1.59, 1.97] | 1.63 [1.47, 1.81] | 1.36 [1.23, 1.51] | 1.08 [0.98, 1.20] | 1.98 [1.70, 2.44] | -0.74 [-0.94, -0.61] |
+| Claude Haiku 5.5 | 2.20 [1.94, 2.50] | 2.03 [1.80, 2.30] | 1.69 [1.50, 1.90] | 1.35 [1.20, 1.51] | 2.48 [2.09, 3.12] | -0.37 [-0.55, -0.23] |
+| GPT-6.1 Sol | 2.23 [1.98, 2.50] | 2.06 [1.83, 2.31] | 1.71 [1.53, 1.91] | 1.37 [1.22, 1.51] | 2.52 [2.12, 3.14] | -0.06 [-0.10, -0.02] |
+| GPT-6 Luna | 2.30 [2.04, 2.61] | 2.12 [1.89, 2.40] | 1.77 [1.58, 1.98] | 1.41 [1.26, 1.58] | 2.59 [2.19, 3.23] | -0.04 [-0.09, +0.02] |
+| Gemini 3.8 Flash | 2.23 [1.96, 2.55] | 2.06 [1.81, 2.35] | 1.72 [1.51, 1.94] | 1.37 [1.20, 1.54] | 2.52 [2.11, 3.17] | +0.01 [-0.03, +0.04] |
+| Grok 4.7 | 2.29 [2.03, 2.60] | 2.12 [1.88, 2.40] | 1.76 [1.56, 1.98] | 1.41 [1.25, 1.57] | 2.59 [2.19, 3.24] | -0.07 [-0.19, +0.05] |
+| Mistral Large 4 | 2.38 [2.13, 2.70] | 2.20 [1.97, 2.49] | 1.83 [1.64, 2.05] | 1.46 [1.31, 1.63] | 2.69 [2.28, 3.36] | -0.14 [-0.31, -0.01] |
+
+At ρ = 0.8 the corrected excess is 1.35 to 1.46 for six models and 1.08 [0.98, 1.20] for Claude Sonnet 5.5, so for
+Sonnet the excess depends on the answer being no more reliable than the retests suggest. Original-benchmark values
+at every ρ and all paired differences are in `reliable-check-results.json` and Table 8 of the paper.

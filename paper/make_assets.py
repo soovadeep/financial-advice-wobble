@@ -37,7 +37,7 @@ def write(name, text):
         f.write(text)
 
 
-def tables(eb, bm, scf, rr):
+def tables(eb, bm, scf, rr, rel=None):
     rows = [f"SCF panel, 4 levels, 2 years & {scf['n']:,} & {scf['retest_r']['est']:.2f} & "
             f"{100 * scf['share_changed']['est']:.0f}\\% \\\\",
             f"Basel--Berlin, 0--10, 6 months (Berlin) & {rr['n']} & {rr['retest_r']['SOEPfin']:.2f} & "
@@ -62,11 +62,35 @@ def tables(eb, bm, scf, rr):
     for m in ORDER:
         s, b = bm["scf"]["models"][m], bm["basel_berlin"]["models"][m]
         rows.append(f"{NAMES[m]} & {c(s['actual_plain']['ratio'], 2)} & {c(s['actual_note']['ratio'], 2)} & "
-                    f"{c(s['benchmark']['ratio'], 2)} & {c(b['actual_plain']['ratio'], 2)} & "
+                    f"{c(s['benchmark']['ratio'], 2)} & {c(rel['models'][m]['ratio_benchmark_new'], 2)} & "
+                    f"{c(b['actual_plain']['ratio'], 2)} & "
                     f"{c(b['actual_note']['ratio'], 2)} & {c(b['benchmark']['ratio'], 2)} \\\\")
-    write("ratio.tex", "\\begin{tabular}{lllllll}\n\\toprule\n & \\multicolumn{3}{c}{SCF households} & \\multicolumn{3}{c}{Basel--Berlin} \\\\\n"
-          "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\n & Plain & Note & Benchmark & Plain & Note & Benchmark \\\\\n\\midrule\n"
+    write("ratio.tex", "\\begin{tabular}{llllllll}\n\\toprule\n & \\multicolumn{4}{c}{SCF households (first 200)} & \\multicolumn{3}{c}{Basel--Berlin} \\\\\n"
+          "\\cmidrule(lr){2-5}\\cmidrule(lr){6-8}\n & & & \\multicolumn{2}{c}{Benchmark} & & & \\\\\n"
+          "\\cmidrule(lr){4-5}\n & Plain & Note & Original & Corrected & Plain & Note & Benchmark \\\\\n\\midrule\n"
           + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+
+
+def by_rho_table(rel):
+    """Observed swing over the original and the corrected benchmark, and their paired difference, at the estimated
+    reliability, at assumed reliabilities and on the latent scale (first 200 SCF households)."""
+    cols = ["excess_{}", "excess_{}_rho0.57", "excess_{}_rho0.6", "excess_{}_rho0.68", "excess_{}_rho0.8",
+            "latent_excess_{}"]
+    panels = [("Corrected benchmark (rule fitted when told the answer is very reliable)", "new"),
+              ("Original benchmark (rule fitted to plain-prompt answers)", "old"),
+              ("Corrected minus original, paired", "new_minus_old")]
+    body = []
+    for title, key in panels:
+        body.append(f"\\multicolumn{{7}}{{l}}{{\\emph{{{title}}}}} \\\\")
+        for m in ORDER:
+            o = rel["models"][m]
+            cells = [c(o[f.format(key)], 2).replace("-", "$-$") for f in cols]
+            body.append(f"\\quad {NAMES[m]} & " + " & ".join(cells) + " \\\\")
+        body.append("\\addlinespace")
+    body.pop()
+    write("byrho.tex", "\\begin{tabular}{lllllll}\n\\toprule\n & \\multicolumn{5}{c}{Reliability $\\rho$} & Latent \\\\\n"
+          "\\cmidrule(lr){2-6}\n & 0.47 (estimated) & 0.57 & 0.6 & 0.68 & 0.8 & scale \\\\\n\\midrule\n"
+          + "\n".join(body) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
 def robust_table(rb, eb):
@@ -225,7 +249,9 @@ def figures(eb, bm):
 def main():
     eb, bm = load("error-bars-results.json"), load("benchmark-results.json")
     scf, rr = load("scf-panel-retest-results.json"), load("rating-retest-results.json")
-    tables(eb, bm, scf, rr)
+    rel = load("reliable-check-results.json")
+    tables(eb, bm, scf, rr, rel)
+    by_rho_table(rel)
     figures(eb, bm)
     if os.path.exists(os.path.join(ROOT, "llm-robust-results.json")):
         rb = load("llm-robust-results.json")

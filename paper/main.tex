@@ -25,10 +25,10 @@ months later. We audit what these repeated answers do to advice. Seven large lan
 gave one-turn allocation advice for 800 real household profiles in which only the risk answer changed. The
 recommended stock share moved by 10 to 16 percentage points on average and by 24 to 35 points when the answer
 changed, against 0.6 to 4.2 points when the same prompt was repeated; in the six-month laboratory retest the rating
-alone moved advice by 11 to 18 points. Told that the answer is very reliable, five of the models respond to it no
-more strongly than without the note, and the other two only somewhat more: the models do not discount the answer on
-their own. Discounting it for its measured reliability, as classical test theory prescribes, would cut the swings by
-a factor of 2.4 to 3.3. The variation is unevenly distributed and largest for clients
+alone moved advice by 11 to 18 points. Without any note, the models respond to the answer about as strongly as
+when told explicitly that it is very reliable (as strongly for five models, somewhat less for the two Claude
+models). If that instructed response is how each model maps attitude to advice, discounting the answer for its
+measured reliability, as classical test theory prescribes, would cut the swings by a factor of 2.4 to 3.3. The variation is unevenly distributed and largest for clients
 under 40. Telling the model that the answer is noisy steadies some models, but it shifts their weight to the
 client's age and pulls cautious clients towards a generic middle allocation: clients unwilling to take any risk
 are advised 22\% stocks instead of 4\%. Three extra money questions reduce the swing for some models but not
@@ -69,7 +69,7 @@ deployer that tests its adviser on fixed personas never observes the variation e
 
 We ask a simple question: \emph{when the same person answers the risk question twice, how much does the AI
 adviser's recommendation change?} The test needs no view on what the right advice is. A person whose
-circumstances did not change should not receive very different advice, and if they do, the variation is a
+circumstances and underlying preferences did not change should not receive very different advice, and if they do, the variation is a
 property of the system that a deployer, a regulator or a client can reasonably object to.
 
 The problem is not specific to AI, and we do not claim that LLMs advise worse than people. Any adviser, human or
@@ -85,10 +85,11 @@ contributions are:
   the first measurement, on real people's repeated answers, of how much that advice changes when the answer
   changes on retest (Sections~\ref{sec:noise}--\ref{sec:results}), with
   robustness to prompt wording, sample size and a crisis-free six-month retest (Section~\ref{sec:robust}).
-\item \textbf{A reliability benchmark that does not discount twice.} A model-specific benchmark from classical
-  test theory \citep{spearman,kelley} for how much advice would move if each model's response to the answer were
-  discounted for the answer's reliability, built on how the model responds when told the answer is very reliable.
-  It measures consistency with the model's own view of how attitude maps to advice, not correct advice
+\item \textbf{A reliability benchmark.} A model-specific benchmark from classical test theory
+  \citep{spearman,kelley} for how much advice would move if each model's response to the answer were discounted
+  for the answer's reliability. It is built on how the model responds when told the answer is very reliable, which
+  adds the assumption that this instructed response is the model's response to attitude, and it measures
+  consistency with the model's own view of how attitude maps to advice, not correct advice
   (Section~\ref{sec:bench}).
 \item \textbf{Distribution of the instability.} Evidence that the variation is unevenly distributed, largest for
   younger households; the larger swings of the less wealthy shrink once age is held fixed (Section~\ref{sec:who}).
@@ -103,8 +104,8 @@ contributions are:
 We keep three claims apart. \emph{Input-induced instability}, advice that changes when only the answer changes, is
 measured directly (Sections~\ref{sec:results} and~\ref{sec:robust}). \emph{Amplification of measurement error},
 advice that moves more than the answer's reliability justifies, needs a measurement model and an estimate of
-how each model maps attitude to advice, which we obtain in Section~\ref{sec:bench} by telling the models that the
-answer is very reliable. \emph{Harm} to clients we do not measure: we observe recommendations, not outcomes.
+how each model maps attitude to advice, which we approximate in Section~\ref{sec:bench} by the model's response
+when told that the answer is very reliable, an approximation that rests on an additional assumption. \emph{Harm} to clients we do not measure: we observe recommendations, not outcomes.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Related work}\label{sec:related}
@@ -318,39 +319,48 @@ facts. The best linear estimate of the attitude given the answer and the facts i
 \begin{equation}
 \hat t = m(Z) + \lambda\,\bigl(x - m(Z)\bigr), \qquad \lambda = \frac{\rho - R^2}{1 - R^2},
 \end{equation}
-where $m(Z)$ is the attitude predicted from the facts (derivation in Appendix~\ref{app:lambda}). The \emph{benchmark adviser} is each model's own linear
-advice rule, fitted to its plain-prompt answers (stock share on the answer and the facts), fed $\hat t$ instead of
-$x$. This treats the model's response to the observed answer as its intended response to attitude. A model that
-already discounted the answer would respond to it more weakly than to attitude, and the benchmark would then
-discount it a second time; we test for this below.
+where $m(Z)$ is the attitude predicted from the facts (derivation in Appendix~\ref{app:lambda}). The \emph{benchmark adviser} is a linear
+advice rule of the model (stock share on the answer and the facts) fed $\hat t$ instead of $x$. We use two
+versions. The \emph{original benchmark} fits the rule to the model's plain-prompt answers. This treats the model's
+response to the observed answer as its response to attitude: a model that already discounted the answer would
+respond to it more weakly than to attitude, and this benchmark would discount it a second time. The
+\emph{corrected benchmark} fits the rule to the model's answers when it is told that the answer is very reliable
+(below).
 
 In the SCF panel, $\rho = 0.47$ and the facts explain $R^2 = 0.21$ of the answer, so $\lambda = 0.33$ [0.28, 0.38]:
 a one-level change in the answer should move the estimate of attitude by a third of a level. On the 800
-households, the benchmark swing is 3.3 to 4.8 points; the observed swing is 3.0 to 3.4 times larger. Measured
-against personalisation, the benchmark's swing/spread ratio on the 800 households is 0.17 to 0.24, against 0.43 to
-0.52 for the plain prompt (Table~\ref{tab:ratio} shows the first 200, where the note was also tested: 0.19 to 0.27
-against 0.46 to 0.56).
+households, the original benchmark swing is 3.3 to 4.8 points; the observed swing is 3.0 to 3.4 times larger.
+Measured against personalisation, the original benchmark's swing/spread ratio on the 800 households is 0.17 to
+0.24, against 0.43 to 0.52 for the plain prompt (Table~\ref{tab:ratio} shows the first 200, where both notes were
+tested: 0.19 to 0.27 for the original benchmark and 0.24 to 0.28 for the corrected one, against 0.46 to 0.56).
 
-Because each model's rule is fitted to its own answers, the ratio of observed to benchmark swing is close to
-$1/\lambda$ by construction. It is not an external standard of correct advice: the swings of
+Because the original benchmark's rule is fitted to the model's own plain answers, the ratio of observed to
+benchmark swing is close to $1/\lambda$ by construction; for the corrected benchmark it is close to $k/\lambda$,
+where $k$ is the share of its instructed response to the answer that the model keeps without the note
+(Appendix~\ref{app:lambda}). Neither is an external standard of correct advice: the swings of
 Sections~\ref{sec:results} and~\ref{sec:robust} do not depend on it, while the claim that they are excessive does,
 and holds only under five assumptions: (i) the answer is attitude plus noise, with the noise independent of the
 attitude; (ii) the noise is also independent of the facts; (iii) the model's advice is linear in the answer and the
-facts; (iv) the retest correlation measures the answer's reliability; and (v) the model's response to the plain
-answer does not already discount it, which we test next.
+facts; (iv) the retest correlation measures the answer's reliability; and (v) the model's response when told that the
+answer is very reliable is its undiscounted response to attitude (for the original benchmark: its response to the
+plain answer is), which we probe next but cannot verify.
 
-\paragraph{Do the models already discount the answer?} We asked every model about the first 200 households again,
-with one line where the noise note of Section~\ref{sec:fix} goes: ``answers to this risk question are very
-reliable; when the same people answer it again a couple of years later, almost all choose the same statement''
-(2{,}800 requests). The answer slope under this prompt estimates how each model maps attitude to advice when it is
-told the answer can be trusted. Five models respond to the plain answer almost exactly as strongly: their plain
-slope is 0.96 to 1.00 of the trusted slope (GPT-6.1 Sol, GPT-6 Luna, Gemini 3.8 Flash, Grok 4.7, Mistral Large 4).
-The two Claude models discount a little on their own, keeping 0.89 [0.86, 0.93] (Claude Haiku 5.5) and 0.77
-[0.74, 0.79] (Claude Sonnet 5.5) of the trusted slope, where classical test theory would keep 0.33. The note
-leaves mean advice within 3 points. Rebuilding the benchmark on the rule fitted under the trusted prompt, so that no
-discount is applied twice, the observed swing is 2.4 [2.1, 3.0] (Claude Sonnet 5.5) to 3.3 [2.8, 4.2] (Mistral
-Large 4) times the benchmark, against 3.1 to 3.4 for the uncorrected benchmark on the same households. If the note
-itself made a model lean harder on the answer than it otherwise would, these ratios understate the excess.
+\paragraph{The corrected benchmark.} We asked every model about the first 200 households again, with one line
+where the noise note of Section~\ref{sec:fix} goes: ``answers to this risk question are very reliable; when the
+same people answer it again a couple of years later, almost all choose the same statement'' (2{,}800 requests).
+Plain-prompt sensitivity remains close to sensitivity under this explicit high-reliability instruction. Five
+models keep 0.96 to 1.00 of their instructed answer slope without the note (GPT-6.1 Sol, GPT-6 Luna, Gemini 3.8
+Flash, Grok 4.7, Mistral Large 4); the two Claude models keep 0.89 [0.86, 0.93] (Claude Haiku 5.5) and 0.77
+[0.74, 0.79] (Claude Sonnet 5.5), where classical test theory would keep 0.33. The note leaves mean advice within 3
+points. This does not show that the instructed response is the model's undiscounted response to attitude. A model
+could ignore the note and keep discounting internally, in which case both benchmarks discount twice and overstate
+the excess, or read the note as a request to lean harder on the answer, in which case the corrected benchmark
+understates it. That the same models do respond to the opposite note (Section~\ref{sec:fix}) shows that they read
+such notes, not how they map attitude to advice; reading the instructed response as that mapping is assumption
+(v). Under it, the observed swing is 2.4 [2.1, 3.0] (Claude Sonnet 5.5) to 3.3 [2.8, 4.2] (Mistral Large 4) times
+the corrected benchmark, against 3.1 to 3.4 times the original benchmark on the same households; the paired
+difference is $-0.74$ [$-0.94$, $-0.61$] for Claude Sonnet 5.5, $-0.37$ [$-0.55$, $-0.23$] for Claude Haiku 5.5 and
+between $-0.14$ and $+0.01$ for the others (Table~\ref{tab:byrho}).
 
 How reliable is the answer? Classical test theory treats every difference between the two answers as noise, and
 our retests cannot fully separate noise from real change.
@@ -359,15 +369,17 @@ need for cash; such shifts are real, and advice should follow them. The SCF $\rh
 answer's reliability if some 2007--09 change was real. The Basel--Berlin
 retest, six months apart with no crisis, gives $\rho = 0.57$, and stated risk-propensity measures retest at 0.68 on
 average in the same study \citep{frey}. If the answer's short-term reliability lies between these values, then 60\%
-to 80\% of the variance of the 2007--09 answer change is noise, and real updating accounts for the rest. At a
-generous $\rho = 0.6$ the benchmark swing is 4.9 to 7.2 points, and the models still swing 2.0 to 2.3 times as
-much; at 0.68, 1.7 to 1.9 times; even at $\rho = 0.8$, above any single-item retest we know of, they would swing a
-third to a half more than the benchmark. The four answers are ordered categories, not equally spaced numbers.
+to 80\% of the variance of the 2007--09 answer change is noise, and real updating accounts for the rest. Table~\ref{tab:byrho} recomputes both benchmarks at these and higher reliabilities on the same
+households, holding $R^2$ and $m(Z)$ at their estimates. Against the corrected benchmark the models swing 1.8 to
+2.4 times as much at $\rho = 0.57$, 1.6 to 2.2 times at a generous 0.6, and 1.4 to 1.8 times at 0.68. At
+$\rho = 0.8$, above any single-item retest we know of, the ratio is 1.3 to 1.5 for six models and 1.08 [0.98, 1.20]
+for Claude Sonnet 5.5, whose swing would then be consistent with the benchmark. How excessive the swings are thus
+depends on the answer's reliability as well as on assumption (v). The four answers are ordered categories, not equally spaced numbers.
 Redoing the whole benchmark on a latent continuous scale, with the answers as coarse cuts of it (a polychoric
 retest correlation, an ordered probit for the facts, and each model's rule refitted on the latent score;
 Appendix~\ref{app:lambda}), gives a latent reliability of 0.56 [0.52, 0.60], $R^2 = 0.26$ and
-$\lambda = 0.40$ [0.34, 0.46]; the models then swing 2.5 to 2.8 times the benchmark, and the correction above
-lowers these ratios by the same factors (0.77 and 0.89 for the two Claude models, little for the others).
+$\lambda = 0.40$ [0.34, 0.46]; the models then swing 2.5 to 2.8 times the original benchmark, and 2.0 [1.7, 2.4]
+(Claude Sonnet 5.5) to 2.7 [2.3, 3.4] (Mistral Large 4) times the corrected benchmark on the first 200 households.
 
 In the Basel--Berlin profiles, which hold no other informative facts ($R^2 \approx 0$), $\lambda = \rho = 0.57$.
 Without facts to lean on, the best any adviser can do is shrink all advice towards the middle; the benchmark
@@ -381,7 +393,10 @@ controlled test.
 \centering\small
 \resizebox{\linewidth}{!}{\input{tables/ratio.tex}}
 \caption{Swing/spread ratio for the plain prompt, the prompt with a note that the answer is noisy, and the
-reliability benchmark (SCF: the first 200 households, where the note was tested). 95\% bootstrap intervals.}
+reliability benchmark. SCF: the first 200 households, where both notes were tested; the original benchmark uses
+each model's rule fitted to its plain-prompt answers, the corrected benchmark the rule fitted when the model is told
+that the answer is very reliable (Section~\ref{sec:bench}). Basel--Berlin: original benchmark only, as the
+reliable-answer note was not tested there. 95\% bootstrap intervals.}
 \label{tab:ratio}
 \end{table}
 
@@ -389,8 +404,8 @@ reliability benchmark (SCF: the first 200 households, where the note was tested)
 \section{Who bears the wobble?}\label{sec:who}
 
 Noise in advice is not only inefficient; it can be unequal. What we compare across groups is the instability of
-advice, not its level: recommending more stocks to younger clients can be justified by their horizon, but advice
-that moves further for the same young client when nothing about them has changed has no such justification. Two
+advice, not its level: recommending more stocks to younger clients can be justified by their horizon, but if a young
+client's underlying preference has not changed, advice that moves further for them has no such justification. Two
 things determine how much a group is affected: how often its members' answers change (exposure) and how far the
 advice moves when they do (sensitivity). Table~\ref{tab:who} breaks the 800 households down by their 2007 net
 worth, income, age and education. All of them held at least \$5,000 in financial assets in 2007
@@ -465,7 +480,7 @@ the note shows where the weight goes. The note cuts the slope on the answer to 0
 Claude Sonnet 5.5, Claude Haiku 5.5, Grok 4.7 and Mistral Large 4, to 0.64 to 0.71 for GPT-6 Luna and Gemini 3.8
 Flash, and to 0.91 for GPT-6.1 Sol. The weight moves mostly to age: for Mistral Large 4 the spread across people
 of the part of advice due to age doubles (standard deviation 8 to 16 points), while the part due to financial
-assets barely moves (3.0 to 3.3). Claude Sonnet 5.5 with the note swings 5.2 points, the benchmark swing under the generous $\rho = 0.6$.
+assets barely moves (3.0 to 3.3). Claude Sonnet 5.5 with the note swings 5.2 points, close to its corrected benchmark swing of 4.6 [3.5, 5.7] points.
 But the note has a side effect the benchmark does not: it raises average advice by 3.1 to 8.8 points for six
 models, while the note that the answer is very reliable moves it by less than 3 (Section~\ref{sec:bench}). The mechanism shows up by answer level. With the note, clients who said they were not willing to take any
 financial risk are advised 22\% stocks on average instead of 4\%, while clients at the two riskiest levels lose 6
@@ -508,8 +523,8 @@ and treat a swing far above the benchmark as a warning sign that calls for a clo
 the answer. Our 47{,}264 requests cost about \$98 in API fees (Table~\ref{tab:accounting}).
 
 \paragraph{For design: do not let one answer drive the allocation.} Advice should rest on stable facts and on
-several measurements of attitude, combined with weights that reflect their reliability. Under the benchmark of
-Section~\ref{sec:bench}, advice on the SCF profiles would respond to a one-level change in the answer between a
+several measurements of attitude, combined with weights that reflect their reliability. Under the corrected benchmark of
+Section~\ref{sec:bench} and its assumptions, advice on the SCF profiles would respond to a one-level change in the answer between a
 third and two-fifths as much as current models do; that is a standard of consistency, not of correct advice. Three remedies follow, none
 tested end to end here. First, measure attitude with several items and average them: by the Spearman--Brown
 formula, three parallel items with the single item's reliability of 0.47 would reach 0.73. Second, when the answer
@@ -544,15 +559,19 @@ claim the models are worse than human advisers, whose recommendations also respo
 often only weakly tailored to the client \citep{foerster}. We do not measure harm: a 10 to 16 point swing is large, but we observe recommendations, not suitability
 violations or investment outcomes. We do not claim that steadier advice is better for every client (above). The claim
 is narrower: in one-turn allocation advice, the same client's repeated answers move the recommendation by 10 to 16
-points on average. The models discount the answer little or not at all, so they move advice 2.4 to 3.3 times as
-much as they would if they discounted it for its reliability, and the instability falls unevenly.
+points on average. Without a note, the models respond to the answer about as strongly as when told that it is very
+reliable; if that instructed response is their response to attitude, they move advice 2.4 to 3.3 times as much as
+they would if they discounted the answer for its measured reliability (1.1 to 1.5 times even at a reliability of
+0.8), and the instability falls unevenly.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Limitations}\label{sec:limits}
 
 There is no ground truth for the right advice. The benchmark rests on the assumptions of Section~\ref{sec:bench} and
 reads each model's response under a note that the answer is very reliable as its response to attitude; if that note
-makes a model lean harder on the answer, the excess is understated. It measures consistency with each model's own
+makes a model lean harder on the answer, the excess is understated, and if the model ignores it and keeps
+discounting internally, the excess is overstated. The excess also shrinks as the assumed reliability rises, to 1.1
+to 1.5 at $\rho = 0.8$. It measures consistency with each model's own
 rule, not correctness. The SCF panel straddles the 2008 crisis, so some answer changes are real; the
 Basel--Berlin retest addresses this but its profiles lack age and wealth (the public files do not hold them), so
 they rest on the rating alone. (The study's scores file stores the 0--10 rating as 1--11; all Basel--Berlin results
@@ -679,6 +698,32 @@ this step loses nothing: $\mathrm{E}[t^* \mid x^*, Z]$ is linear in $x^*$, so av
 with answer $k$ gives the same linear function of $s$. (The two-step polychoric estimate treats the margins as
 normal, which holds only approximately when $x^*$ is normal given $Z$. The exactness concerns the estimate of
 attitude only; the advice rule is still a linear approximation to each model's behaviour, as on the numeric scale.) Estimates: $\rho^* = 0.56$ [0.52, 0.60], $R^{2*} = 0.26$,
-$\lambda^* = 0.40$ [0.34, 0.46] (500 household bootstrap draws); excess 2.5 to 2.8.
+$\lambda^* = 0.40$ [0.34, 0.46] (500 household bootstrap draws); excess over the original benchmark 2.5 to 2.8.
+
+\paragraph{Original and corrected benchmarks.} Write a model's fitted rule as advice $= c + b\,x + g^\top Z$. The
+original benchmark fits it to the plain-prompt answers, with slope $b_0$; the corrected benchmark fits it to the
+answers given when the model is told that the answer is very reliable, with slope $b_1$. Fed $\hat t$, a rule moves
+by $\lambda\,b\,(x_2 - x_1)$ when the answer changes, so its benchmark swing is $\lambda\,|b|$ times the mean
+answer change. Because the observed swing is close to $|b_0|$ times the mean answer change, the original excess is
+close to $1/\lambda$ and the corrected excess close to $k/\lambda$, with $k = b_0/b_1$ the share of the instructed
+slope the model keeps without the note. The corrected benchmark is the right one if $b_1$ is the model's
+undiscounted response to attitude; if the note makes the model lean harder than that, $k$ is too small and the
+excess understated, and if the model discounts internally under both prompts, $b_1$ already holds a discount and
+the excess is overstated. Table~\ref{tab:byrho} reports both benchmarks, and their paired difference, at the
+estimated reliability, at assumed reliabilities from 0.57 to 0.8 (holding $R^2$ and $m(Z)$ at their estimates) and
+on the latent scale (rules refitted on $s$, both fed $m^* + \lambda^*(s - m^*)$). All use the first 200 SCF
+households with readable advice for both answers under both prompts (198 for Mistral Large 4). Intervals come from
+2{,}000 household bootstrap draws, each paired with its own resample of the 2{,}859 panel households for $\rho$,
+$R^2$, $m(Z)$ and the latent parameters; the same draws serve every model, reliability and benchmark, so the
+differences are paired.
+
+\begin{table}[h]
+\centering\small
+\resizebox{\linewidth}{!}{\input{tables/byrho.tex}}
+\caption{Observed swing over the benchmark swing, by benchmark and assumed reliability, on the first 200 SCF
+households. At $\rho = 0.47$, the estimate, $\lambda = 0.33$; the latent scale uses $\lambda^* = 0.40$. 95\%
+bootstrap intervals; the differences are paired.}
+\label{tab:byrho}
+\end{table}
 
 \end{document}
