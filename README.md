@@ -1,7 +1,7 @@
 # Same Person, Different Advice
 
-Code and results for the working paper *Same Person, Different Advice: AI financial advisers amplify the
-noise in stated risk tolerance.*
+Code and results for the working paper *Same Person, Different Advice: Auditing LLM Financial Advice with
+Repeated Risk-Tolerance Responses.*
 
 AI financial advisers set a client's stock share largely from one stated-risk question. People answer that
 question differently when asked again, so the same household gets different advice depending on the day it
