@@ -13,17 +13,23 @@
    age, net worth, income and education together (unweighted, since the profiles are a PPS draw), then also on the
    number of levels the answer moved and whether the change involves the most cautious level; net worth alone for
    comparison. Money in log10(1 + amount); 95% intervals from 2,000 household bootstrap draws (seed 2031).
+5. Ordinal reliability: the SCF 2007-09 retest correlation treating the four answers as coarse cuts of a continuous
+   attitude (weighted polychoric correlation, the same 3,712 households and weights as scf_panel_retest.py) instead
+   of equally spaced numbers, and the excess over the benchmark at that reliability. 95% interval from 1,000
+   household bootstrap draws (seed 2032).
 
 Run: python3 mechanisms.py   (writes mechanisms-results.json)
 """
 import json
 import os
+import statistics
 
 import numpy as np
 import pandas as pd
 
 import llm_robust as lr
 import llm_wobble as w
+import scf_panel_retest as spr
 import who_bears as wb
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -128,9 +134,61 @@ def swing_regression(B=2000, seed=2031):
     return out
 
 
+def _phi(z):
+    """Standard normal CDF (Abramowitz and Stegun 7.1.26, absolute error below 1.5e-7)."""
+    x = np.abs(z) / np.sqrt(2)
+    t = 1 / (1 + 0.3275911 * x)
+    y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * np.exp(-x * x)
+    return 0.5 * (1 + np.sign(z) * y)
+
+
+def _bvn(a, b, r, n=4001):
+    """P(X < a, Y < b) for a standard bivariate normal with correlation r."""
+    if a == -np.inf or b == -np.inf:
+        return 0.0
+    if a == np.inf or b == np.inf:
+        return float(_phi(np.array(min(a, b))))
+    x = np.linspace(-9, a, n)
+    f = np.exp(-x * x / 2) / np.sqrt(2 * np.pi) * _phi((b - r * x) / np.sqrt(1 - r * r))
+    return float(np.sum((f[1:] + f[:-1]) / 2 * np.diff(x)))
+
+
+def polychoric(a, b, w, k=4):
+    """Weighted two-step polychoric correlation of two ordinal answers coded 1..k (thresholds from the margins,
+    then the correlation by maximum likelihood, golden-section search)."""
+    def cuts(v):
+        cum = np.cumsum([w[v == j].sum() for j in range(1, k + 1)]) / w.sum()
+        return [-np.inf] + [statistics.NormalDist().inv_cdf(c) for c in cum[:-1]] + [np.inf]
+    ta, tb = cuts(a), cuts(b)
+    n = np.array([[w[(a == i) & (b == j)].sum() for j in range(1, k + 1)] for i in range(1, k + 1)])
+
+    def ll(r):
+        F = np.array([[_bvn(x, y, r) for y in tb] for x in ta])
+        p = F[1:, 1:] - F[:-1, 1:] - F[1:, :-1] + F[:-1, :-1]
+        return float(np.sum(n * np.log(np.clip(p, 1e-300, None))))
+    lo, hi, g = 0.0, 0.99, (np.sqrt(5) - 1) / 2
+    for _ in range(40):
+        c, d = hi - g * (hi - lo), lo + g * (hi - lo)
+        lo, hi = (lo, d) if ll(c) > ll(d) else (c, hi)
+    return (lo + hi) / 2
+
+
+def ordinal_reliability(B=1000, seed=2032):
+    a, b, wt = spr.load()
+    rho = polychoric(a, b, wt)
+    rng = np.random.default_rng(seed)
+    bs = [polychoric(a[i], b[i], wt[i]) for i in (rng.integers(0, len(a), len(a)) for _ in range(B))]
+    ir = implied_reliability()
+    R2 = json.load(open(os.path.join(HERE, "benchmark-results.json")))["scf"]["population"]["R2_facts"]
+    lam = (rho - R2) / (1 - R2)
+    lo, hi = min(ir["implied_lam"].values()), max(ir["implied_lam"].values())
+    return {"n": int(len(a)), "polychoric_r": {"est": rho, "ci95": [float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))]},
+            "lam": lam, "excess_low": lo / lam, "excess_high": hi / lam}
+
+
 def main():
     out = {"implied_reliability": implied_reliability(), "note_by_level": note_by_level(), "age_wealth": age_wealth(),
-           "swing_regression": swing_regression()}
+           "swing_regression": swing_regression(), "ordinal_reliability": ordinal_reliability()}
     with open(os.path.join(HERE, "mechanisms-results.json"), "w") as f:
         json.dump(out, f, indent=1)
     ir = out["implied_reliability"]
@@ -141,6 +199,9 @@ def main():
     print("BB share rating 0-2:", round(out["note_by_level"]["bb_share_rating_0_to_2"], 2))
     print("curves:", json.dumps(out["age_wealth"]["curves"], indent=0))
     print("panel:", json.dumps(out["age_wealth"]["panel"], indent=0))
+    o = out["ordinal_reliability"]
+    print(f"ordinal: polychoric r {o['polychoric_r']['est']:.3f} {[round(c, 3) for c in o['polychoric_r']['ci95']]}, "
+          f"lambda {o['lam']:.2f}, excess {o['excess_low']:.2f}-{o['excess_high']:.2f}")
     for spec, coefs in out["swing_regression"].items():
         if spec != "n_households":
             print(spec, {k: (round(v["est"], 2), [round(c, 2) for c in v["ci95"]]) for k, v in coefs.items()})
