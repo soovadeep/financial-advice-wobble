@@ -96,6 +96,12 @@ def wording_jobs():
     return out
 
 
+def temp0_jobs():
+    """The original prompt for the first 100 SCF panel households, both answers, sent at temperature 0."""
+    return [("temp0", p["id"], arm, [{"role": "user", "content": w.prompt(p, arm)}])
+            for p in w.profiles(200)[:100] for arm in ("a07", "a09")]
+
+
 def more_profiles(n=600, seed=2028):
     d = w.panel()
     first = {p["id"] for p in w.profiles(200)}
@@ -157,7 +163,7 @@ def bbfix_jobs():
             for p in bb_corrected_people() for c in ("rating", "note", "money") for s in (1, 2)]
 
 
-JOBS = {"wording": wording_jobs, "more": more_jobs, "curve": curve_jobs, "bbfix": bbfix_jobs}
+JOBS = {"wording": wording_jobs, "more": more_jobs, "curve": curve_jobs, "bbfix": bbfix_jobs, "temp0": temp0_jobs}
 
 
 def parse(resp, exp):
@@ -206,7 +212,7 @@ def run(name, models, cap, workers, rpm):
         with LOCK:
             if spent[0] >= cap:
                 return None
-        resp = ask(m, msgs)
+        resp = ask(m, msgs, temperature=0 if exp == "temp0" else None)
         share, txt = parse(resp, exp)
         u = resp.get("usage") or {}
         rec = {"model": m, "exp": exp, "id": pid, "arm": arm, "share": share, "text": txt,
@@ -229,12 +235,15 @@ def run(name, models, cap, workers, rpm):
     print(f"sent {n}; experiment spend ${spent[0]:.3f}" + (" (cap reached, stopped)" if stopped else ""), flush=True)
 
 
-def ask(model, msgs, tries=6):
-    """llm_wobble.ask with a message list instead of one user message."""
+def ask(model, msgs, tries=6, temperature=None):
+    """llm_wobble.ask with a message list instead of one user message (and an optional temperature)."""
     import http.client
     import time
     import urllib.request
-    body = json.dumps({"model": model, "messages": msgs}).encode()
+    req_body = {"model": model, "messages": msgs}
+    if temperature is not None:
+        req_body["temperature"] = temperature
+    body = json.dumps(req_body).encode()
     for k in range(tries):
         w.pace(model)
         try:
@@ -311,9 +320,29 @@ def analyze():
                                "range_0_to_10": float(curve.max() - curve.min()), "n_profiles": int(gc.id.nunique())}
         out["cost_usd"][m] = float(pd.DataFrame(records()).query("model == @m").cost.fillna(0).sum())
     out["curve"]["real holdings"] = holdings_curve()
+    t0 = r[r.exp == "temp0"]
+    if len(t0):
+        out["temp0"] = temp0_summary(t0, base, ids100, moved, np.random.default_rng(2030))
     with open(os.path.join(HERE, "llm-robust-results.json"), "w") as f:
         json.dump(out, f, indent=1)
     show(out)
+
+
+def temp0_summary(t0, base, ids, moved, rng, B=2000):
+    """Swing at temperature 0 against the original run (first repeat, default temperature) on the same 100
+    households, with a paired bootstrap of the difference. Own seed, so the other blocks' intervals are unchanged."""
+    out = {}
+    for m in sorted(t0.model.unique()):
+        a = t0[t0.model == m].pivot_table(index="id", columns="arm", values="share").reindex(ids)
+        b = base[base.model == m].pivot_table(index="id", columns="arm", values="share").reindex(ids)
+        ok = a.notna().all(axis=1) & b.notna().all(axis=1)
+        s0, s1 = (a.a09 - a.a07).abs()[ok].values, (b.a09 - b.a07).abs()[ok].values
+        idx = rng.integers(0, len(s0), (B, len(s0)))
+        out[m] = {"n": int(ok.sum()), "swing_temp0": {"est": float(s0.mean()), "ci95": ci(s0[idx].mean(axis=1))},
+                  "swing_original": float(s1.mean()),
+                  "temp0_minus_original": {"est": float(s0.mean() - s1.mean()), "ci95": ci((s0 - s1)[idx].mean(axis=1))},
+                  "mean_share_temp0": float(a[ok].values.mean())}
+    return out
 
 
 def holdings_curve():
