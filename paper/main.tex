@@ -152,7 +152,7 @@ investments?'', with answers from
 risks''. The question can cover a couple's joint attitude, so we keep the 3,712 households in which the same person
 answered both times. Among them, the panel-weighted retest
 correlation is 0.47 (95\% interval 0.44 to 0.50). The correlation measures how well the answer keeps people in
-order; agreement is lower still: 41\% chose a different answer and 7.5\% moved two or more of the four levels. The two interviews straddle the 2008 crisis, so part of the change is real \citep{bricker}. But the
+order, not how often they repeat it: 41\% chose a different answer and 7.5\% moved two or more of the four levels. The two interviews straddle the 2008 crisis, so part of the change is real \citep{bricker}. But the
 average barely moved (1.72 to 1.83 on the 1--4 scale): most of the change is churn in both directions.
 
 \paragraph{Basel--Berlin Risk Study.} The Basel--Berlin study \citep{frey,pedroni} asked the 0--10 financial risk rating
@@ -320,8 +320,9 @@ against 0.46 to 0.56).
 Because each model's rule is fitted to its own answers, the ratio of observed to benchmark swing is close to
 $1/\lambda$ by construction. The benchmark is therefore a model-conditional diagnostic, not an external standard of
 correct advice: the swings of Sections~\ref{sec:results} and~\ref{sec:robust} do not depend on it, while the claim
-that they are excessive does, and holds only under the assumptions above (classical error independent of the facts,
-a linear rule, the retest correlation as reliability). The ratio is best read the other way round: as the reliability at which each model's
+that they are excessive does, and holds only under four assumptions: (i) the answer is attitude plus noise, with
+the noise independent of the attitude; (ii) the noise is also independent of the facts; (iii) the model's advice
+is linear in the answer and the facts; and (iv) the retest correlation measures the answer's reliability. The ratio is best read the other way round: as the reliability at which each model's
 swing \emph{would} be justified. Dividing each model's swing by the swing of its fitted rule at face value gives an
 implied $\lambda$ of 1.01 to 1.13: every model acts as if the answer were free of noise. The excess therefore holds
 for any reliability below one; the reliability only sets its size.
@@ -396,7 +397,9 @@ how far the answer moved and whether the move involves the most cautious level l
 swing (0.7 points per tenfold [0.2, 1.4]).
 
 The disparity by wealth is real for the clients who experience it, since less wealthy households do receive less
-stable advice, but it is compositional rather than an effect of wealth itself; the robust driver is age. These are
+stable advice. But it shrinks substantially once age, income and education are held fixed, and the adjusted
+association with net worth is indistinguishable from zero, so we do not read the unadjusted wealth gradient as an
+independent effect of wealth; the robust association is with age. These are
 the clients for whom advice arguably matters most: younger investors have the longest horizon over which an
 allocation compounds, and less wealthy households are the target market of low-cost digital advice. Education
 shows no monotone pattern; by income, only the top third stands out, with smaller swings.
@@ -586,11 +589,17 @@ probit fixes $\mathrm{var}(x^* \mid Z) = 1$, $R^{2*} = \mathrm{var}(Z\beta)/(\ma
 weighted polychoric correlation of the 2007 and 2009 answers estimates $\rho^* = \mathrm{var}(t^*)/\mathrm{var}(x^*)$
 (two-step, with thresholds from the margins). The derivation above then gives $\lambda^* = (\rho^* - R^{2*})/(1 -
 R^{2*})$ on the same scale. The model's input is the discrete answer $k$, so we place it on the latent scale by its
-expected value $s = \mathrm{E}[x^* \mid k, Z]$, a truncated-normal mean, refit each model's rule as advice on $s$
-and the facts, and feed the rule $\mathrm{E}[t^* \mid k, Z] = m^* + \lambda^*(s - m^*)$. Under these assumptions
+expected value, a truncated-normal mean: with thresholds $\tau_0 = -\infty < \tau_1 < \tau_2 < \tau_3 < \tau_4 =
+\infty$ estimated in the same probit and $\phi, \Phi$ the standard normal density and distribution,
+\begin{equation*}
+s = \mathrm{E}[x^* \mid k, Z] = Z\beta + \frac{\phi(\tau_{k-1} - Z\beta) - \phi(\tau_k - Z\beta)}
+{\Phi(\tau_k - Z\beta) - \Phi(\tau_{k-1} - Z\beta)}.
+\end{equation*}
+We then refit each model's rule as advice on $s$ and the facts, and feed the rule $\mathrm{E}[t^* \mid k, Z] = m^* + \lambda^*(s - m^*)$. Under these assumptions
 this step loses nothing: $\mathrm{E}[t^* \mid x^*, Z]$ is linear in $x^*$, so averaging it over the $x^*$ consistent
 with answer $k$ gives the same linear function of $s$. (The two-step polychoric estimate treats the margins as
-normal, which holds only approximately when $x^*$ is normal given $Z$.) Estimates: $\rho^* = 0.56$ [0.52, 0.60], $R^{2*} = 0.26$,
+normal, which holds only approximately when $x^*$ is normal given $Z$. The exactness concerns the estimate of
+attitude only; the advice rule is still a linear approximation to each model's behaviour, as on the numeric scale.) Estimates: $\rho^* = 0.56$ [0.52, 0.60], $R^{2*} = 0.26$,
 $\lambda^* = 0.40$ [0.34, 0.46] (500 household bootstrap draws); excess 2.5 to 2.8.
 
 \end{document}
