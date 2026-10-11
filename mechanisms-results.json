@@ -413,17 +413,97 @@
    }
   }
  },
- "ordinal_reliability": {
-  "n": 3712,
-  "polychoric_r": {
-   "est": 0.5733619759115458,
+ "ordinal_benchmark": {
+  "n_population": 2859,
+  "rho_latent": {
+   "est": 0.5607389345201765,
    "ci95": [
-    0.5355969147022928,
-    0.6098034843519471
+    0.5156240157322823,
+    0.6039060632841462
    ]
   },
-  "lam": 0.46338509586118576,
-  "excess_low": 2.185379678411238,
-  "excess_high": 2.445977296066633
+  "R2_latent": {
+   "est": 0.26488473030138565,
+   "ci95": [
+    0.21784990940605808,
+    0.31025258688044954
+   ]
+  },
+  "lam_latent": {
+   "est": 0.4024596092801697,
+   "ci95": [
+    0.3435869079890365,
+    0.4618439550974737
+   ]
+  },
+  "excess_range": [
+   2.4874142783499624,
+   2.7714895836696933
+  ],
+  "models": {
+   "anthropic/claude-haiku-5.5": {
+    "n": 800,
+    "swing": 12.93125,
+    "rule_slope_latent": -19.497109470775076,
+    "swing_rule_face_value": 11.625164538198955,
+    "swing_benchmark": 4.6786591778612365,
+    "implied_lam": 1.1123498473943658,
+    "excess": 2.7638794595658673
+   },
+   "anthropic/claude-sonnet-5.5": {
+    "n": 800,
+    "swing": 10.51875,
+    "rule_slope_latent": -16.998716149003325,
+    "swing_rule_face_value": 10.135495852167853,
+    "swing_benchmark": 4.079127700524255,
+    "implied_lam": 1.0378130634575884,
+    "excess": 2.5786763181373598
+   },
+   "google/gemini-3.8-flash": {
+    "n": 800,
+    "swing": 14.9125,
+    "rule_slope_latent": -24.683140035664273,
+    "swing_rule_face_value": 14.717338724702568,
+    "swing_benchmark": 5.9231343927877065,
+    "implied_lam": 1.0132606362432808,
+    "excess": 2.5176703770487086
+   },
+   "mistralai/mistral-large-4-0": {
+    "n": 798,
+    "swing": 16.290726817042607,
+    "rule_slope_latent": -24.505518194060524,
+    "swing_rule_face_value": 14.60511258204965,
+    "swing_benchmark": 5.877967903264593,
+    "implied_lam": 1.115412614967765,
+    "excess": 2.7714895836696933
+   },
+   "openai/gpt-6-luna": {
+    "n": 800,
+    "swing": 15.325,
+    "rule_slope_latent": -24.363345535760168,
+    "swing_rule_face_value": 14.52666104064028,
+    "swing_benchmark": 5.84639432656155,
+    "implied_lam": 1.0549568105930371,
+    "excess": 2.621273753358528
+   },
+   "openai/gpt-6.1-sol": {
+    "n": 800,
+    "swing": 13.78125,
+    "rule_slope_latent": -23.08815921573026,
+    "swing_rule_face_value": 13.76633034600943,
+    "swing_benchmark": 5.540391932276699,
+    "implied_lam": 1.0010837785826412,
+    "excess": 2.4874142783499624
+   },
+   "x-ai/grok-4.7": {
+    "n": 800,
+    "swing": 15.325,
+    "rule_slope_latent": -24.38320585285899,
+    "swing_rule_face_value": 14.538502767969176,
+    "swing_benchmark": 5.85116014351554,
+    "implied_lam": 1.0540975397936858,
+    "excess": 2.619138704823128
+   }
+  }
  }
 }

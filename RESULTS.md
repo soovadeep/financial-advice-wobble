@@ -242,9 +242,13 @@ education -1.1 per step [-2.5, 0.4]. Adding levels moved (+10.0 pp each) and whe
 willing" (+36.8 pp): age -1.7 per decade [-2.1, -1.4], net worth +0.5 [0.0, 0.9], income +0.7 [0.2, 1.4]. The raw
 wealth gradient is age and where answers move; age is the robust predictor.
 
-## Ordinal reliability (`mechanisms.py`, `ordinal_reliability`)
+## Ordinal benchmark (`mechanisms.py`, `ordinal_benchmark`)
 
-Treating the four SCF answers as coarse cuts of a continuous attitude rather than as equally spaced numbers: the
-weighted polychoric retest correlation on the same 3,712 households is 0.57 [0.54, 0.61] (1,000 bootstrap draws),
-against 0.47 for the plain correlation, and matches the Basel–Berlin retest. With the facts' R² of 0.21 this gives
-lambda 0.46; the models' swings are then 2.2 to 2.5 times the benchmark, against 3.0 to 3.4 at 0.47.
+The benchmark redone on one latent scale, treating the four SCF answers as coarse cuts of a continuous response
+(2,859 panel households, panel weights). Polychoric 2007-09 retest correlation rho* 0.561 [0.516, 0.604]; ordered
+probit of the 2007 answer on the facts gives R2* 0.265; lambda* = (rho* - R2*) / (1 - R2*) = 0.40 [0.34, 0.46]
+(500 bootstrap draws). Each answer is placed on the latent scale by its truncated-normal mean given the facts, each
+model's rule is refitted on that score, and the benchmark feeds it E[t* | answer, facts]. On the 800 households the
+models swing 2.5 to 2.8 times the benchmark (implied lambda* 1.00 to 1.12), against 3.0 to 3.4 on the numeric scale.
+(An earlier version put the polychoric correlation into the numeric-scale formula; that mixed two scales and is
+replaced by this.)
