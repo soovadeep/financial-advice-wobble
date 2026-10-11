@@ -109,3 +109,4 @@ for a model, that is reported as a finding.
 ## Changes after the pilot
 
 - 11 Oct 2026: the paper's lead author read the six scripted replies for ambiguity and found none (no change).
+- 11 Oct 2026, pilot done: 1,750 requests, all readable, $3.66 ($0.0021 per request). No prompt, parsing or analysis change; the evaluation run uses the plan above unchanged.
