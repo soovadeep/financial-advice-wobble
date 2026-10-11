@@ -295,7 +295,7 @@ facts. The best linear estimate of the attitude given the answer and the facts i
 \begin{equation}
 \hat t = m(Z) + \lambda\,\bigl(x - m(Z)\bigr), \qquad \lambda = \frac{\rho - R^2}{1 - R^2},
 \end{equation}
-where $m(Z)$ is the attitude predicted from the facts. The \emph{benchmark adviser} is each model's own linear
+where $m(Z)$ is the attitude predicted from the facts (derivation in Appendix~\ref{app:lambda}). The \emph{benchmark adviser} is each model's own linear
 advice rule, fitted to its plain-prompt answers (stock share on the answer and the facts), fed $\hat t$ instead of
 $x$. It agrees with the model about how much a real difference in attitude should change the portfolio; it only
 treats the answer as the noisy signal it is.
@@ -509,5 +509,21 @@ more'' after six months; the money variant lists the three investing items with 
 client's best interest, and the profile as a list. Client voice: the client describes their own situation in the
 first person. Three assets: the same profile, asking for a stocks/bonds/cash split summing to 100. Full text in the
 released code (\texttt{llm\_robust.py}).
+
+\section{The benchmark estimate}\label{app:lambda}
+
+Let $m(Z)$ be the best linear prediction of the answer $x$ from the facts $Z$, so that $x - m$ is uncorrelated with
+$m$ and $\mathrm{var}(m) = R^2\,\mathrm{var}(x)$. Because the noise $e$ is uncorrelated with $t$ and with $Z$, $m$ is
+also the best linear prediction of the attitude $t$ from $Z$, and $t - m$ is uncorrelated with $m$ and with $e$. The
+best linear prediction of $t$ from $x$ and $Z$ is then $m + \lambda(x - m)$, with
+\begin{equation*}
+\lambda = \frac{\mathrm{cov}(t - m,\; x - m)}{\mathrm{var}(x - m)}
+        = \frac{\mathrm{var}(t - m)}{\mathrm{var}(x - m)}
+        = \frac{\mathrm{var}(t) - \mathrm{var}(m)}{\mathrm{var}(x) - \mathrm{var}(m)}
+        = \frac{\rho - R^2}{1 - R^2},
+\end{equation*}
+where the second step uses $x - m = (t - m) + e$ and the last divides through by $\mathrm{var}(x)$. With no
+informative facts ($R^2 = 0$) this is Kelley's estimate, $\lambda = \rho$ \citep{kelley}. $\lambda$ is the
+reliability of the part of the answer that the facts do not predict.
 
 \end{document}
