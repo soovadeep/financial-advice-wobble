@@ -31,8 +31,8 @@ models). If that instructed response is how each model maps attitude to advice, 
 measured reliability, as classical test theory prescribes, would cut the swings by a factor of 2.4 to 3.3. The variation is unevenly distributed and largest for clients
 under 40. Telling the model that the answer is noisy steadies some models, but it shifts their weight to the
 client's age and pulls cautious clients towards a generic middle allocation: clients unwilling to take any risk
-are advised 22\% stocks instead of 4\%. Three extra money questions reduce the swing for some models but not
-relative to how much advice differs across people. We argue that same-person retest audits should be a standard
+are advised 22\% stocks instead of 4\%. Three extra money questions reduce the swing for some models, with no
+statistically detectable change relative to how much advice differs across people. We argue that same-person retest audits should be a standard
 check for AI advisers, and that what to do with an unreliable answer is a question of client autonomy as well as
 of statistics.
 \end{abstract}
@@ -299,7 +299,7 @@ provider error, or repeated a request, were retried. A first Basel--Berlin run o
 one point high; it is released but not used.
 
 \paragraph{Not sampling randomness.} The main runs use each provider's default temperature. Re-asking the first 100
-households at temperature 0 leaves the swing unchanged: 12.1 to 17.6 points, against 11.8 to 18.2 at the default,
+households at temperature 0 produces no statistically detectable change in the swing: 12.1 to 17.6 points, against 11.8 to 18.2 at the default,
 and no model's paired difference is distinguishable from zero ($-0.6$ to $+0.5$ points). Some providers may not
 apply the setting to reasoning models, but the result matches the same-prompt control: the swing comes from the
 answer, not from sampling.
@@ -373,7 +373,7 @@ to 80\% of the variance of the 2007--09 answer change is noise, and real updatin
 households, holding $R^2$ and $m(Z)$ at their estimates. Against the corrected benchmark the models swing 1.8 to
 2.4 times as much at $\rho = 0.57$, 1.6 to 2.2 times at a generous 0.6, and 1.4 to 1.8 times at 0.68. At
 $\rho = 0.8$, above any single-item retest we know of, the ratio is 1.3 to 1.5 for six models and 1.08 [0.98, 1.20]
-for Claude Sonnet 5.5, whose swing would then be consistent with the benchmark. How excessive the swings are thus
+for Claude Sonnet 5.5, whose swing would then be statistically compatible with the benchmark. How excessive the swings are thus
 depends on the answer's reliability as well as on assumption (v). The four answers are ordered categories, not equally spaced numbers.
 Redoing the whole benchmark on a latent continuous scale, with the answers as coarse cuts of it (a polychoric
 retest correlation, an ordered probit for the facts, and each model's rule refitted on the latent score;
@@ -442,7 +442,7 @@ together separates the two. Alone, each tenfold increase in net worth goes with 
 [0.9, 3.7]; next to the other facts, 0.8 points [$-0.6$, 2.4], indistinguishable from zero, while age keeps its
 effect: 2.5 points less per decade [1.6, 3.5]. Income and education add nothing distinguishable from zero. Adding
 how far the answer moved and whether the move involves the most cautious level leaves age at 1.7 points per decade
-[1.4, 2.1]; wealth then has no effect distinguishable from zero, and income, if anything, slightly raises the
+[1.4, 2.1]; wealth then shows no effect distinguishable from zero, and income, if anything, slightly raises the
 swing (0.7 points per tenfold [0.2, 1.4]).
 
 The disparity by wealth is real for the clients who experience it, since less wealthy households do receive less
@@ -500,10 +500,11 @@ Haiku 5.5's advice rises by 25 points with the note.
 \paragraph{Three money questions.} Adding the client's answers to three everyday investing questions from the same
 study (how likely they would be to invest 10\% of income in a growth fund, 5\% in a conservative stock, 10\% in
 government bonds) cuts the raw swing by 1.5 to 5.4 points for six models (Gemini 3.8 Flash's interval includes zero), but it narrows
-the spread across people about as much, so the swing/spread ratio is unchanged for six models (their intervals
-include zero; Mistral Large 4's falls by 0.07 [0.00, 0.15]). It also lowers average advice by 5.8 to 12.1 points.
-More questions of this kind make advice more cautious and less responsive overall, not more stable relative to
-how much people differ. These items ask about specific products and are not parallel
+the spread across people about as much, so the swing/spread ratio shows no statistically detectable change for six models (their
+intervals include zero, which does not establish that the ratio is the same; Mistral Large 4's falls by 0.07
+[0.00, 0.15]). It also lowers average advice by 5.8 to 12.1 points.
+More questions of this kind make advice more cautious and less responsive overall, but not detectably more
+stable relative to how much people differ. These items ask about specific products and are not parallel
 measurements of the same attitude, so the result does not show that a validated multi-item scale would fail; that
 remedy (Section~\ref{sec:discussion}) is untested here.
 
@@ -518,9 +519,9 @@ risk from 4\% to 22\% stocks has overridden what the client said (Section~\ref{s
 \paragraph{For deployers: audit the same person twice.} Persona-based testing, which varies the profile and
 checks that advice moves sensibly, cannot reveal this problem; it rewards exactly the sensitivity that amplifies
 noise. The same-person audit is cheap: pair each test profile with its retest answer (from a panel such as the
-SCF, or from the deployer's own returning clients), report the swing, the swing/spread ratio and the benchmark,
-and treat a swing far above the benchmark as a warning sign that calls for a closer look at how the adviser uses
-the answer. Our 47{,}264 requests cost about \$98 in API fees (Table~\ref{tab:accounting}).
+SCF, or from the deployer's own returning clients), report the swing and the swing/spread ratio as the primary measures,
+and the benchmark as an assumption-dependent reference: a swing far above it is a warning sign that calls for a
+closer look at how the adviser uses the answer. Our 47{,}264 requests cost about \$98 in API fees (Table~\ref{tab:accounting}).
 
 \paragraph{For design: do not let one answer drive the allocation.} Advice should rest on stable facts and on
 several measurements of attitude, combined with weights that reflect their reliability. Under the corrected benchmark of
@@ -557,12 +558,14 @@ is meant to serve.
 \paragraph{What we do not claim.} We do not claim to know the right allocation for any household, and we do not
 claim the models are worse than human advisers, whose recommendations also respond to stated risk tolerance \citep{rumpf,foerster} and are
 often only weakly tailored to the client \citep{foerster}. We do not measure harm: a 10 to 16 point swing is large, but we observe recommendations, not suitability
-violations or investment outcomes. We do not claim that steadier advice is better for every client (above). The claim
-is narrower: in one-turn allocation advice, the same client's repeated answers move the recommendation by 10 to 16
-points on average. Without a note, the models respond to the answer about as strongly as when told that it is very
-reliable; if that instructed response is their response to attitude, they move advice 2.4 to 3.3 times as much as
-they would if they discounted the answer for its measured reliability (1.1 to 1.5 times even at a reliability of
-0.8), and the instability falls unevenly.
+violations or investment outcomes. We do not claim that steadier advice is better for every client (above). The central
+claim is narrower and is measured directly: in one-turn allocation advice, the same client's repeated answers move
+the recommendation by 10 to 16 points on average, and the instability falls unevenly. Whether that is more than
+the answer's reliability justifies is a secondary claim, conditional on the benchmark's assumptions. Without a
+note, the models respond to the answer about as strongly as when told that it is very reliable; if that instructed
+response is their response to attitude, they move advice 2.4 to 3.3 times as much as they would if they discounted
+the answer for its measured reliability. Even at a reliability of 0.8, six models still swing 1.3 to 1.5 times as
+much as the benchmark, while Claude Sonnet 5.5 (1.08 [0.98, 1.20]) is statistically compatible with it.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Limitations}\label{sec:limits}
@@ -570,8 +573,9 @@ they would if they discounted the answer for its measured reliability (1.1 to 1.
 There is no ground truth for the right advice. The benchmark rests on the assumptions of Section~\ref{sec:bench} and
 reads each model's response under a note that the answer is very reliable as its response to attitude; if that note
 makes a model lean harder on the answer, the excess is understated, and if the model ignores it and keeps
-discounting internally, the excess is overstated. The excess also shrinks as the assumed reliability rises, to 1.1
-to 1.5 at $\rho = 0.8$. It measures consistency with each model's own
+discounting internally, the excess is overstated. The excess also shrinks as the assumed reliability rises: at
+$\rho = 0.8$, six models remain above the benchmark (1.3 to 1.5) while Claude Sonnet 5.5 (1.08 [0.98, 1.20]) is
+statistically compatible with it. It measures consistency with each model's own
 rule, not correctness. The SCF panel straddles the 2008 crisis, so some answer changes are real; the
 Basel--Berlin retest addresses this but its profiles lack age and wealth (the public files do not hold them), so
 they rest on the rating alone. (The study's scores file stores the 0--10 rating as 1--11; all Basel--Berlin results
