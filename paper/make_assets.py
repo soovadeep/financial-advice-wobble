@@ -152,7 +152,9 @@ def accounting_table(rc):
              ["llm-robust:wording_fiduciary", "llm-robust:wording_client", "llm-robust:wording_mix"]),
             ("Response curve, 100 SCF 2022 households (answers 0--10)", ["llm-robust:curve"]),
             ("Temperature 0, first 100 households", ["llm-robust:temp0"]),
-            ("Reliable-answer note, first 200 SCF households (two answers)", ["llm-robust:reliable"])]
+            ("Reliable-answer note, first 200 SCF households (two answers)", ["llm-robust:reliable"]),
+            ("Clarification test, pilot, 25 other SCF households", ["llm-robust:clarifypilot"]),
+            ("Clarification test, first 200 SCF households (four conditions, two repeats)", ["llm-robust:clarify"])]
     keys = [k for _, ks in runs for k in ks]
     assert sorted(keys) == sorted(k for k in a if k != "total"), "accounting groups do not cover every run"
     rows = []
@@ -375,15 +377,15 @@ def clarify_figure(cr):
     """Unwanted swing against response to a confirmed change, per condition: the mean of the seven models with
     95% intervals, each model as a small mark, and the two reference policies (constant advice at the origin;
     following today's answer whatever the client says, on the diagonal)."""
-    fig, ax = plt.subplots(figsize=(3.6, 3.25))
+    fig, ax = plt.subplots(figsize=(W, 2.75))
     top = 5 * np.ceil((3 + max(cr["models"][m][f"R_{k}"]["est"] for m in ORDER for k, *_ in CONDS)) / 5)
-    ax.plot([0, top], [0, top], color=LIGHT, lw=0.8, label="Follows today's answer regardless")
+    ax.plot([0, top], [0, top], color=LIGHT, lw=0.8, label="Follows today's answer\nwhatever the reply")
     ax.plot(0, 0, "x", color=INK, ms=4, mew=0.9, clip_on=False, zorder=4, ls="none", label="Constant advice")
     mm = cr["mean_of_models"]
     for k, label, color, marker in CONDS:
         xs = [cr["models"][m][f"S_{k}"]["est"] for m in ORDER]
         ys = [cr["models"][m][f"R_{k}"]["est"] for m in ORDER]
-        ax.scatter(xs, ys, s=9, color=color, alpha=0.4, marker=marker, lw=0)
+        ax.scatter(xs, ys, s=10, color=color, alpha=0.4, marker=marker, lw=0)
         s, r = mm[f"S_{k}"], mm[f"R_{k}"]
         z = 1 if k == "upfront" else 2
         ax.plot(s["ci95"], [r["est"]] * 2, color=color, lw=1.3, zorder=z)
@@ -391,15 +393,20 @@ def clarify_figure(cr):
         hollow = k == "upfront"
         ax.plot(s["est"], r["est"], marker, color=color, ms=5.5, mec=color if hollow else "white", mew=0.8,
                 mfc="white" if hollow else color, label=label, zorder=4 if hollow else 3)
-    ax.set_xlabel("Unwanted swing $S$ (percentage points)")
+    ax.set_xlabel("Unwanted swing $S$ (points)")
     ax.set_ylabel("Response to a confirmed change $R$")
     ax.set_xlim(-1, top)
     ax.set_ylim(-1, top)
+    ticks = np.arange(0, top + 1, 10)
+    ax.set_xticks(ticks)
+    ax.set_yticks(ticks)
     ax.set_aspect("equal")
     frame(ax, "y")
+    ax.tick_params(axis="y", length=2.5, width=0.6)
     h, l = ax.get_legend_handles_labels()
-    ax.legend(h[2:] + h[:2], l[2:] + l[:2], loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2,
-              borderaxespad=0.1, handletextpad=0.3, columnspacing=1.2, fontsize=7)
+    ax.legend(h[2:] + h[:2], l[2:] + l[:2], loc="center left", bbox_to_anchor=(1.04, 0.5), borderaxespad=0,
+              handletextpad=0.5, labelspacing=0.8, title="Mean of the seven models\n(small marks: each model)",
+              title_fontsize=8, alignment="left")
     save(fig, "clarify.pdf")
 
 
