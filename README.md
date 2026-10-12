@@ -48,7 +48,7 @@ python3 fetch_data.py
 | `mechanisms.py` | Checks behind the reviewer answers: each model's implied reliability, why the noise note raises average advice, age and wealth on the response curves, the swing regression on age, wealth, income and education, and the benchmark redone on a latent scale that treats the four SCF answers as ordinal (polychoric correlation, ordered probit) | `mechanisms-results.json` | no |
 | `review_checks.py` | Checks behind the second outside review: paired wording differences, what the noise note changes in each model's advice rule, answer changes on the audited households, and the accounting of every request | `review-checks-results.json` | no |
 | `reliable_check.py` | Plain vs "very reliable" answer slopes; the corrected benchmark (rule fitted under the "very reliable" note) against the original, at the estimated and assumed reliabilities and on the latent scale, with paired intervals | `reliable-check-results.json` | no |
-| `paper/make_assets.py` | Tables and figures of the paper draft (`paper/main.tex`, ACM `acmart` for FAccT 2027; the ACL draft is in git history) | `paper/tables/`, `paper/figures/` | no |
+| `paper/make_assets.py` | Tables and figures of the paper draft (`paper/main.tex`, ACM `acmart` for FAccT 2027; the ACL draft is in git history). Figure text is set by LaTeX in Linux Libertine when the `libertine`, `newtx` and `cm-super` packages are installed, otherwise in matplotlib's serif | `paper/tables/`, `paper/figures/` | no |
 | `scf_test.py` | Helper: `llm_audit_pilot.py` imports its SCF 2022 loader and weighted OLS | | no |
 | `fetch_data.py` | Downloads the data above | `data/` | no |
 
