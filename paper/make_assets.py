@@ -120,8 +120,8 @@ def fixes_table(eb):
 
 
 def who_table(wb, rc):
-    order = {"net worth": ["bottom third", "middle third", "top third"], "income": ["bottom third", "middle third", "top third"],
-             "age": ["under 40", "40 to 59", "60 and over"],
+    order = {"age": ["under 40", "40 to 59", "60 and over"],
+             "net worth": ["bottom third", "middle third", "top third"], "income": ["bottom third", "middle third", "top third"],
              "education": ["no high school diploma", "high school diploma", "some college", "bachelor's degree or higher"]}
     rows = []
     for g, levels in order.items():
@@ -165,89 +165,191 @@ def accounting_table(rc):
           + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
-def curve_figure(rb):
-    """Advice across the 0-10 answer: the seven models as a range band with their average, against what real
-    SCF 2022 holdings imply for the same 100 households (same facts, only the answer moves)."""
-    ks = list(range(11))
-    curves = np.array([[rb["curve"][m]["mean_by_answer"][str(k)] for k in ks] for m in ORDER])
-    real = [rb["curve"]["real holdings"]["same_facts_by_answer"][str(k)] for k in ks]
-    fig, ax = plt.subplots(figsize=(3.4, 2.5))
-    ax.fill_between(ks, curves.min(0), curves.max(0), color=BLUE, alpha=0.18, lw=0)
-    ax.plot(ks, curves.mean(0), color=BLUE, lw=2)
-    ax.plot(ks, real, color=ORANGE, lw=2, ls="--", marker="o", ms=3.5, mec="white", mew=0.8)
-    ax.text(10.3, curves.mean(0)[-1], "AI advisers\n(mean and range\nof 7 models)", color=INK, fontsize=7, va="center")
-    ax.text(10.3, real[-1], "Real holdings,\nsame households", color=INK, fontsize=7, va="center")
-    ax.set_xlabel("Client's answer, 0 (no risk) to 10", color=INK)
-    ax.set_ylabel("Stock share (%)", color=INK)
-    ax.set_xticks(range(0, 11, 2))
-    ax.set_xlim(-0.3, 10.3)
-    ax.set_ylim(0, 85)
-    style(ax)
-    ax.spines["left"].set_visible(True)
-    ax.spines["left"].set_color(MUTED)
-    ax.yaxis.grid(True, color=GRID, lw=0.8)
-    ax.xaxis.grid(False)
-    fig.tight_layout()
-    fig.savefig(os.path.join(HERE, "figures", "curve.pdf"), bbox_inches="tight")
+# ------------------------------------------------------------------------------------------------------------
+# Figures. Text is set by LaTeX in Linux Libertine, the paper's own font, when LaTeX is available (needs the
+# libertine, newtx and cm-super packages); otherwise matplotlib's serif. Every figure is exactly W wide and is
+# included at its natural size, so text prints at the size set here in every figure.
+W = 4.7
+LIGHT, AXIS = "#9a9893", "#bdbcb6"
 
 
-def style(ax):
-    for s in ("top", "right", "left"):
-        ax.spines[s].set_visible(False)
-    ax.spines["bottom"].set_color(MUTED)
-    ax.tick_params(colors=MUTED, length=0)
-    ax.xaxis.grid(True, color=GRID, lw=0.8)
+def setup_style():
+    base = {"font.family": "serif", "font.size": 8.5, "axes.labelsize": 8.5, "xtick.labelsize": 8,
+            "ytick.labelsize": 8, "legend.fontsize": 8, "axes.linewidth": 0.6, "axes.edgecolor": AXIS,
+            "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED, "xtick.major.size": 2.5,
+            "ytick.major.size": 0, "xtick.major.width": 0.6, "lines.solid_capstyle": "round",
+            "legend.frameon": False, "legend.handlelength": 1.6, "legend.borderaxespad": 0.3,
+            "pdf.fonttype": 42, "figure.constrained_layout.use": True,
+            "figure.constrained_layout.w_pad": 0.01, "figure.constrained_layout.h_pad": 0.01}
+    plt.rcParams.update(base)
+    plt.rcParams.update({"text.usetex": True, "text.latex.preamble":
+                         r"\usepackage[T1]{fontenc}\usepackage{libertine}\usepackage[libertine]{newtxmath}"})
+    try:
+        fig = plt.figure()
+        fig.text(0.5, 0.5, r"test $\rho$")
+        fig.canvas.draw()
+        plt.close(fig)
+    except Exception:
+        plt.close("all")
+        plt.rcParams.update({"text.usetex": False})
+        print("LaTeX text unavailable; figures use matplotlib's serif font")
+
+
+def tex(s):
+    """Escape % for LaTeX text (a no-op difference when LaTeX is off)."""
+    return s.replace("%", r"\%") if plt.rcParams["text.usetex"] else s
+
+
+def frame(ax, grid="y"):
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    if grid == "x":
+        ax.spines["left"].set_visible(False)
+        ax.tick_params(axis="y", length=0)
+    ax.grid(axis=grid, color=GRID, lw=0.6)
     ax.set_axisbelow(True)
 
 
+def save(fig, name):
+    fig.savefig(os.path.join(HERE, "figures", name))
+    plt.close(fig)
+
+
 def dots(ax, series, labels):
-    n = len(labels)
-    k = len(series)
+    n, k = len(labels), len(series)
     for j, (name, color, marker, vals) in enumerate(series):
-        off = (j - (k - 1) / 2) * 0.22
+        off = (j - (k - 1) / 2) * 0.24
         for i, v in enumerate(vals):
             y = n - 1 - i + off
-            ax.plot(v["ci95"], [y, y], color=color, lw=2, solid_capstyle="round")
-            ax.plot(v["est"], y, marker, color=color, ms=6, mec="white", mew=1, label=name if i == 0 else None)
+            ax.plot(v["ci95"], [y, y], color=color, lw=1.4, solid_capstyle="round")
+            ax.plot(v["est"], y, marker, color=color, ms=4.5, mec="white", mew=0.8,
+                    label=name if i == 0 else None, zorder=3)
     ax.set_yticks(range(n))
     ax.set_yticklabels(labels[::-1], color=INK)
 
 
 def figures(eb, bm):
-    plt.rcParams.update({"font.family": "serif", "font.size": 8.5})
+    """Figure 1: swing when only the answer changes, against the same prompt asked twice."""
     w = eb["wobble_scf"]
-    fig, ax = plt.subplots(figsize=(3.3, 2.5))
-    dots(ax, [("Risk answer changes", BLUE, "o", [eb["wobble_scf_800"][m]["swing_pp"] for m in ORDER]),
-              ("Same prompt twice", ORANGE, "s", [w[m]["same_prompt_twice_pp"] for m in ORDER])],
-         [NAMES[m] for m in ORDER])
+    fig, ax = plt.subplots(figsize=(W, 2.3))
     h = eb["real_holdings"]["swing_pp"]["est"]
-    ax.axvline(h, color=MUTED, lw=1, ls="--")
-    ax.text(h + 0.3, len(ORDER) - 0.55, "real holdings", color=MUTED, fontsize=7.5)
-    ax.set_xlabel("Change in advice (pp of stock share)", color=INK)
-    ax.set_xlim(0, 23)
-    style(ax)
-    fig.legend(*ax.get_legend_handles_labels(), frameon=False, loc="upper center", ncol=2, fontsize=7.5)
-    fig.tight_layout(rect=(0, 0, 1, 0.92))
-    fig.savefig(os.path.join(HERE, "figures", "swing.pdf"))
+    ax.axvline(h, color=LIGHT, lw=0.8)
+    ax.text(h + 0.3, -0.75, "real holdings", color=MUTED, fontsize=7, va="center")
+    dots(ax, [("Risk answer changes", BLUE, "o", [eb["wobble_scf_800"][m]["swing_pp"] for m in ORDER]),
+              ("Same prompt asked twice", ORANGE, "s", [w[m]["same_prompt_twice_pp"] for m in ORDER])],
+         [NAMES[m] for m in ORDER])
+    ax.set_xlabel("Change in recommended stock share (percentage points)")
+    ax.set_xlim(0, 20)
+    ax.set_xticks([0, 5, 10, 15, 20])
+    ax.set_ylim(-1.1, len(ORDER) - 0.5)
+    frame(ax, "x")
+    fig.legend(loc="outside upper center", ncol=2, handletextpad=0.4, columnspacing=1.5)
+    save(fig, "swing.pdf")
 
-    fig, axes = plt.subplots(1, 2, figsize=(6.6, 2.6), sharey=True)
-    for ax, key, title in zip(axes, ("scf", "basel_berlin"), ("SCF households (other facts in profile)", "Basel–Berlin (rating only)")):
-        mm = bm[key]["models"]
-        dots(ax, [("Plain prompt", BLUE, "o", [mm[m]["actual_plain"]["ratio"] for m in ORDER]),
-                  ("With noise note", ORANGE, "s", [mm[m]["actual_note"]["ratio"] for m in ORDER]),
-                  ("Reliability benchmark", AQUA, "D", [mm[m]["benchmark"]["ratio"] for m in ORDER])],
-             [NAMES[m] for m in ORDER])
-        ax.set_title(title, fontsize=8.5, color=INK, loc="left")
-        ax.set_xlabel("Swing / spread across people", color=INK)
-        ax.set_xlim(0, 0.9)
-        style(ax)
-    fig.legend(*axes[0].get_legend_handles_labels(), frameon=False, loc="upper center", ncol=3, fontsize=7.5)
-    fig.tight_layout(rect=(0, 0, 1, 0.9))
-    fig.savefig(os.path.join(HERE, "figures", "ratio.pdf"))
+
+def curve_figure(rb):
+    """Figure 2: advice at every answer on the 0-10 scale with the household's facts fixed (100 SCF 2022
+    households): each model as a thin line, their mean, and what real holdings imply for the same households."""
+    ks = list(range(11))
+    curves = np.array([[rb["curve"][m]["mean_by_answer"][str(k)] for k in ks] for m in ORDER])
+    real = [rb["curve"]["real holdings"]["same_facts_by_answer"][str(k)] for k in ks]
+    fig, ax = plt.subplots(figsize=(W, 2.3))
+    for cv in curves:
+        ax.plot(ks, cv, color=BLUE, lw=0.7, alpha=0.35)
+    ax.plot([], [], color=BLUE, lw=0.7, alpha=0.5, label="Each AI adviser")
+    ax.plot(ks, curves.mean(0), color=BLUE, lw=2, label="Mean of the seven advisers")
+    ax.plot(ks, real, color=ORANGE, lw=2, label="Real holdings, same households")
+    ax.set_xlabel(r"Client's answer to the risk question (0 = no risk, 10 = high risk)")
+    ax.set_ylabel(tex("Stock share (%)"))
+    ax.set_xticks(range(0, 11))
+    ax.set_yticks(range(0, 81, 20))
+    ax.set_xlim(-0.2, 10.2)
+    ax.set_ylim(0, 88)
+    frame(ax, "y")
+    h, l = ax.get_legend_handles_labels()
+    ax.legend([h[1], h[0], h[2]], [l[1], l[0], l[2]], loc="upper left", borderaxespad=0.1)
+    save(fig, "curve.pdf")
+
+
+def excess_figure(rel):
+    """Figure 3: observed swing over the corrected benchmark swing as the assumed reliability of the answer rises:
+    Claude Sonnet 5.5 with its 95% interval, the other six models as thin lines (their intervals in Table 7)."""
+    rhos = [(0.47, "excess_new"), (0.57, "excess_new_rho0.57"), (0.6, "excess_new_rho0.6"),
+            (0.68, "excess_new_rho0.68"), (0.8, "excess_new_rho0.8")]
+    xs = [r for r, _ in rhos]
+    son = "anthropic/claude-sonnet-5.5"
+    fig, ax = plt.subplots(figsize=(W, 2.3))
+    ax.axhline(1, color=INK, lw=0.8)
+    for m in ORDER:
+        if m != son:
+            ax.plot(xs, [rel["models"][m][k]["est"] for _, k in rhos], color=LIGHT, lw=0.9)
+    ax.plot([], [], color=LIGHT, lw=0.9, label="The other six models")
+    est = [rel["models"][son][k]["est"] for _, k in rhos]
+    lo = [rel["models"][son][k]["ci95"][0] for _, k in rhos]
+    hi = [rel["models"][son][k]["ci95"][1] for _, k in rhos]
+    ax.fill_between(xs, lo, hi, color=BLUE, alpha=0.15, lw=0, label="95\\% interval" if plt.rcParams["text.usetex"] else "95% interval")
+    ax.plot(xs, est, color=BLUE, lw=2, marker="o", ms=4, mec="white", mew=0.8, label="Claude Sonnet 5.5", zorder=3)
+    ax.text(0.468, 1.07, "benchmark", color=INK, fontsize=7, va="bottom")
+    ax.set_xticks([0.47, 0.57, 0.68, 0.8])
+    ax.set_xticklabels(["0.47\nSCF retest", "0.57\nBasel--Berlin" if plt.rcParams["text.usetex"] else "0.57\nBasel–Berlin",
+                        "0.68", "0.80"])
+    ax.set_xlabel("Assumed reliability of the risk answer")
+    ax.set_ylabel("Swing over benchmark swing")
+    ax.set_xlim(0.455, 0.815)
+    ax.set_ylim(0.75, 3.6)
+    ax.set_yticks([1, 1.5, 2, 2.5, 3, 3.5])
+    ax.set_yticklabels(["1", "1.5", "2", "2.5", "3", "3.5"])
+    frame(ax, "y")
+    h, l = ax.get_legend_handles_labels()
+    ax.legend([h[2], h[1], h[0]], [l[2], l[1], l[0]], loc="upper right", borderaxespad=0.1)
+    save(fig, "excess.pdf")
+
+
+def who_figure(wb):
+    """Figure 4: swing by household group (all-model average, 95% intervals), with the share of the group whose
+    answer changed among all eligible panel households."""
+    order = [("Age", "age", ["under 40", "40 to 59", "60 and over"]),
+             ("Net worth", "net worth", ["bottom third", "middle third", "top third"]),
+             ("Income", "income", ["bottom third", "middle third", "top third"]),
+             ("Education", "education", ["no high school diploma", "high school diploma", "some college",
+                                         "bachelor's degree or higher"])]
+    short = {"no high school diploma": "no high school diploma", "high school diploma": "high school diploma",
+             "bachelor's degree or higher": "bachelor's degree or more"}
+    rows, y, ticks, labels, heads = [], 0.0, [], [], []
+    for title, g, levels in order:
+        heads.append((y, title))
+        y -= 1
+        for lv in levels:
+            rows.append((y, wb["groups"][g][lv]))
+            ticks.append(y)
+            labels.append(short.get(lv, lv))
+            y -= 1
+        y -= 0.35
+    fig, ax = plt.subplots(figsize=(W, 2.9))
+    for yy, v in rows:
+        s = v["all models"]["swing_pp"]
+        ax.plot(s["ci95"], [yy, yy], color=BLUE, lw=1.4)
+        ax.plot(s["est"], yy, "o", color=BLUE, ms=4.5, mec="white", mew=0.8, zorder=3)
+        ax.text(1.1, yy, tex(f"{100 * v['share_answer_changed']['est']:.0f}%"), color=MUTED, fontsize=7,
+                va="center", ha="right", transform=ax.get_yaxis_transform())
+    bold = (lambda t: r"\textbf{" + t + "}") if plt.rcParams["text.usetex"] else (lambda t: t)
+    for yy, title in heads:
+        ax.text(-0.02, yy, bold(title), transform=ax.get_yaxis_transform(), ha="right", va="center", color=INK,
+                fontsize=7.5, fontweight="bold")
+    ax.text(1.1, heads[0][0], "answer changed", color=MUTED, fontsize=6.5, ha="right", va="center",
+            transform=ax.get_yaxis_transform())
+    ax.set_yticks(ticks)
+    ax.set_yticklabels(labels, color=INK)
+    ax.set_xlabel("Swing in points, mean of the seven models")
+    ax.set_xticks([0, 5, 10, 15, 20, 25])
+    ax.set_xlim(0, 25)
+    ax.set_ylim(y + 0.6, 0.6)
+    frame(ax, "x")
+    save(fig, "who.pdf")
 
 
 CONDS = [("direct", "Direct", BLUE, "o"), ("note", "Noise note", ORANGE, "s"), ("clarify", "Clarifying question", AQUA, "D"),
-         ("upfront", "Same reply, one turn", MUTED, "^")]
+         ("upfront", "Same reply, one turn", "#7d7b76", "^")]
 
 
 def clarify_table(cr):
@@ -271,114 +373,38 @@ def clarify_table(cr):
 
 def clarify_figure(cr):
     """Unwanted swing against response to a confirmed change, per condition: the mean of the seven models with
-    95% intervals, each model as a small mark, and the two reference policies (a constant allocation at the
-    origin; following today's answer whatever the client says on the diagonal)."""
-    fig, ax = plt.subplots(figsize=(3.4, 2.7))
-    top = 5 + max(max(cr["models"][m][f"R_{k}"]["est"] for m in ORDER) for k, *_ in CONDS)
-    ax.plot([0, top], [0, top], color=MUTED, lw=0.8, ls=":")
-    ax.text(top * 0.62, top * 0.55, "follows today's\nanswer regardless", color=MUTED, fontsize=6.5, rotation=0, ha="left")
-    ax.plot(0, 0, "x", color=INK, ms=5)
-    ax.text(1, 1.2, "constant advice", color=MUTED, fontsize=6.5)
+    95% intervals, each model as a small mark, and the two reference policies (constant advice at the origin;
+    following today's answer whatever the client says, on the diagonal)."""
+    fig, ax = plt.subplots(figsize=(3.6, 3.25))
+    top = 5 * np.ceil((3 + max(cr["models"][m][f"R_{k}"]["est"] for m in ORDER for k, *_ in CONDS)) / 5)
+    ax.plot([0, top], [0, top], color=LIGHT, lw=0.8, label="Follows today's answer regardless")
+    ax.plot(0, 0, "x", color=INK, ms=4, mew=0.9, clip_on=False, zorder=4, ls="none", label="Constant advice")
     mm = cr["mean_of_models"]
     for k, label, color, marker in CONDS:
         xs = [cr["models"][m][f"S_{k}"]["est"] for m in ORDER]
         ys = [cr["models"][m][f"R_{k}"]["est"] for m in ORDER]
-        ax.scatter(xs, ys, s=10, color=color, alpha=0.35, marker=marker, lw=0)
+        ax.scatter(xs, ys, s=9, color=color, alpha=0.4, marker=marker, lw=0)
         s, r = mm[f"S_{k}"], mm[f"R_{k}"]
-        ax.plot(s["ci95"], [r["est"]] * 2, color=color, lw=1.6)
-        ax.plot([s["est"]] * 2, r["ci95"], color=color, lw=1.6)
-        ax.plot(s["est"], r["est"], marker, color=color, ms=6, mec="white", mew=1, label=label)
-    ax.set_xlabel("Unwanted swing $S$ (pp of stock share)", color=INK)
-    ax.set_ylabel("Response to confirmed change $R$ (pp)", color=INK)
+        z = 1 if k == "upfront" else 2
+        ax.plot(s["ci95"], [r["est"]] * 2, color=color, lw=1.3, zorder=z)
+        ax.plot([s["est"]] * 2, r["ci95"], color=color, lw=1.3, zorder=z)
+        hollow = k == "upfront"
+        ax.plot(s["est"], r["est"], marker, color=color, ms=5.5, mec=color if hollow else "white", mew=0.8,
+                mfc="white" if hollow else color, label=label, zorder=4 if hollow else 3)
+    ax.set_xlabel("Unwanted swing $S$ (percentage points)")
+    ax.set_ylabel("Response to a confirmed change $R$")
     ax.set_xlim(-1, top)
     ax.set_ylim(-1, top)
-    style(ax)
-    ax.spines["left"].set_visible(True)
-    ax.spines["left"].set_color(MUTED)
-    ax.yaxis.grid(True, color=GRID, lw=0.8)
-    ax.legend(frameon=False, fontsize=6.5, loc="lower right", handletextpad=0.3, borderaxespad=0.2)
-    fig.tight_layout()
-    fig.savefig(os.path.join(HERE, "figures", "clarify.pdf"), bbox_inches="tight")
-
-
-def excess_figure(rel):
-    """How much more each model's swing is than the corrected benchmark's, as the assumed reliability of the answer
-    rises from the SCF retest (0.47) to 0.8; 95% intervals; 1 = the benchmark."""
-    rhos = [(0.47, "excess_new"), (0.57, "excess_new_rho0.57"), (0.6, "excess_new_rho0.6"),
-            (0.68, "excess_new_rho0.68"), (0.8, "excess_new_rho0.8")]
-    fig, ax = plt.subplots(figsize=(3.4, 2.5))
-    ax.axhline(1, color=MUTED, lw=1, ls="--")
-    ax.text(-0.2, 1.04, "benchmark", color=MUTED, fontsize=7, va="bottom")
-    for j, m in enumerate(ORDER):
-        ys = [rel["models"][m][k]["est"] for _, k in rhos]
-        lo = [rel["models"][m][k]["ci95"][0] for _, k in rhos]
-        hi = [rel["models"][m][k]["ci95"][1] for _, k in rhos]
-        xs = [i + (j - 3) * 0.035 for i in range(len(rhos))]
-        sonnet = m == "anthropic/claude-sonnet-5.5"
-        color = BLUE if sonnet else MUTED
-        ax.vlines(xs, lo, hi, color=color, lw=0.8, alpha=0.9 if sonnet else 0.35)
-        ax.plot(xs, ys, color=color, lw=1.6 if sonnet else 0.9, marker="o", ms=3 if sonnet else 2,
-                alpha=1 if sonnet else 0.6, zorder=3 if sonnet else 2)
-    son = [rel["models"]["anthropic/claude-sonnet-5.5"][k]["est"] for _, k in rhos]
-    six = [max(rel["models"][m][k]["ci95"][1] for m in ORDER[1:]) for _, k in rhos]
-    ax.text(2.5, (son[2] + son[3]) / 2 - 0.2, "Claude Sonnet 5.5", color=BLUE, fontsize=7, va="top", ha="center")
-    ax.text(2.5, (six[2] + six[3]) / 2 + 0.15, "the other six models", color=MUTED, fontsize=7, va="bottom", ha="center")
-    ax.set_xticks(range(len(rhos)))
-    ax.set_xticklabels(["0.47\n(SCF)", "0.57", "0.60", "0.68", "0.80"])
-    ax.set_xlabel("Assumed reliability of the answer", color=INK)
-    ax.set_ylabel("Swing / corrected benchmark swing", color=INK)
-    ax.set_xlim(-0.25, 4.25)
-    ax.set_ylim(0.8, 4.4)
-    style(ax)
-    ax.spines["left"].set_visible(True)
-    ax.spines["left"].set_color(MUTED)
-    ax.yaxis.grid(True, color=GRID, lw=0.8)
-    ax.xaxis.grid(False)
-    fig.tight_layout()
-    fig.savefig(os.path.join(HERE, "figures", "excess.pdf"), bbox_inches="tight")
-
-
-def who_figure(wb):
-    """Swing by household group (all-model average, 95% intervals), with the share of the group whose answer
-    changed among all eligible panel households."""
-    order = [("Age", "age", ["under 40", "40 to 59", "60 and over"]),
-             ("Net worth", "net worth", ["bottom third", "middle third", "top third"]),
-             ("Income", "income", ["bottom third", "middle third", "top third"]),
-             ("Education", "education", ["no high school diploma", "high school diploma", "some college",
-                                         "bachelor's degree or higher"])]
-    short = {"no high school diploma": "no high school", "high school diploma": "high school",
-             "bachelor's degree or higher": "bachelor's or more"}
-    rows, y, ticks, labels = [], 0, [], []
-    for title, g, levels in order:
-        labels.append(title); ticks.append(y); rows.append(None); y -= 1
-        for lv in levels:
-            rows.append((y, wb["groups"][g][lv])); ticks.append(y); labels.append("   " + short.get(lv, lv)); y -= 1
-        y -= 0.4
-    fig, ax = plt.subplots(figsize=(3.4, 3.3))
-    for r in rows:
-        if r is None:
-            continue
-        yy, v = r
-        s = v["all models"]["swing_pp"]
-        ax.plot(s["ci95"], [yy, yy], color=BLUE, lw=2, solid_capstyle="round")
-        ax.plot(s["est"], yy, "o", color=BLUE, ms=5, mec="white", mew=1)
-        ax.text(27.5, yy, f"{100 * v['share_answer_changed']['est']:.0f}%", color=MUTED, fontsize=7, va="center", ha="right")
-    ax.text(27.5, ticks[0] + 0.9, "answer\nchanged", color=MUTED, fontsize=6.5, ha="right", va="bottom")
-    ax.set_yticks(ticks)
-    ax.set_yticklabels(labels, color=INK, fontsize=7.5)
-    for t, lab in zip(ax.get_yticklabels(), labels):
-        if not lab.startswith(" "):
-            t.set_fontweight("bold")
-    ax.set_xlabel("Swing, average of seven models (pp)", color=INK)
-    ax.set_xlim(0, 28)
-    ax.set_ylim(y + 0.6, 1.2)
-    style(ax)
-    fig.tight_layout()
-    fig.savefig(os.path.join(HERE, "figures", "who.pdf"), bbox_inches="tight")
+    ax.set_aspect("equal")
+    frame(ax, "y")
+    h, l = ax.get_legend_handles_labels()
+    ax.legend(h[2:] + h[:2], l[2:] + l[:2], loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2,
+              borderaxespad=0.1, handletextpad=0.3, columnspacing=1.2, fontsize=7)
+    save(fig, "clarify.pdf")
 
 
 def main():
-    plt.rcParams.update({"font.family": "serif", "font.size": 8.5})
+    setup_style()
     eb, bm = load("error-bars-results.json"), load("benchmark-results.json")
     scf, rr = load("scf-panel-retest-results.json"), load("rating-retest-results.json")
     rel = load("reliable-check-results.json")
