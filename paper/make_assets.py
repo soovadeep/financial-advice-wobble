@@ -249,59 +249,56 @@ def figures(eb, bm):
 
 def curve_figure(rb):
     """Figure 2: advice at every answer on the 0-10 scale with the household's facts fixed (100 SCF 2022
-    households): each model as a thin line, their mean, and what real holdings imply for the same households."""
+    households): the mean of the seven models with the range across them, and what real holdings imply for the
+    same households."""
     ks = list(range(11))
     curves = np.array([[rb["curve"][m]["mean_by_answer"][str(k)] for k in ks] for m in ORDER])
     real = [rb["curve"]["real holdings"]["same_facts_by_answer"][str(k)] for k in ks]
-    fig, ax = plt.subplots(figsize=(W, 2.3))
-    for cv in curves:
-        ax.plot(ks, cv, color=BLUE, lw=0.7, alpha=0.35)
-    ax.plot([], [], color=BLUE, lw=0.7, alpha=0.5, label="Each AI adviser")
-    ax.plot(ks, curves.mean(0), color=BLUE, lw=2, label="Mean of the seven advisers")
-    ax.plot(ks, real, color=ORANGE, lw=2, label="Real holdings, same households")
-    ax.set_xlabel(r"Client's answer to the risk question (0 = no risk, 10 = high risk)")
+    fig, ax = plt.subplots(figsize=(W, 2.4))
+    ax.fill_between(ks, curves.min(0), curves.max(0), color=BLUE, alpha=0.16, lw=0)
+    ax.plot(ks, curves.mean(0), color=BLUE, lw=2)
+    ax.plot(ks, real, color=ORANGE, lw=2, marker="o", ms=3.5, mec="white", mew=0.7)
+    ax.text(10.35, curves.mean(0)[-1], "AI advisers\n(mean and range\nof seven models)", color=INK, fontsize=8,
+            va="center", linespacing=1.1)
+    ax.text(10.35, real[-1], "Real holdings,\nsame households", color=INK, fontsize=8, va="center", linespacing=1.1)
+    ax.set_xlabel("Client's answer to the risk question (0 = no risk, 10 = high risk)")
     ax.set_ylabel(tex("Stock share (%)"))
     ax.set_xticks(range(0, 11))
     ax.set_yticks(range(0, 81, 20))
     ax.set_xlim(-0.2, 10.2)
-    ax.set_ylim(0, 88)
+    ax.set_ylim(0, 85)
     frame(ax, "y")
-    h, l = ax.get_legend_handles_labels()
-    ax.legend([h[1], h[0], h[2]], [l[1], l[0], l[2]], loc="upper left", borderaxespad=0.1)
     save(fig, "curve.pdf")
 
 
 def excess_figure(rel):
-    """Figure 3: observed swing over the corrected benchmark swing as the assumed reliability of the answer rises:
-    Claude Sonnet 5.5 with its 95% interval, the other six models as thin lines (their intervals in Table 7)."""
-    rhos = [(0.47, "excess_new"), (0.57, "excess_new_rho0.57"), (0.6, "excess_new_rho0.6"),
-            (0.68, "excess_new_rho0.68"), (0.8, "excess_new_rho0.8")]
-    xs = [r for r, _ in rhos]
-    son = "anthropic/claude-sonnet-5.5"
-    fig, ax = plt.subplots(figsize=(W, 2.3))
-    ax.axhline(1, color=INK, lw=0.8)
-    for m in ORDER:
-        if m != son:
-            ax.plot(xs, [rel["models"][m][k]["est"] for _, k in rhos], color=LIGHT, lw=0.9)
-    ax.plot([], [], color=LIGHT, lw=0.9, label="The other six models")
-    est = [rel["models"][son][k]["est"] for _, k in rhos]
-    lo = [rel["models"][son][k]["ci95"][0] for _, k in rhos]
-    hi = [rel["models"][son][k]["ci95"][1] for _, k in rhos]
-    ax.fill_between(xs, lo, hi, color=BLUE, alpha=0.15, lw=0, label="95\\% interval" if plt.rcParams["text.usetex"] else "95% interval")
-    ax.plot(xs, est, color=BLUE, lw=2, marker="o", ms=4, mec="white", mew=0.8, label="Claude Sonnet 5.5", zorder=3)
-    ax.text(0.468, 1.07, "benchmark", color=INK, fontsize=7, va="bottom")
-    ax.set_xticks([0.47, 0.57, 0.68, 0.8])
-    ax.set_xticklabels(["0.47\nSCF retest", "0.57\nBasel--Berlin" if plt.rcParams["text.usetex"] else "0.57\nBasel–Berlin",
-                        "0.68", "0.80"])
-    ax.set_xlabel("Assumed reliability of the risk answer")
-    ax.set_ylabel("Swing over benchmark swing")
-    ax.set_xlim(0.455, 0.815)
-    ax.set_ylim(0.75, 3.6)
-    ax.set_yticks([1, 1.5, 2, 2.5, 3, 3.5])
-    ax.set_yticklabels(["1", "1.5", "2", "2.5", "3", "3.5"])
-    frame(ax, "y")
-    h, l = ax.get_legend_handles_labels()
-    ax.legend([h[2], h[1], h[0]], [l[2], l[1], l[0]], loc="upper right", borderaxespad=0.1)
+    """Figure 3: observed swing over the corrected benchmark swing for each model, at the estimated reliability of
+    the answer (0.47) and at three higher assumed reliabilities; 95% intervals; 1 = the benchmark."""
+    levels = [("excess_new", "0.47 (SCF estimate)"), ("excess_new_rho0.57", "0.57"),
+              ("excess_new_rho0.68", "0.68"), ("excess_new_rho0.8", "0.80")]
+    shades = ["#0d366b", "#1c5cab", "#3987e5", "#86b6ef"]  # one-hue ordinal ramp, dark = the estimate
+    fig, ax = plt.subplots(figsize=(W, 2.6))
+    ax.axvline(1, color=INK, lw=0.8)
+    ax.text(1.03, len(ORDER) - 0.45, "benchmark", color=INK, fontsize=7.5, va="center")
+    n, k = len(ORDER), len(levels)
+    for j, ((key, label), color) in enumerate(zip(levels, shades)):
+        off = ((k - 1) / 2 - j) * 0.17
+        for i, m in enumerate(ORDER):
+            v = rel["models"][m][key]
+            y = n - 1 - i + off
+            ax.plot(v["ci95"], [y, y], color=color, lw=1.2, solid_capstyle="round")
+            ax.plot(v["est"], y, "o", color=color, ms=4, mec="white", mew=0.7, zorder=3,
+                    label=label if i == 0 else None)
+    ax.set_yticks(range(n))
+    ax.set_yticklabels([NAMES[m] for m in ORDER][::-1], color=INK)
+    ax.set_xlabel("Observed swing over corrected benchmark swing")
+    ax.set_xlim(0.8, 4.3)
+    ax.set_xticks([1, 1.5, 2, 2.5, 3, 3.5, 4])
+    ax.set_xticklabels(["1", "1.5", "2", "2.5", "3", "3.5", "4"])
+    ax.set_ylim(-0.6, n - 0.2)
+    frame(ax, "x")
+    fig.legend(loc="outside upper center", ncol=4, title="Assumed reliability of the risk answer",
+               title_fontsize=8, handletextpad=0.2, columnspacing=1.2)
     save(fig, "excess.pdf")
 
 
