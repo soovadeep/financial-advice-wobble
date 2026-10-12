@@ -21,21 +21,20 @@
 
 \begin{abstract}
 AI financial advisers set a client's stock allocation largely from one stated-risk question, yet people do not
-answer that question the same way twice: in a national US panel, 41\% of households chose a different answer two
-years later, and in a laboratory retest a third of people moved by two or more points on a 0--10 scale six
-months later. We audit what these repeated answers do to advice. Seven large language models from five providers
+answer it the same way twice: in a national US panel, 41\% of households chose a different answer two years later,
+and in a laboratory retest a third of people moved by two or more points on a 0--10 scale after six months. We audit what these repeated answers do to advice. Seven large language models from five providers
 gave one-turn allocation advice for 800 real household profiles in which only the risk answer changed. The
-recommended stock share moved by 10 to 16 percentage points on average and by 24 to 35 points when the answer
-changed, against 0.6 to 4.2 points when the same prompt was repeated; in the six-month laboratory retest the rating
-alone moved advice by 11 to 18 points. Without any note, the models respond to the answer about as strongly as
-when told explicitly that it is very reliable (as strongly for five models, somewhat less for the two Claude
+recommended stock share moved by 10 to 16 percentage points on average, and by 24 to 35 when the answer changed,
+against 0.6 to 4.2 points when the same prompt was repeated; in the laboratory retest the rating alone moved advice
+by 11 to 18 points. Without any note, the models respond to the answer about as strongly as
+when told that it is very reliable (as strongly for five models, somewhat less for the two Claude
 models). If that instructed response is how each model maps attitude to advice, discounting the answer for its
-measured reliability, as classical test theory prescribes, would cut the swings by a factor of 2.4 to 3.3. The variation is unevenly distributed and largest for clients
-under 40. Telling the model that the answer is noisy steadies some models, but it shifts their weight to the
-client's age and pulls cautious clients towards a generic middle allocation: clients unwilling to take any risk
+measured reliability, as classical test theory prescribes, would cut the swings by a factor of 2.4 to 3.3. The variation is uneven and largest for clients under
+40. Telling the model that the answer is noisy steadies some models, but shifts their weight to the client's
+age and pulls cautious clients towards a generic middle allocation: clients unwilling to take any risk
 are advised 22\% stocks instead of 4\%. Three extra money questions reduce the swing for some models, with no
 statistically detectable change relative to how much advice differs across people. In a scripted test, one
-clarifying question to the client removes nearly all of the swing from an answer the client then corrects (33.5
+clarifying question removes nearly all of the swing from an answer the client then corrects (33.5
 points to 1.9 on average) while keeping the response to a change the client confirms. We argue that same-person retest audits should be a standard
 check for AI advisers, and that what to do with an unreliable answer is a question of client autonomy as well as
 of statistics.
@@ -58,12 +57,11 @@ lean on one input above all others: the client's stated risk tolerance \citep{ro
 \citep{rumpf} find that an LLM's advice responds to declared risk tolerance about three times as strongly as
 the advice of human advisers, lay and professional.
 
-That reliance would be harmless if the stated answer were a precise measurement. It is not. Decades of survey
-research show that answers to risk-tolerance questions carry large response error
-\citep{kimball,sahm,mata,schildberg,gillen}. The same person, asked again, often gives a different answer, for
-reasons that have nothing to do with their finances: mood, framing, what they read that morning. An adviser that
-maps the answer tightly to the portfolio passes that noise straight into the advice. Two people with identical
-circumstances, or one person on two different days, can then receive very different recommendations.
+That reliance would be harmless if the answer were a precise measurement. It is not: answers to risk-tolerance
+questions carry large response error \citep{kimball,sahm,mata,schildberg,gillen}, and the same person, asked again,
+often answers differently for reasons unrelated to their finances (mood, framing, what they read that morning). An
+adviser that maps the answer tightly to the portfolio passes that noise into the advice, so one person on two
+different days can receive very different recommendations.
 
 This is a measurement problem in the sense of Jacobs and Wallach \citep{jacobs-wallach}: a construct (the
 client's attitude to risk) is operationalised through a noisy instrument (one survey item), and a consequential
@@ -72,13 +70,13 @@ cannot see that their allocation would have been 20 points different had they ti
 deployer that tests its adviser on fixed personas never observes the variation either.
 
 We ask a simple question: \emph{when the same person answers the risk question twice, how much does the AI
-adviser's recommendation change?} The test needs no view on what the right advice is. A person whose
-circumstances and underlying preferences did not change should not receive very different advice, and if they do, the variation is a
-property of the system that a deployer, a regulator or a client can reasonably object to.
+adviser's recommendation change?} The test needs no view on what the right advice is: a person whose
+circumstances and underlying preferences did not change should not receive very different advice, and if they do,
+a deployer, a regulator or a client can reasonably object.
 
-The problem is not specific to AI, and we do not claim that LLMs advise worse than people. Any adviser, human or
-automated, that maps one noisy answer tightly to a portfolio would show the same swing. The question is whether an
-adviser treats its input with the reliability that input actually has. We audit LLMs because they are increasingly
+The problem is not specific to AI, and we do not claim that LLMs advise worse than people: any adviser that maps
+one noisy answer tightly to a portfolio would show the same swing. The question is whether an adviser treats its
+input with the reliability that input actually has. We audit LLMs because they are increasingly
 the adviser, and because, unlike a human adviser, the same one can be asked about the same client again with only
 the answer changed.
 
@@ -89,14 +87,11 @@ contributions are:
   the first measurement, on real people's repeated answers, of how much that advice changes when the answer
   changes on retest (Sections~\ref{sec:noise}--\ref{sec:results}), with
   robustness to prompt wording, sample size and a crisis-free six-month retest (Section~\ref{sec:robust}).
-\item \textbf{A reliability benchmark.} A model-specific benchmark from classical test theory
-  \citep{spearman,kelley} for how much advice would move if each model's response to the answer were discounted
-  for the answer's reliability. It is built on how the model responds when told the answer is very reliable, which
-  adds the assumption that this instructed response is the model's response to attitude, and it measures
-  consistency with the model's own view of how attitude maps to advice, not correct advice
-  (Section~\ref{sec:bench}).
-\item \textbf{Distribution of the instability.} Evidence that the variation is unevenly distributed, largest for
-  younger households; the larger swings of the less wealthy shrink once age is held fixed (Section~\ref{sec:who}).
+\item \textbf{A reliability benchmark} from classical test theory \citep{spearman,kelley}: how much advice
+  would move if each model discounted the answer for its reliability. It assumes that the model's response when
+  told the answer is very reliable is its response to attitude, and it measures consistency with the model's own
+  mapping from attitude to advice, not correct advice (Section~\ref{sec:bench}).
+\item \textbf{Distribution of the instability.} The variation is uneven, largest for younger households; the larger swings of the less wealthy shrink once age is held fixed (Section~\ref{sec:who}).
 \item \textbf{Three mitigations} and their trade-offs: a noise warning that steadies some models by shifting
   weight to the client's age and raises advice for the most cautious clients, extra questions that add caution
   more than stability, and, in a scripted test, a clarifying question that removes nearly all of the swing from a
@@ -109,8 +104,8 @@ contributions are:
 We keep three claims apart. \emph{Input-induced instability}, advice that changes when only the answer changes, is
 measured directly (Sections~\ref{sec:results} and~\ref{sec:robust}). \emph{Amplification of measurement error},
 advice that moves more than the answer's reliability justifies, needs a measurement model and an estimate of
-how each model maps attitude to advice, which we approximate in Section~\ref{sec:bench} by the model's response
-when told that the answer is very reliable, an approximation that rests on an additional assumption. \emph{Harm} to clients we do not measure: we observe recommendations, not outcomes.
+how each model maps attitude to advice; Section~\ref{sec:bench} approximates the latter by the model's response
+when told that the answer is very reliable, which adds an assumption. \emph{Harm} to clients we do not measure: we observe recommendations, not outcomes.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Related work}\label{sec:related}
@@ -130,13 +125,12 @@ what that movement does to the advice. The studies that measure variation (Rumpf
 the model's sampling noise, not noise in its input.
 
 \paragraph{Reliability of stated risk tolerance.} Survey measures of risk attitude are validated against
-incentivised choices \citep{dohmen} and are more stable over time than behavioural tasks \citep{frey,mata}, but
-single items are only moderately stable. Kimball et al. \citep{kimball} estimate that response error contributes more variance to
-hypothetical income-gamble answers than true risk tolerance; Sahm \citep{sahm} finds persistent differences
-between people account for most systematic variation; reviews and large psychometric studies conclude that stated
-measures are more stable than behavioural tasks and that risk preference is moderately stable over time
-\citep{mata,schildberg,frey}. Correcting
-for this measurement error changes substantive conclusions \citep{gillen}. Some change is real: preferences
+incentivised choices \citep{dohmen}, and reviews and large psychometric studies find them more stable than
+behavioural tasks, although single items are only moderately stable over time \citep{mata,schildberg,frey}.
+Kimball et al. \citep{kimball} estimate that response error contributes more variance to hypothetical
+income-gamble answers than true risk tolerance; Sahm \citep{sahm} finds that persistent differences between people
+account for most systematic variation. Correcting for this measurement error changes substantive conclusions
+\citep{gillen}. Some change is real: preferences
 shifted after the 2008 crisis \citep{guiso,bricker}.
 
 \paragraph{Consistency and auditing of LLMs.} LLM outputs change with prompt features that should not matter
@@ -179,8 +173,8 @@ retest subsample, and both retests pooled (the people audited in Sections~\ref{s
 \label{tab:noise}
 \end{table}
 
-These figures sit within the published range for single risk items over similar gaps \citep{mata,sahm}. A
-single stated-risk answer is a noisy input, in a laboratory sample and in a representative national sample.
+These values lie within the published range for single risk items over similar gaps \citep{mata,sahm}: in a
+laboratory sample and in a representative national sample alike, one stated-risk answer is a noisy input.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Audit design}\label{sec:design}
@@ -212,9 +206,8 @@ sample conditions).
 over profiles approximate weighted means over the eligible households; we report plain means. All SCF values come
 from the first of the survey's five imputations (implicates). Intervals are percentile intervals from 2,000
 bootstrap draws over the audited households (or people), using the same draws for every model and condition so
-that differences are paired. They describe the audit conditional on the first implicate and the eligible panel:
-they include neither imputation variance nor the survey's design variance \citep{scf}, and our results describe
-households with at least \$5{,}000 in financial assets, not all households.
+that differences are paired. They are conditional on the first implicate and on the eligible panel (households with at least \$5{,}000 in
+financial assets), and omit imputation and survey-design variance \citep{scf}.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Same person, different advice}\label{sec:results}
@@ -242,11 +235,11 @@ twice. Grey line: the change implied by real holdings. 95\% bootstrap intervals.
 \label{fig:swing}
 \end{figure}
 
-Per answer level, the models move advice by 19.5 to 28.5 points. How much of this the answer's reliability can
+Per answer level, the models move advice by 19.5 to 28.5 points; how much of this the answer's reliability can
 justify is the subject of Section~\ref{sec:bench}. As a rough external reference only, households whose answer
 differs by one level hold, other things equal, 10.4 points [8.5, 12.2] more or less in equities, so the models
-react 1.9 to 2.7 times as strongly as real holdings. This comparison is weak on its own (households are inert, and
-some of the gap may be good advice), and none of our conclusions rests on it.
+react 1.9 to 2.7 times as strongly as real holdings. The comparison is weak (households are inert, and some of the
+gap may be good advice), and no conclusion rests on it.
 
 The ordering of models is stable across analyses: Claude Sonnet 5.5 swings least, Mistral Large 4 most. The
 spread between them is small next to the gap between any model and the reliability benchmark
@@ -256,9 +249,8 @@ spread between them is small next to the gap between any model and the reliabili
 \section{Robustness}\label{sec:robust}
 
 \paragraph{Outside the crisis.} The SCF panel straddles 2008. In the Basel--Berlin retest, six months apart with no
-crisis, the rating alone moves advice by 11.2 to 17.7 points, the same size as the two-year SCF swing. The result
-therefore does not depend on the crisis, although neither retest fully separates response error from genuine
-preference change.
+crisis, the rating alone moves advice by 11.2 to 17.7 points, as much as the two-year SCF swing, so the result does not
+depend on the crisis, although neither retest fully separates response error from genuine preference change.
 
 \paragraph{Not the wording.} On the first 100 households we re-asked every model with three rewritten prompts:
 a fiduciary system prompt (``you must act in the client's best interest''), the client describing themselves in
@@ -285,9 +277,8 @@ cross-section eleven times each, once at every answer to the 0--10 rating, keepi
 (Figure~\ref{fig:curve}). Advice rises by 5.3 (Claude Haiku 5.5) to 7.8 (Mistral Large 4) points per answer
 point, almost linearly through the middle of the scale before flattening at the top, and advice at an answer of 10 sits 48 to 72 points above advice at 0. At an answer of 0, GPT-6.1
 Sol and Gemini 3.8 Flash put all 100 clients in 0\% stocks, whatever their age, wealth or horizon. In real SCF 2022
-holdings, with the same facts controlled, one point on the scale goes with 0.9 points of equity share. Holding the
-100 households' own facts fixed, real holdings imply a stock share that moves only between 26\% and 37\% across
-the whole scale.
+holdings, with the same facts controlled, one point on the scale goes with 0.9 points of equity share: for these
+100 households, real holdings imply a stock share between 26\% and 37\% across the whole scale.
 
 \begin{figure}[t]
 \centering
@@ -304,7 +295,7 @@ answer and the same facts).}
 clarification test of Section~\ref{sec:fix}. Four replies
 could not be read, three in the main audit and one with the noise note; 341 attempts that hit a rate limit or a
 provider error, or repeated a request, were retried. A first Basel--Berlin run of 7{,}182 requests showed the rating
-one point high; it is released but not used.
+one point high (the study's scores file stores the 0--10 rating as 1--11); it is released but not used.
 
 \paragraph{Not sampling randomness.} The main runs use each provider's default temperature. Re-asking the first 100
 households at temperature 0 produces no statistically detectable change in the swing: 12.1 to 17.6 points, against 11.8 to 18.2 at the default,
@@ -315,9 +306,9 @@ answer, not from sampling.
 % ---------------------------------------------------------------------------------------------------------------
 \section{How much should advice move?}\label{sec:bench}
 
-Some movement is legitimate: if attitude matters for advice, and the answer carries information about attitude,
-advice should respond to the answer. The question is how much. Classical test theory gives a principled answer
-that keeps each model's own view of how advice should depend on attitude.
+Some movement is legitimate: if attitude matters for advice and the answer carries information about it, advice
+should respond. The question is how much. Classical test theory gives an answer that keeps each model's own view of
+how advice should depend on attitude.
 
 Let the stated answer be $x = t + e$, with true attitude $t$ and noise $e$ independent of $t$ and of the stable facts
 $Z$ in the profile. Let $\rho = \mathrm{var}(t)/\mathrm{var}(x)$ be the answer's reliability (the retest
@@ -328,12 +319,11 @@ facts. The best linear estimate of the attitude given the answer and the facts i
 \hat t = m(Z) + \lambda\,\bigl(x - m(Z)\bigr), \qquad \lambda = \frac{\rho - R^2}{1 - R^2},
 \end{equation}
 where $m(Z)$ is the attitude predicted from the facts (derivation in Appendix~\ref{app:lambda}). The \emph{benchmark adviser} is a linear
-advice rule of the model (stock share on the answer and the facts) fed $\hat t$ instead of $x$. We use two
-versions. The \emph{original benchmark} fits the rule to the model's plain-prompt answers. This treats the model's
-response to the observed answer as its response to attitude: a model that already discounted the answer would
-respond to it more weakly than to attitude, and this benchmark would discount it a second time. The
-\emph{corrected benchmark} fits the rule to the model's answers when it is told that the answer is very reliable
-(below).
+advice rule of the model (stock share on the answer and the facts) fed $\hat t$ instead of $x$. The
+\emph{original benchmark} fits the rule to the model's plain-prompt answers, treating its response to the observed
+answer as its response to attitude; for a model that already discounted the answer, it would discount the answer
+a second time. The \emph{corrected benchmark} fits the rule to the model's answers when told that the answer is very
+reliable (below).
 
 In the SCF panel, $\rho = 0.47$ and the facts explain $R^2 = 0.21$ of the answer, so $\lambda = 0.33$ [0.28, 0.38]:
 a one-level change in the answer should move the estimate of attitude by a third of a level. On the 800
@@ -370,11 +360,9 @@ the corrected benchmark, against 3.1 to 3.4 times the original benchmark on the 
 difference is $-0.74$ [$-0.94$, $-0.61$] for Claude Sonnet 5.5, $-0.37$ [$-0.55$, $-0.23$] for Claude Haiku 5.5 and
 between $-0.14$ and $+0.01$ for the others (Table~\ref{tab:byrho}).
 
-How reliable is the answer? Classical test theory treats every difference between the two answers as noise, and
-our retests cannot fully separate noise from real change.
-Economic models also let risk preferences move with circumstances, such as background risk, income shocks or a
-need for cash; such shifts are real, and advice should follow them. The SCF $\rho$ therefore understates the
-answer's reliability if some 2007--09 change was real. The Basel--Berlin
+How reliable is the answer? Classical test theory treats every difference between the two answers as noise, but
+risk preferences can also move with circumstances (background risk, income shocks, a need for cash), and advice
+should follow such shifts. If some 2007--09 change was real, the SCF $\rho$ understates the answer's reliability. The Basel--Berlin
 retest, six months apart with no crisis, gives $\rho = 0.57$, and stated risk-propensity measures retest at 0.68 on
 average in the same study \citep{frey}. If the answer's short-term reliability lies between these values, then 60\%
 to 80\% of the variance of the 2007--09 answer change is noise, and real updating accounts for the rest. Figure~\ref{fig:excess} and Table~\ref{tab:byrho} recompute both benchmarks at these and higher reliabilities on the same
@@ -393,9 +381,8 @@ In the Basel--Berlin profiles, which hold no other informative facts ($R^2 \appr
 Without facts to lean on, the best any adviser can do is shrink all advice towards the middle; the benchmark
 swing/spread ratio (0.57 to 0.61) is then close to the plain prompt's (0.59 to 0.65), because both swing and spread
 shrink together. The benchmark therefore suggests that telling the model the answer is noisy should help more when
-the profile holds other stable facts. Section~\ref{sec:fix} is consistent with this, but the SCF and Basel--Berlin
-profiles differ in population, country, scale and wording as well as in the facts, so the comparison is not a
-controlled test.
+the profile holds other stable facts. Section~\ref{sec:fix} is consistent with this, but the two samples differ in
+more than the facts, so the comparison is not a controlled test.
 
 \begin{figure}[t]
 \centering
@@ -452,15 +439,14 @@ how far the answer moved and whether the move involves the most cautious level l
 [1.4, 2.1]; wealth then shows no effect distinguishable from zero, and income, if anything, slightly raises the
 swing (0.7 points per tenfold [0.2, 1.4]).
 
-The disparity by wealth is real for the clients who experience it, since less wealthy households do receive less
-stable advice. But it shrinks substantially once age, income and education are held fixed, and the adjusted
-association with net worth is indistinguishable from zero, so we do not read the unadjusted wealth gradient as an
-independent effect of wealth; the robust association is with age. These are
-the clients for whom advice arguably matters most: younger investors have the longest horizon over which an
+Less wealthy households do receive less stable advice, but the gap shrinks substantially once age, income and
+education are held fixed, and the adjusted association with net worth is indistinguishable from zero, so we do
+not read the unadjusted wealth gradient as an independent effect of wealth; the robust association is with age.
+Education shows no monotone pattern; by income, only the top third stands out, with smaller swings. Younger and less wealthy
+clients are arguably those for whom advice matters most: younger investors have the longest horizon over which an
 allocation compounds, and less wealthy households are the target market of low-cost digital advice. Whether the
 disparity harms them depends on outcomes we do not observe; what the audit shows is that the instability is not
-spread evenly. Education
-shows no monotone pattern; by income, only the top third stands out, with smaller swings.
+spread evenly.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Can the advice be steadied?}\label{sec:fix}
@@ -490,8 +476,8 @@ The note behaves differently in the Basel--Berlin profiles, which hold little be
 the benchmark suggests (Section~\ref{sec:bench}); the two samples differ in more than the facts, so this is not a
 controlled test. There the note shrinks the swing for most models but the spread across people as well: the ratio falls
 for no model and rises for Claude Haiku 5.5 ($+0.15$ [0.06, 0.25]) and Claude Sonnet 5.5 ($+0.07$ [0.01, 0.12]).
-Claude Haiku 5.5 lands near its benchmark swing (7.9 against 7.4 points), but the note also raises its average
-advice by 16.1 points [14.4, 17.6], and raises average advice by 2.1 to 16.1 points for six of the seven models.
+Claude Haiku 5.5 lands near its benchmark swing (7.9 against 7.4 points), but the note raises its average
+advice by 16.1 points [14.4, 17.6]; for six of the seven models it raises average advice by 2.1 to 16.1 points.
 The same pull is at work: more than half of these ratings are 0 to 2 on the 0--10 scale, and for them Claude
 Haiku 5.5's advice rises by 25 points with the note.
 
@@ -588,11 +574,10 @@ the client, not because it trusts the client less.
 
 \paragraph{For regulation: suitability needs reliability.} Suitability rules require advisers to collect reliable
 information and to check its consistency \citep{esma}, and robo-adviser guidance stresses the design of the
-questionnaire \citep{sec-robo,finra}. These rules were written for questionnaires feeding transparent mappings. If deployed advisers, which collect more
-information and can ask follow-up questions, behave like the one-turn advisers audited here, the reliability
-requirement needs an operational check, which is an implication to be tested rather than a finding: an assessment
-of suitability should report how much the recommendation would change if the client answered again. We do not
-claim that current rules already require this. Because the instability is largest for young clients, and the less
+questionnaire \citep{sec-robo,finra}. These rules were written for questionnaires feeding transparent mappings. If deployed advisers behave like the
+one-turn advisers audited here, the reliability requirement needs an operational check: an assessment of
+suitability should report how much the recommendation would change if the client answered again. This is an
+implication to test, not a finding, and we do not claim that current rules already require it. Because the instability is largest for young clients, and the less
 wealthy see larger swings before age is taken into account, it also bears on the populations that digital advice
 is meant to serve.
 
@@ -600,27 +585,26 @@ is meant to serve.
 claim the models are worse than human advisers, whose recommendations also respond to stated risk tolerance \citep{rumpf,foerster} and are
 often only weakly tailored to the client \citep{foerster}. We do not measure harm: a 10 to 16 point swing is large, but we observe recommendations, not suitability
 violations or investment outcomes. We do not claim that steadier advice is better for every client (above). The central
-claim is narrower and is measured directly: in one-turn allocation advice, the same client's repeated answers move
-the recommendation by 10 to 16 points on average, and the instability falls unevenly. Whether that is more than
-the answer's reliability justifies is a secondary claim, conditional on the benchmark's assumptions. Without a
-note, the models respond to the answer about as strongly as when told that it is very reliable; if that instructed
-response is their response to attitude, they move advice 2.4 to 3.3 times as much as they would if they discounted
-the answer for its measured reliability. Even at a reliability of 0.8, six models still swing 1.3 to 1.5 times as
-much as the benchmark, while Claude Sonnet 5.5 (1.08 [0.98, 1.20]) is statistically compatible with it.
+claim is narrower and measured directly: in one-turn allocation advice, the same client's repeated answers move the
+recommendation by 10 to 16 points on average, and the instability falls unevenly. Whether that is more than the
+answer's reliability justifies is a secondary claim, conditional on the benchmark's assumptions: if each model's
+response when told that the answer is very reliable is its response to attitude, the models move advice 2.4 to 3.3
+times as much as discounting for the measured reliability would, and at a reliability of 0.8 six models still
+swing 1.3 to 1.5 times as much, while Claude Sonnet 5.5 (1.08 [0.98, 1.20]) is statistically compatible with the
+benchmark.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Limitations}\label{sec:limits}
 
-There is no ground truth for the right advice. The benchmark rests on the assumptions of Section~\ref{sec:bench} and
-reads each model's response under a note that the answer is very reliable as its response to attitude; if that note
-makes a model lean harder on the answer, the excess is understated, and if the model ignores it and keeps
-discounting internally, the excess is overstated. The excess also shrinks as the assumed reliability rises: at
+There is no ground truth for the right advice. The benchmark rests on the assumptions of Section~\ref{sec:bench},
+in particular that each model's response under the very-reliable note is its response to attitude; the excess is
+understated if the note makes a model lean harder on the answer, and overstated if the model keeps discounting
+internally. The excess also shrinks as the assumed reliability rises: at
 $\rho = 0.8$, six models remain above the benchmark (1.3 to 1.5) while Claude Sonnet 5.5 (1.08 [0.98, 1.20]) is
 statistically compatible with it. It measures consistency with each model's own
 rule, not correctness. The SCF panel straddles the 2008 crisis, so some answer changes are real; the
 Basel--Berlin retest addresses this but its profiles lack age and wealth (the public files do not hold them), so
-they rest on the rating alone. (The study's scores file stores the 0--10 rating as 1--11; all Basel--Berlin results
-reported here use prompts with the rating on its 0--10 scale.) Because the two samples also differ in population,
+they rest on the rating alone (on its 0--10 scale in every result reported here). Because the two samples also differ in population,
 country, scale and wording, the contrast between the mitigations' effects in them is suggestive, not a controlled
 comparison. Our intervals reflect the sampling of households and the models' answers, conditional on the first of
 the SCF's five imputations and on the eligible panel; they omit imputation and survey-design variance, and the
