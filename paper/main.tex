@@ -331,7 +331,7 @@ In the SCF panel, $\rho = 0.47$ and the facts explain $R^2 = 0.21$ of the answer
 a one-level change in the answer should move the estimate of attitude by a third of a level. On the 800
 households, the original benchmark swing is 3.3 to 4.8 points; the observed swing is 3.0 to 3.4 times larger.
 Measured against personalisation, the original benchmark's swing/spread ratio on the 800 households is 0.17 to
-0.24, against 0.43 to 0.52 for the plain prompt (Table~\ref{tab:ratio} shows the first 200, where both notes were
+0.24, against 0.43 to 0.52 for the plain prompt (Table~\ref{tab:ratio} in Appendix~\ref{app:lambda} shows the first 200, where both notes were
 tested: 0.19 to 0.27 for the original benchmark and 0.24 to 0.28 for the corrected one, against 0.46 to 0.56).
 
 Because the original benchmark's rule is fitted to the model's own plain answers, the ratio of observed to
@@ -369,7 +369,7 @@ need for cash; such shifts are real, and advice should follow them. The SCF $\rh
 answer's reliability if some 2007--09 change was real. The Basel--Berlin
 retest, six months apart with no crisis, gives $\rho = 0.57$, and stated risk-propensity measures retest at 0.68 on
 average in the same study \citep{frey}. If the answer's short-term reliability lies between these values, then 60\%
-to 80\% of the variance of the 2007--09 answer change is noise, and real updating accounts for the rest. Table~\ref{tab:byrho} recomputes both benchmarks at these and higher reliabilities on the same
+to 80\% of the variance of the 2007--09 answer change is noise, and real updating accounts for the rest. Figure~\ref{fig:excess} and Table~\ref{tab:byrho} recompute both benchmarks at these and higher reliabilities on the same
 households, holding $R^2$ and $m(Z)$ at their estimates. Against the corrected benchmark the models swing 1.8 to
 2.4 times as much at $\rho = 0.57$, 1.6 to 2.2 times at a generous 0.6, and 1.4 to 1.8 times at 0.68. At
 $\rho = 0.8$, above any single-item retest we know of, the ratio is 1.3 to 1.5 for six models and 1.08 [0.98, 1.20]
@@ -389,16 +389,14 @@ the profile holds other stable facts. Section~\ref{sec:fix} is consistent with t
 profiles differ in population, country, scale and wording as well as in the facts, so the comparison is not a
 controlled test.
 
-\begin{table}[t]
-\centering\small
-\resizebox{\linewidth}{!}{\input{tables/ratio.tex}}
-\caption{Swing/spread ratio for the plain prompt, the prompt with a note that the answer is noisy, and the
-reliability benchmark. SCF: the first 200 households, where both notes were tested; the original benchmark uses
-each model's rule fitted to its plain-prompt answers, the corrected benchmark the rule fitted when the model is told
-that the answer is very reliable (Section~\ref{sec:bench}). Basel--Berlin: original benchmark only, as the
-reliable-answer note was not tested there. 95\% bootstrap intervals.}
-\label{tab:ratio}
-\end{table}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.6\linewidth]{figures/excess.pdf}
+\caption{Observed swing over the corrected benchmark swing as the assumed reliability of the answer rises, on
+the first 200 SCF households ($R^2$ and $m(Z)$ held at their estimates). Dashed line: the benchmark. Lines: the
+seven models; bars: 95\% bootstrap intervals. Numbers for both benchmarks in Table~\ref{tab:byrho}.}
+\label{fig:excess}
+\end{figure}
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Who bears the wobble?}\label{sec:who}
@@ -407,20 +405,18 @@ Noise in advice is not only inefficient; it can be unequal. What we compare acro
 advice, not its level: recommending more stocks to younger clients can be justified by their horizon, but if a young
 client's underlying preference has not changed, advice that moves further for them has no such justification. Two
 things determine how much a group is affected: how often its members' answers change (exposure) and how far the
-advice moves when they do (sensitivity). Table~\ref{tab:who} breaks the 800 households down by their 2007 net
-worth, income, age and education. All of them held at least \$5,000 in financial assets in 2007
+advice moves when they do (sensitivity). Figure~\ref{fig:who} breaks the 800 households down by their 2007 net
+worth, income, age and education (Table~\ref{tab:who} in Appendix~\ref{app:who} adds the audited households' shares, the swing if the answer changed and the range across models). All of them held at least \$5,000 in financial assets in 2007
 (Section~\ref{sec:design}), so the least wealthy households, who may be the most exposed, are not covered.
 
-\begin{table}[t]
-\centering\small
-\resizebox{\linewidth}{!}{\input{tables/who.tex}}
-\caption{Swing by household group (800 SCF panel households). Answer changed: share of the group whose answer
-changed, among all 2,859 eligible panel households (panel-weighted) and among the 800 audited households
-(unweighted, since they were drawn with probability proportional to the weight). Swing, all models: each household's swing averaged over the
-seven models, with 95\% bootstrap intervals. Swing if changed: the same all-model average, among the group's
-households whose answer changed. Range: lowest and highest single-model swing.}
-\label{tab:who}
-\end{table}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.6\linewidth]{figures/who.pdf}
+\caption{Swing by household group (800 SCF panel households, 2007 characteristics), averaged over the seven
+models, with 95\% bootstrap intervals. Right: the share of the group whose answer changed, among all 2{,}859
+eligible panel households (panel-weighted). Details in Table~\ref{tab:who}.}
+\label{fig:who}
+\end{figure}
 
 The gradient is steepest by wealth and age. Households in the bottom third of net worth see an average swing of
 17.1 points [14.2, 19.9], against 11.2 [9.3, 13.2] for the top third; households under 40 see 20.4 [16.9, 24.2],
@@ -723,11 +719,35 @@ differences are paired.
 
 \begin{table}[h]
 \centering\small
+\resizebox{\linewidth}{!}{\input{tables/ratio.tex}}
+\caption{Swing/spread ratio for the plain prompt, the prompt with a note that the answer is noisy, and the
+reliability benchmark. SCF: the first 200 households, where both notes were tested; the original benchmark uses
+each model's rule fitted to its plain-prompt answers, the corrected benchmark the rule fitted when the model is told
+that the answer is very reliable (Section~\ref{sec:bench}). Basel--Berlin: original benchmark only, as the
+reliable-answer note was not tested there. 95\% bootstrap intervals.}
+\label{tab:ratio}
+\end{table}
+
+\begin{table}[h]
+\centering\small
 \resizebox{\linewidth}{!}{\input{tables/byrho.tex}}
 \caption{Observed swing over the benchmark swing, by benchmark and assumed reliability, on the first 200 SCF
 households. At $\rho = 0.47$, the estimate, $\lambda = 0.33$; the latent scale uses $\lambda^* = 0.40$. 95\%
 bootstrap intervals; the differences are paired.}
 \label{tab:byrho}
+\end{table}
+
+\section{Swing by household group}\label{app:who}
+
+\begin{table}[h]
+\centering\small
+\resizebox{\linewidth}{!}{\input{tables/who.tex}}
+\caption{Swing by household group (800 SCF panel households). Answer changed: share of the group whose answer
+changed, among all 2,859 eligible panel households (panel-weighted) and among the 800 audited households
+(unweighted, since they were drawn with probability proportional to the weight). Swing, all models: each household's swing averaged over the
+seven models, with 95\% bootstrap intervals. Swing if changed: the same all-model average, among the group's
+households whose answer changed. Range: lowest and highest single-model swing.}
+\label{tab:who}
 \end{table}
 
 \end{document}
