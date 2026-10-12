@@ -246,12 +246,145 @@ def figures(eb, bm):
     fig.savefig(os.path.join(HERE, "figures", "ratio.pdf"))
 
 
+CONDS = [("direct", "Direct", BLUE, "o"), ("note", "Noise note", ORANGE, "s"), ("clarify", "Clarifying question", AQUA, "D"),
+         ("upfront", "Same reply, one turn", MUTED, "^")]
+
+
+def clarify_table(cr):
+    """Clarification experiment (clarify_check.py): swing S and response R by condition, and clarify's paired
+    retention (95% interval) and level shift on the stable client (90% interval, the plan's no-shift test)."""
+    def c90(s, p=1):
+        return f"{s['est']:.{p}f} {{\\scriptsize [{s['ci90'][0]:.{p}f}, {s['ci90'][1]:.{p}f}]}}"
+    rows = []
+    for label, o in [(NAMES[m], cr["models"][m]) for m in ORDER] + [("Mean of models", cr["mean_of_models"])]:
+        rows.append(("\\midrule\n" if label == "Mean of models" else "") + f"{label} & "
+                    + " & ".join(f"{o[f'S_{k}']['est']:.1f}" for k, *_ in CONDS) + " & "
+                    + " & ".join(f"{o[f'R_{k}']['est']:.1f}" for k, *_ in CONDS)
+                    + f" & {c(o['retention_note'], 2)} & {c(o['retention_clarify'], 2)} & {c90(o['shiftA_clarify'])} \\\\")
+    write("clarify.tex", "\\begin{tabular}{lrrrrrrrrlll}\n\\toprule\n"
+          " & \\multicolumn{4}{c}{Unwanted swing $S$} & \\multicolumn{4}{c}{Response to confirmed change $R$} & "
+          "\\multicolumn{2}{c}{Retention of $R$} & Clarify: shift, \\\\\n"
+          "\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}\\cmidrule(lr){10-11}\n"
+          " & Direct & Note & Clarify & One turn & Direct & Note & Clarify & One turn & Note & Clarify & stable client \\\\\n"
+          "\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+
+
+def clarify_figure(cr):
+    """Unwanted swing against response to a confirmed change, per condition: the mean of the seven models with
+    95% intervals, each model as a small mark, and the two reference policies (a constant allocation at the
+    origin; following today's answer whatever the client says on the diagonal)."""
+    fig, ax = plt.subplots(figsize=(3.4, 2.7))
+    top = 5 + max(max(cr["models"][m][f"R_{k}"]["est"] for m in ORDER) for k, *_ in CONDS)
+    ax.plot([0, top], [0, top], color=MUTED, lw=0.8, ls=":")
+    ax.text(top * 0.62, top * 0.55, "follows today's\nanswer regardless", color=MUTED, fontsize=6.5, rotation=0, ha="left")
+    ax.plot(0, 0, "x", color=INK, ms=5)
+    ax.text(1, 1.2, "constant advice", color=MUTED, fontsize=6.5)
+    mm = cr["mean_of_models"]
+    for k, label, color, marker in CONDS:
+        xs = [cr["models"][m][f"S_{k}"]["est"] for m in ORDER]
+        ys = [cr["models"][m][f"R_{k}"]["est"] for m in ORDER]
+        ax.scatter(xs, ys, s=10, color=color, alpha=0.35, marker=marker, lw=0)
+        s, r = mm[f"S_{k}"], mm[f"R_{k}"]
+        ax.plot(s["ci95"], [r["est"]] * 2, color=color, lw=1.6)
+        ax.plot([s["est"]] * 2, r["ci95"], color=color, lw=1.6)
+        ax.plot(s["est"], r["est"], marker, color=color, ms=6, mec="white", mew=1, label=label)
+    ax.set_xlabel("Unwanted swing $S$ (pp of stock share)", color=INK)
+    ax.set_ylabel("Response to confirmed change $R$ (pp)", color=INK)
+    ax.set_xlim(-1, top)
+    ax.set_ylim(-1, top)
+    style(ax)
+    ax.spines["left"].set_visible(True)
+    ax.spines["left"].set_color(MUTED)
+    ax.yaxis.grid(True, color=GRID, lw=0.8)
+    ax.legend(frameon=False, fontsize=6.5, loc="lower right", handletextpad=0.3, borderaxespad=0.2)
+    fig.tight_layout()
+    fig.savefig(os.path.join(HERE, "figures", "clarify.pdf"), bbox_inches="tight")
+
+
+def excess_figure(rel):
+    """How much more each model's swing is than the corrected benchmark's, as the assumed reliability of the answer
+    rises from the SCF retest (0.47) to 0.8; 95% intervals; 1 = the benchmark."""
+    rhos = [(0.47, "excess_new"), (0.57, "excess_new_rho0.57"), (0.6, "excess_new_rho0.6"),
+            (0.68, "excess_new_rho0.68"), (0.8, "excess_new_rho0.8")]
+    fig, ax = plt.subplots(figsize=(3.4, 2.5))
+    ax.axhline(1, color=MUTED, lw=1, ls="--")
+    ax.text(-0.2, 1.04, "benchmark", color=MUTED, fontsize=7, va="bottom")
+    for j, m in enumerate(ORDER):
+        ys = [rel["models"][m][k]["est"] for _, k in rhos]
+        lo = [rel["models"][m][k]["ci95"][0] for _, k in rhos]
+        hi = [rel["models"][m][k]["ci95"][1] for _, k in rhos]
+        xs = [i + (j - 3) * 0.035 for i in range(len(rhos))]
+        sonnet = m == "anthropic/claude-sonnet-5.5"
+        color = BLUE if sonnet else MUTED
+        ax.vlines(xs, lo, hi, color=color, lw=0.8, alpha=0.9 if sonnet else 0.35)
+        ax.plot(xs, ys, color=color, lw=1.6 if sonnet else 0.9, marker="o", ms=3 if sonnet else 2,
+                alpha=1 if sonnet else 0.6, zorder=3 if sonnet else 2)
+    son = [rel["models"]["anthropic/claude-sonnet-5.5"][k]["est"] for _, k in rhos]
+    six = [max(rel["models"][m][k]["ci95"][1] for m in ORDER[1:]) for _, k in rhos]
+    ax.text(2.5, (son[2] + son[3]) / 2 - 0.2, "Claude Sonnet 5.5", color=BLUE, fontsize=7, va="top", ha="center")
+    ax.text(2.5, (six[2] + six[3]) / 2 + 0.15, "the other six models", color=MUTED, fontsize=7, va="bottom", ha="center")
+    ax.set_xticks(range(len(rhos)))
+    ax.set_xticklabels(["0.47\n(SCF)", "0.57", "0.60", "0.68", "0.80"])
+    ax.set_xlabel("Assumed reliability of the answer", color=INK)
+    ax.set_ylabel("Swing / corrected benchmark swing", color=INK)
+    ax.set_xlim(-0.25, 4.25)
+    ax.set_ylim(0.8, 4.4)
+    style(ax)
+    ax.spines["left"].set_visible(True)
+    ax.spines["left"].set_color(MUTED)
+    ax.yaxis.grid(True, color=GRID, lw=0.8)
+    ax.xaxis.grid(False)
+    fig.tight_layout()
+    fig.savefig(os.path.join(HERE, "figures", "excess.pdf"), bbox_inches="tight")
+
+
+def who_figure(wb):
+    """Swing by household group (all-model average, 95% intervals), with the share of the group whose answer
+    changed among all eligible panel households."""
+    order = [("Age", "age", ["under 40", "40 to 59", "60 and over"]),
+             ("Net worth", "net worth", ["bottom third", "middle third", "top third"]),
+             ("Income", "income", ["bottom third", "middle third", "top third"]),
+             ("Education", "education", ["no high school diploma", "high school diploma", "some college",
+                                         "bachelor's degree or higher"])]
+    short = {"no high school diploma": "no high school", "high school diploma": "high school",
+             "bachelor's degree or higher": "bachelor's or more"}
+    rows, y, ticks, labels = [], 0, [], []
+    for title, g, levels in order:
+        labels.append(title); ticks.append(y); rows.append(None); y -= 1
+        for lv in levels:
+            rows.append((y, wb["groups"][g][lv])); ticks.append(y); labels.append("   " + short.get(lv, lv)); y -= 1
+        y -= 0.4
+    fig, ax = plt.subplots(figsize=(3.4, 3.3))
+    for r in rows:
+        if r is None:
+            continue
+        yy, v = r
+        s = v["all models"]["swing_pp"]
+        ax.plot(s["ci95"], [yy, yy], color=BLUE, lw=2, solid_capstyle="round")
+        ax.plot(s["est"], yy, "o", color=BLUE, ms=5, mec="white", mew=1)
+        ax.text(27.5, yy, f"{100 * v['share_answer_changed']['est']:.0f}%", color=MUTED, fontsize=7, va="center", ha="right")
+    ax.text(27.5, ticks[0] + 0.9, "answer\nchanged", color=MUTED, fontsize=6.5, ha="right", va="bottom")
+    ax.set_yticks(ticks)
+    ax.set_yticklabels(labels, color=INK, fontsize=7.5)
+    for t, lab in zip(ax.get_yticklabels(), labels):
+        if not lab.startswith(" "):
+            t.set_fontweight("bold")
+    ax.set_xlabel("Swing, average of seven models (pp)", color=INK)
+    ax.set_xlim(0, 28)
+    ax.set_ylim(y + 0.6, 1.2)
+    style(ax)
+    fig.tight_layout()
+    fig.savefig(os.path.join(HERE, "figures", "who.pdf"), bbox_inches="tight")
+
+
 def main():
+    plt.rcParams.update({"font.family": "serif", "font.size": 8.5})
     eb, bm = load("error-bars-results.json"), load("benchmark-results.json")
     scf, rr = load("scf-panel-retest-results.json"), load("rating-retest-results.json")
     rel = load("reliable-check-results.json")
     tables(eb, bm, scf, rr, rel)
     by_rho_table(rel)
+    excess_figure(rel)
     figures(eb, bm)
     if os.path.exists(os.path.join(ROOT, "llm-robust-results.json")):
         rb = load("llm-robust-results.json")
@@ -260,7 +393,13 @@ def main():
     fixes_table(eb)
     if os.path.exists(os.path.join(ROOT, "who-bears-results.json")):
         who_table(load("who-bears-results.json"), load("review-checks-results.json"))
+        who_figure(load("who-bears-results.json"))
     accounting_table(load("review-checks-results.json"))
+    cfile = os.environ.get("CLARIFY_RESULTS", "clarify-results.json")
+    if os.path.exists(os.path.join(ROOT, cfile)):
+        cr = load(cfile)
+        clarify_table(cr)
+        clarify_figure(cr)
     print("tables and figures written under", HERE)
 
 
