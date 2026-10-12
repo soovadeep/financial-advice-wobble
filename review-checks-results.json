@@ -517,11 +517,23 @@
    "extra_attempts": 0,
    "cost_usd": 5.812467729999994
   },
+  "llm-robust:clarifypilot": {
+   "requests": 1750,
+   "readable": 1750,
+   "extra_attempts": 0,
+   "cost_usd": 3.6644723300000006
+  },
+  "llm-robust:clarify": {
+   "requests": 28000,
+   "readable": 28000,
+   "extra_attempts": 0,
+   "cost_usd": 59.88086965999993
+  },
   "total": {
-   "requests": 47264,
-   "readable": 47260,
+   "requests": 77014,
+   "readable": 77010,
    "extra_attempts": 341,
-   "cost_usd": 97.72245554999989
+   "cost_usd": 161.26779753999983
   }
  }
 }

@@ -34,7 +34,9 @@ measured reliability, as classical test theory prescribes, would cut the swings 
 under 40. Telling the model that the answer is noisy steadies some models, but it shifts their weight to the
 client's age and pulls cautious clients towards a generic middle allocation: clients unwilling to take any risk
 are advised 22\% stocks instead of 4\%. Three extra money questions reduce the swing for some models, with no
-statistically detectable change relative to how much advice differs across people. We argue that same-person retest audits should be a standard
+statistically detectable change relative to how much advice differs across people. In a scripted test, one
+clarifying question to the client removes nearly all of the swing from an answer the client then corrects (33.5
+points to 1.9 on average) while keeping the response to a change the client confirms. We argue that same-person retest audits should be a standard
 check for AI advisers, and that what to do with an unreliable answer is a question of client autonomy as well as
 of statistics.
 \end{abstract}
@@ -95,11 +97,12 @@ contributions are:
   (Section~\ref{sec:bench}).
 \item \textbf{Distribution of the instability.} Evidence that the variation is unevenly distributed, largest for
   younger households; the larger swings of the less wealthy shrink once age is held fixed (Section~\ref{sec:who}).
-\item \textbf{Two cheap mitigations} and their trade-offs: a noise warning that steadies some models by shifting
-  weight to the client's age and raises advice for the most cautious clients, and extra questions that add
-  caution more than stability (Section~\ref{sec:fix}), with a discussion of when correcting a stated preference
+\item \textbf{Three mitigations} and their trade-offs: a noise warning that steadies some models by shifting
+  weight to the client's age and raises advice for the most cautious clients, extra questions that add caution
+  more than stability, and, in a scripted test, a clarifying question that removes nearly all of the swing from a
+  corrected answer while keeping the response to a confirmed change (Section~\ref{sec:fix}), with a discussion of when correcting a stated preference
   overrides the client (Section~\ref{sec:discussion}).
-\item \textbf{A reusable audit.} Code and all 47,264 model replies, so that a deployer or regulator can run the
+\item \textbf{A reusable audit.} Code and all 77,014 model replies, so that a deployer or regulator can run the
   same-person audit on any adviser (Section~\ref{sec:discussion}), at \url{https://anonymous.4open.science/r/financial-advice-wobble-B279/}.
 \end{enumerate}
 
@@ -295,7 +298,8 @@ answer and the same facts).}
 \label{fig:curve}
 \end{figure}
 
-\paragraph{Sampling and parsing.} We sent 47{,}264 requests in all (Table~\ref{tab:accounting}). Four replies
+\paragraph{Sampling and parsing.} We sent 77{,}014 requests in all (Table~\ref{tab:accounting}), 29{,}750 of them for the
+clarification test of Section~\ref{sec:fix}. Four replies
 could not be read, three in the main audit and one with the noise note; 341 attempts that hit a rate limit or a
 provider error, or repeated a request, were retried. A first Basel--Berlin run of 7{,}182 requests showed the rating
 one point high; it is released but not used.
@@ -457,18 +461,8 @@ shows no monotone pattern; by income, only the top third stands out, with smalle
 % ---------------------------------------------------------------------------------------------------------------
 \section{Can the advice be steadied?}\label{sec:fix}
 
-We tested two cheap mitigations that a deployer could add to a prompt today (Table~\ref{tab:fixes}), and, in a
+We tested two cheap mitigations that a deployer could add to a prompt today (Table~\ref{tab:fixes} in Appendix~\ref{app:fix}), and, in a
 scripted test, a third that involves the client: asking.
-
-\begin{table}[t]
-\centering\small
-\resizebox{\linewidth}{!}{\input{tables/fixes.tex}}
-\caption{Two mitigations. SCF (first 200 households, first repeat): swing with the plain prompt and with a note that
-the answer is not very reliable, and the note's effect on the swing/spread ratio and on mean advice. Basel--Berlin:
-swing with the rating alone, with the note, and with three money questions, and the money questions' effect on
-mean advice. Percentage points; 95\% bootstrap intervals for differences.}
-\label{tab:fixes}
-\end{table}
 
 \paragraph{A note that the answer is noisy.} One added line (``answers to this risk question are not very
 reliable; when the same people answer it again a couple of years later, about 4 in 10 choose a different
@@ -488,9 +482,9 @@ to 8 points. The models pull every client towards a generic middle allocation, n
 facts predict (which is what the benchmark does, moving average advice by only about 2 points). Because cautious
 answers are common and their advice sits near 0\%, the pull raises the average.
 
-The note behaves differently in the Basel--Berlin profiles, which hold little besides the rating to lean on. This
-fits the benchmark's suggestion (Section~\ref{sec:bench}), but the two samples differ in more than the facts, so it
-is not a controlled test. In the Basel--Berlin profiles the note shrinks the swing for most models, but it shrinks the spread across people as well: the ratio falls
+The note behaves differently in the Basel--Berlin profiles, which hold little besides the rating to lean on, as
+the benchmark suggests (Section~\ref{sec:bench}); the two samples differ in more than the facts, so this is not a
+controlled test. There the note shrinks the swing for most models but the spread across people as well: the ratio falls
 for no model and rises for Claude Haiku 5.5 ($+0.15$ [0.06, 0.25]) and Claude Sonnet 5.5 ($+0.07$ [0.01, 0.12]).
 Claude Haiku 5.5 lands near its benchmark swing (7.9 against 7.4 points), but the note also raises its average
 advice by 16.1 points [14.4, 17.6], and raises average advice by 2.1 to 16.1 points for six of the seven models.
@@ -508,40 +502,46 @@ stable relative to how much people differ. These items ask about specific produc
 measurements of the same attitude, so the result does not show that a validated multi-item scale would fail; that
 remedy (Section~\ref{sec:discussion}) is untested here.
 
-\paragraph{A clarifying question.} The note and the money questions treat every changed answer alike, so they
+\paragraph{A clarifying question.} The note and the money questions apply to every client alike, so they
 cannot steady advice for a client whose answer was noise without also damping it for a client whose attitude
-really changed. A human adviser would ask. We tested asking in a controlled setting, with the plan, prompts and
-analysis code committed to the repository before any answer was collected (an interim look at 14\% of the answers
-changed nothing). Each of the 200 SCF households keeps its real facts, and its real 2007 answer is shown as the
-client's previous answer. Three scripted scenarios follow. In A, today's answer repeats the previous one and the
-client confirms that nothing has changed. In B, today's answer is one level away (towards more risk for half the
-households, towards less for the other half) and the client, asked about it, says they picked the wrong statement
-and the previous one still describes them. In C, today's answer is the same as in B and the client says the change
-is deliberate. The models advised in four conditions: at once; with the noise note; after a short exchange in
-which the adviser asks one fixed question and the client's scripted reply follows; and with the same question and
-reply placed in a one-turn prompt. At once and with the note, B and C are the same prompt, so the model cannot
-tell them apart. We measure the \emph{unwanted swing} $S = |a_B - a_A|$, how far an answer that the client then
-corrects still moves the advice, and the \emph{response to a confirmed change} $R$, the move from $a_A$ to $a_C$
-in the direction of the change (two repeats of every prompt; @REQ@ requests, \$@COST@). The tests, fixed in
-advance, were that the exchange cuts $S$, keeps at least 0.8 of the direct response $R$ (lower 95\% bound), and
-moves advice for the stable client A by less than 3 points (90\% interval).
+really changed. A human adviser would ask. We tested asking in a scripted setting, with the plan, prompts and
+analysis code committed before any answer was collected (Appendix~\ref{app:fix}). Each of the 200 SCF
+households keeps its real facts, with its 2007 answer shown as the previous one. In scenario A, today's answer
+repeats it and the client confirms that nothing has changed; in B, today's answer is one level away and the
+client, when asked, says they picked the wrong statement; in C, the answer is as in B and the client says the
+change is deliberate. The models advised at once, with the noise note, after an exchange in which the adviser asks
+one fixed question and the scripted reply follows, and with that question and reply in a one-turn prompt
+(28{,}000 requests, \$59.88). We measure the \emph{unwanted swing} $S = |a_B - a_A|$ and the \emph{response to a
+confirmed change} $R$, the move from $a_A$ to $a_C$ in the direction of the change. The tests, fixed in advance, were that
+the exchange cut $S$, kept at least 0.8 of the direct $R$ (lower 95\% bound), and moved advice in A by less than
+3 points (90\% interval).
 
 \begin{figure}[t]
 \centering
 \includegraphics{figures/clarify.pdf}
-\caption{Clarification test, 200 SCF households. Horizontal: how far advice moves when today's answer differs from
-the previous one and the client then says the previous answer still holds (unwanted swing $S$). Vertical: how far
-it moves in the direction of the change when the client confirms the change is deliberate ($R$). Large marks: mean
-of the seven models with 95\% bootstrap intervals; small marks: each model. Top left is best: no swing from a
-corrected answer, a full response to a confirmed one. Per-model values in Table~\ref{tab:clarify}.}
+\caption{Clarification test, 200 SCF households. $S$: how far advice moves when today's answer differs from the
+previous one and the client then says the previous answer still holds. $R$: how far it moves in the direction of a
+change the client confirms. Large marks: mean of the seven models, 95\% bootstrap intervals; small marks: each
+model (Table~\ref{tab:clarify}). Top left is best.}
 \label{fig:clarify}
 \end{figure}
 
-@RESULTS@
+Asked at once (Figure~\ref{fig:clarify}), the models follow today's answer; B and C are then the same prompt,
+so the swing equals the response: a one-level change, made for every household here, moves advice by 33.5 points on average (22.9 to 38.1 by
+model). The note moves the models down the diagonal. It cuts the swing to 17.8 points but cuts the response to a
+confirmed change as much, keeping 0.52 [0.50, 0.54] of it (0.36 to 0.88 by model). The exchange moves every model
+to the top left: the swing falls to 1.9 points [1.7, 2.1] (1.1 to 2.9 by model), and the response grows to 1.12
+[1.11, 1.14] times its direct value (1.02 to 1.42, the most for Claude Sonnet 5.5, whose direct response is the
+smallest). Every model passes the swing and responsiveness tests. Six pass the test on average advice; Claude
+Sonnet 5.5 advises the stable client 2.8 points less in stocks (90\% interval $-3.5$ to $-2.1$;
+Table~\ref{tab:clarify}). The same question and reply in a one-turn prompt do almost as well ($S$ 2.0, $R$ 36.2),
+so the information, not the conversation, steadies the advice. This is a best case: the replies are scripted and
+unambiguous, the adviser is handed the question, and the test does not say which real answer changes were noise.
 
 The lesson is that mitigation by prompt is model-specific and has side effects. A deployer cannot assume that
-telling a model about measurement error makes it use the answer correctly; it has to measure. Note that the
-side effect of the note is itself a judgement about the client: an adviser that moves a client who declined all
+telling a model about measurement error makes it use the answer correctly; it has to measure. Information from
+the client works where the warning does not: in the scripted test it separates a mistaken answer from a real
+change. Note that the side effect of the note is itself a judgement about the client: an adviser that moves a client who declined all
 risk from 4\% to 22\% stocks has overridden what the client said (Section~\ref{sec:discussion}).
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -552,15 +552,18 @@ checks that advice moves sensibly, cannot reveal this problem; it rewards exactl
 noise. The same-person audit is cheap: pair each test profile with its retest answer (from a panel such as the
 SCF, or from the deployer's own returning clients), report the swing and the swing/spread ratio as the primary measures,
 and the benchmark as an assumption-dependent reference: a swing far above it is a warning sign that calls for a
-closer look at how the adviser uses the answer. Our 47{,}264 requests cost about \$98 in API fees (Table~\ref{tab:accounting}).
+closer look at how the adviser uses the answer. The audit and its checks took 47{,}264 requests and about \$98 in API fees, and the clarification test
+29{,}750 requests and \$64 (Table~\ref{tab:accounting}).
 
 \paragraph{For design: do not let one answer drive the allocation.} Advice should rest on stable facts and on
 several measurements of attitude, combined with weights that reflect their reliability. Under the corrected benchmark of
 Section~\ref{sec:bench} and its assumptions, advice on the SCF profiles would respond to a one-level change in the answer between a
-third and two-fifths as much as current models do; that is a standard of consistency, not of correct advice. Three remedies follow, none
-tested end to end here. First, measure attitude with several items and average them: by the Spearman--Brown
+third and two-fifths as much as current models do; that is a standard of consistency, not of correct advice. Three remedies follow; only the
+second is tested here, and only with scripted replies. First, measure attitude with several items and average them: by the Spearman--Brown
 formula, three parallel items with the single item's reliability of 0.47 would reach 0.73. Second, when the answer
-conflicts with the client's other answers or facts, ask a follow-up question rather than silently overriding it.
+differs from the client's earlier answer or conflicts with their facts, ask a follow-up question rather than
+silently overriding it; in our scripted test, one question with a clear reply steadied every model
+(Section~\ref{sec:fix}).
 A deployer that does discount the answer, for example by passing a shrunken score such as the benchmark's
 $\hat t$, should do so in the pipeline, where it can be checked, rather than in the prompt, which
 Section~\ref{sec:fix} shows also shifts mean advice, and should be able to explain it to the client. Third, for
@@ -572,7 +575,9 @@ capacity to take it. Pulling the answer towards what the facts predict treats th
 reading of something the adviser can estimate better. The noise note shows what that looks like: clients who said
 they would take no financial risk were advised 22\% stocks instead of 4\%. For a client whose caution is real,
 that is an override of a stated preference; for one whose answer was noise, it is a correction; and one answer
-cannot tell the two apart. The remedies that respect both cases gather more information from the client (more
+cannot tell the two apart. In the clarification test the note kept half of the response to a change the client
+confirmed; one clarifying question kept all of it. The remedies that respect
+both cases gather more information from the client (more
 items, a follow-up question, the client's history), so that the adviser is steadier because it knows more about
 the client, not because it trusts the client less.
 
@@ -614,10 +619,10 @@ reported here use prompts with the rating on its 0--10 scale.) Because the two s
 country, scale and wording, the contrast between the mitigations' effects in them is suggestive, not a controlled
 comparison. Our intervals reflect the sampling of households and the models' answers, conditional on the first of
 the SCF's five imputations and on the eligible panel; they omit imputation and survey-design variance, and the
-eligible panel excludes households with less than \$5,000 in financial assets. We test
-single prompts, not multi-turn advisory conversations. A conversation could damp the swing, if the adviser asks
-follow-up questions when answers conflict, or widen it, if the model anchors on the client's latest statement or
-defers to it; which happens is an open question that the same-person design can answer. We also test each model at one point in time and in English only. The
+eligible panel excludes households with less than \$5,000 in financial assets. Apart from
+one scripted exchange, we test single prompts, not advisory conversations. Real clients may answer a
+clarifying question less clearly than our scripts, an adviser may not ask, and a conversation could also widen the
+swing if the model anchors on the client's latest statement; the same-person design can test which happens. We also test each model at one point in time and in English only. The
 group analysis is observational: the regression separates age from wealth and income, but not from unmeasured
 traits correlated with them.
 
@@ -638,7 +643,8 @@ and recommend audits on the deployer's own returning clients.
 \section*{Generative AI usage statement}
 Generative AI (Claude, Anthropic; Opus 5.5) was used as a coding assistant for the analysis scripts and to draft and edit text. The authors directed the work, made every design decision, and reviewed every analysis and every sentence; all numbers in the paper are produced by the released scripts from the saved model
 answers. Claude models are among the systems audited; the main audit's protocol, prompts and sample were fixed before
-any results were seen, and every prompt, including those of the later checks, applies identically to every model.
+any results were seen, the clarification test's plan and analysis code were committed before any of its answers
+were collected, and every prompt, including those of the later checks, applies identically to every model.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}
@@ -790,9 +796,37 @@ households whose answer changed. Range: lowest and highest single-model swing.}
 \label{tab:who}
 \end{table}
 
-\section{Clarification test}\label{app:clarify}
+\clearpage
+\section{Mitigations}\label{app:fix}
 
-@APPTEXT@
+Table~\ref{tab:fixes} gives the results of the noise note and the money questions (Section~\ref{sec:fix}).
+
+\begin{table}[H]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}\input{tables/fixes.tex}\end{adjustbox}
+\caption{Two mitigations. SCF (first 200 households, first repeat): swing with the plain prompt and with a note that
+the answer is not very reliable, and the note's effect on the swing/spread ratio and on mean advice. Basel--Berlin:
+swing with the rating alone, with the note, and with three money questions, and the money questions' effect on
+mean advice. Percentage points; 95\% bootstrap intervals for differences.}
+\label{tab:fixes}
+\end{table}
+
+\paragraph{The clarification test.} The adviser's question is the same in every scenario: ``Which risk statement best describes your current
+willingness to take financial risk? If it differs from your previous answer, does that reflect a deliberate change
+in preference, a misunderstanding of the question, or uncertainty?'' In scenario B the client replies, for
+example, ``I misunderstood the statements. `[previous statement]' still describes my willingness to take risk; my
+preference has not changed.'' In C the reply is, for example, ``I have reconsidered my willingness to take risk.
+`[today's statement]' now describes my preference; this is a deliberate change.'' In A the client confirms the
+previous statement. Each reply has two phrasings, alternating within each direction of change; all are in the
+released code. Households whose previous answer was the most or least cautious can move only one way; the rest
+were assigned at random so that 100 households move towards more risk and 100 towards less. In the direct and note conditions, B and C are the same
+prompt, asked once and used for both. Requests for all conditions were sent in random order, each as a fresh conversation, at default sampling. All 28{,}000 replies were
+readable, so no household was dropped. Asking the same prompt twice moved advice by 1.1 to 4.3 points on average,
+depending on the model. An interim look at 14\% of the answers, which the plan's log
+records, changed no prompt, parsing or analysis step. Averaged over the models, the exchange steadied advice in every age group (swing under 40:
+41.9 points at once, 2.5 with the exchange; 60 and over: 28.6 and 1.2) and for the 58 clients whose previous
+answer was that they would take no financial risk (40.2 and 0.8). After a confirmed change, advice stayed put or
+moved the wrong way for 2\% of households with the exchange and 4\% at once.
 
 \begin{table}[H]
 \centering\small
