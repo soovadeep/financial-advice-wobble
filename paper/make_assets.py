@@ -272,30 +272,33 @@ def curve_figure(rb):
 
 
 def excess_figure(rel):
-    """Figure 3: observed swing over the corrected benchmark swing for each model, at the estimated reliability of
-    the answer (0.47) and at three higher assumed reliabilities; 95% intervals; 1 = the benchmark."""
-    levels = [("excess_new", "0.47 (SCF estimate)"), ("excess_new_rho0.57", "0.57"),
-              ("excess_new_rho0.68", "0.68"), ("excess_new_rho0.8", "0.80")]
-    shades = ["#0d366b", "#1c5cab", "#3987e5", "#86b6ef"]  # one-hue ordinal ramp, dark = the estimate
-    fig, ax = plt.subplots(figsize=(W, 2.6))
-    ax.axvline(1, color=INK, lw=0.8)
-    ax.text(1.03, len(ORDER) - 0.45, "benchmark", color=INK, fontsize=7.5, va="center")
-    n, k = len(ORDER), len(levels)
-    for j, ((key, label), color) in enumerate(zip(levels, shades)):
-        off = ((k - 1) / 2 - j) * 0.17
-        for i, m in enumerate(ORDER):
-            v = rel["models"][m][key]
-            y = n - 1 - i + off
-            ax.plot(v["ci95"], [y, y], color=color, lw=1.2, solid_capstyle="round")
-            ax.plot(v["est"], y, "o", color=color, ms=4, mec="white", mew=0.7, zorder=3,
+    """Figure 3: observed swing over the corrected benchmark swing for each model, one row per model: the track
+    joins the estimates at the estimated reliability of the answer (0.47) and at 0.57, 0.68 and 0.8; lines are
+    95% intervals at the two ends (all intervals in Table 7); 1 = the benchmark."""
+    levels = [("excess_new", "0.47 (SCF estimate)", "#0d366b", "o", 4.6),
+              ("excess_new_rho0.57", "0.57", "#1c5cab", "s", 4.0),
+              ("excess_new_rho0.68", "0.68", "#3987e5", "^", 4.6),
+              ("excess_new_rho0.8", "0.80", "#86b6ef", "D", 3.9)]  # one-hue ordinal ramp + shape
+    fig, ax = plt.subplots(figsize=(W, 2.3))
+    ax.axvline(1, color=INK, lw=0.8, zorder=1)
+    ax.text(1.03, len(ORDER) - 0.5, "benchmark", color=INK, fontsize=7.5, va="center")
+    n = len(ORDER)
+    for i, m in enumerate(ORDER):
+        y = n - 1 - i
+        v = [rel["models"][m][key] for key, *_ in levels]
+        ax.plot([v[-1]["est"], v[0]["est"]], [y, y], color="#dcdbd6", lw=3.2, solid_capstyle="round", zorder=1)
+        for e, (_, _, color, *_) in ((v[0], levels[0]), (v[-1], levels[-1])):
+            ax.plot(e["ci95"], [y, y], color=color, lw=1.1, zorder=2)
+        for e, (_, label, color, marker, ms) in zip(v, levels):
+            ax.plot(e["est"], y, marker, color=color, ms=ms, mec="white", mew=0.7, zorder=3,
                     label=label if i == 0 else None)
     ax.set_yticks(range(n))
     ax.set_yticklabels([NAMES[m] for m in ORDER][::-1], color=INK)
     ax.set_xlabel("Observed swing over corrected benchmark swing")
-    ax.set_xlim(0.8, 4.3)
+    ax.set_xlim(0.85, 4.3)
     ax.set_xticks([1, 1.5, 2, 2.5, 3, 3.5, 4])
     ax.set_xticklabels(["1", "1.5", "2", "2.5", "3", "3.5", "4"])
-    ax.set_ylim(-0.6, n - 0.2)
+    ax.set_ylim(-0.6, n - 0.25)
     frame(ax, "x")
     fig.legend(loc="outside upper center", ncol=4, title="Assumed reliability of the risk answer",
                title_fontsize=8, handletextpad=0.2, columnspacing=1.2)
