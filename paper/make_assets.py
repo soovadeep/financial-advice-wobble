@@ -377,7 +377,7 @@ def clarify_figure(cr):
     """Unwanted swing against response to a confirmed change, per condition: the mean of the seven models with
     95% intervals, each model as a small mark, and the two reference policies (constant advice at the origin;
     following today's answer whatever the client says, on the diagonal)."""
-    fig, ax = plt.subplots(figsize=(W, 2.75))
+    fig, ax = plt.subplots(figsize=(W, 2.45))
     top = 5 * np.ceil((3 + max(cr["models"][m][f"R_{k}"]["est"] for m in ORDER for k, *_ in CONDS)) / 5)
     ax.plot([0, top], [0, top], color=LIGHT, lw=0.8, label="Follows today's answer\nwhatever the reply")
     ax.plot(0, 0, "x", color=INK, ms=4, mew=0.9, clip_on=False, zorder=4, ls="none", label="Constant advice")

@@ -324,4 +324,39 @@ refitted on the truncated-normal score, λ* = 0.40), and the paired difference f
 
 At ρ = 0.8 the corrected excess is 1.35 to 1.46 for six models and 1.08 [0.98, 1.20] for Claude Sonnet 5.5, so for
 Sonnet the excess depends on the answer being no more reliable than the retests suggest. Original-benchmark values
-at every ρ and all paired differences are in `reliable-check-results.json` and Table 8 of the paper.
+at every ρ and all paired differences are in `reliable-check-results.json` and the paper's by-reliability table (Appendix B).
+
+## Clarification test (`clarify.py run eval`, `clarify_check.py eval`)
+
+Plan, prompts and analysis code were committed before any answer was collected (`CLARIFY_PLAN.md`; its log
+records the pilot and an interim look, neither of which changed anything). 200 SCF households, real facts and the
+real 2007 answer as the previous answer; scripted scenarios A (answer unchanged, client confirms), B (answer one
+level away, client says it was a mistake), C (same answer as B, client says the change is deliberate); four
+conditions; two repeats. 28,000 requests, all readable, $59.88 (pilot: 1,750 requests, $3.66). No household
+dropped. S = |a_B − a_A| (unwanted swing), R = d (a_C − a_A) (response to a confirmed change), points; 95%
+intervals except the shift (90%, the plan's test). One turn = the same question and reply inside a one-turn prompt.
+
+| Model | S direct | S note | S clarify | S one turn | R direct | R note | R clarify | R one turn | Retention, note | Retention, clarify | Shift on A, clarify (90%) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Claude Sonnet 5.5 | 22.9 | 9.1 | 2.6 | 2.6 | 22.9 | 8.8 | 32.4 | 31.4 | 0.38 [0.35, 0.41] | 1.42 [1.37, 1.47] | −2.8 [−3.5, −2.1] |
+| Claude Haiku 5.5 | 30.9 | 11.4 | 2.1 | 2.7 | 30.7 | 11.2 | 35.8 | 33.7 | 0.36 [0.34, 0.39] | 1.17 [1.13, 1.20] | 0.4 [−0.2, 1.0] |
+| GPT-6.1 Sol | 33.5 | 29.5 | 1.2 | 0.9 | 33.4 | 29.5 | 35.1 | 35.1 | 0.88 [0.86, 0.91] | 1.05 [1.04, 1.07] | −0.2 [−0.5, 0.1] |
+| GPT-6 Luna | 36.0 | 20.2 | 1.5 | 1.4 | 35.5 | 20.0 | 36.2 | 36.3 | 0.56 [0.53, 0.59] | 1.02 [1.00, 1.04] | −1.1 [−1.5, −0.7] |
+| Gemini 3.8 Flash | 38.1 | 24.0 | 1.1 | 1.0 | 38.1 | 24.0 | 38.9 | 38.6 | 0.63 [0.59, 0.66] | 1.02 [1.01, 1.04] | −0.5 [−0.7, −0.2] |
+| Grok 4.7 | 37.2 | 16.1 | 1.8 | 1.6 | 36.5 | 15.4 | 37.8 | 38.2 | 0.42 [0.37, 0.47] | 1.04 [1.02, 1.06] | −0.2 [−0.7, 0.2] |
+| Mistral Large 4 | 36.0 | 14.1 | 2.9 | 4.0 | 35.6 | 13.5 | 41.1 | 40.2 | 0.38 [0.35, 0.42] | 1.15 [1.12, 1.19] | −0.5 [−1.1, 0.1] |
+| Mean of models | 33.5 | 17.8 | 1.9 | 2.0 | 33.2 | 17.5 | 36.8 | 36.2 | 0.52 [0.50, 0.54] | 1.12 [1.11, 1.14] | −0.7 [−0.9, −0.5] |
+
+Pre-set tests, clarify against direct:
+- P1, swing: falls for every model (all intervals exclude zero); mean of models 33.5 → 1.9.
+- P2, responsiveness preserved (lower 95% bound of retention ≥ 0.8): all seven; retention is above 1 for every
+  model, so a confirmed change moves advice more than an unexplained one.
+- P3, no shift on the stable client (90% interval within ±3): six of seven. Claude Sonnet 5.5 fails: −2.8
+  [−3.5, −2.1].
+
+The note keeps 0.36 to 0.88 of the response to a confirmed change (mean 0.52): it damps real changes as much as
+noise. One turn matches clarify (S difference +0.1 [−0.1, 0.3], R −0.5 [−0.8, −0.3]), so the information, not the
+conversation, does the work. Repeat variation 1.1 to 4.3 points. Advice stayed put or moved the wrong way after a
+confirmed change for 2% of households with clarify, 4% direct. By age (mean of models, S direct → clarify): under
+40 41.9 → 2.5, 40–59 32.2 → 1.9, 60+ 28.6 → 1.2; previous answer "not willing to take any financial risks" (58
+households) 40.2 → 0.8. Full output in `clarify-results.json`.

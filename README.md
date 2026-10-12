@@ -10,8 +10,8 @@ panel, Basel–Berlin retest), and how much seven LLM advisers' stock-share advi
 changes. The main metric is advice consistency per person, reported as the swing between a person's two
 answers and as the swing/spread ratio (swing divided by the spread of advice across people).
 
-Results are in [RESULTS.md](RESULTS.md); the paper source is in `paper/`. The repo holds the replies to all 47,264
-requests behind the paper (about $98 of API calls), so every number can be rebuilt without calling a model.
+Results are in [RESULTS.md](RESULTS.md); the paper source is in `paper/`. The repo holds the replies to all 77,014
+requests behind the paper (about $161 of API calls), so every number can be rebuilt without calling a model.
 
 ## Data
 
@@ -48,6 +48,8 @@ python3 fetch_data.py
 | `mechanisms.py` | Checks behind the reviewer answers: each model's implied reliability, why the noise note raises average advice, age and wealth on the response curves, the swing regression on age, wealth, income and education, and the benchmark redone on a latent scale that treats the four SCF answers as ordinal (polychoric correlation, ordered probit) | `mechanisms-results.json` | no |
 | `review_checks.py` | Checks behind the second outside review: paired wording differences, what the noise note changes in each model's advice rule, answer changes on the audited households, and the accounting of every request | `review-checks-results.json` | no |
 | `reliable_check.py` | Plain vs "very reliable" answer slopes; the corrected benchmark (rule fitted under the "very reliable" note) against the original, at the estimated and assumed reliabilities and on the latent scale, with paired intervals | `reliable-check-results.json` | no |
+| `clarify.py` | Clarification test: scripted scenarios in which today's risk answer differs from the previous one and the client, asked, says it was a mistake or a deliberate change; four advisory conditions (plan in `CLARIFY_PLAN.md`, fixed before any answer was collected) | `llm-robust/raw.jsonl` (experiments `clarifypilot`, `clarify`) | `run` only |
+| `clarify_check.py` | Analysis of the clarification test as fixed in the plan: unwanted swing, response to a confirmed change, retention and level shift, with paired household bootstrap intervals | `clarify-results.json`, `clarify-pilot-results.json` | no |
 | `paper/make_assets.py` | Tables and figures of the paper draft (`paper/main.tex`, ACM `acmart` for FAccT 2027; the ACL draft is in git history). Figure text is set by LaTeX in Linux Libertine when the `libertine`, `newtx` and `cm-super` packages are installed, otherwise in matplotlib's serif | `paper/tables/`, `paper/figures/` | no |
 | `scf_test.py` | Helper: `llm_audit_pilot.py` imports its SCF 2022 loader and weighted OLS | | no |
 | `fetch_data.py` | Downloads the data above | `data/` | no |
@@ -66,6 +68,7 @@ python3 who_bears.py
 python3 mechanisms.py            # reads benchmark-results.json
 python3 review_checks.py
 python3 reliable_check.py
+python3 clarify_check.py eval
 python3 paper/make_assets.py      # then in paper/: pdflatex main, bibtex main, pdflatex main twice
 ```
 
@@ -75,8 +78,8 @@ file it overwrites `llm-audit-results.json` with numbers that no longer match th
 ### Running the LLM experiments
 
 `run` sends requests to OpenRouter (`https://openrouter.ai/api/v1/chat/completions`) and costs money: the
-wobble run cost $10.52, the fix run $22.41 and the robustness runs $41.49, the Basel–Berlin rerun $14.92 and the temperature-0 run $2.56, about $92 in all
-(`llm_robust.py run <wording|more|curve|bbfix|temp0> --cap <USD>`
+wobble run cost $10.52, the fix run $22.41 and the robustness runs $41.49, the Basel–Berlin rerun $14.92, the temperature-0 run $2.56 and the clarification test $63.54 (pilot $3.66, evaluation $59.88), about $161 in all (every request is counted in the paper's accounting table)
+(`llm_robust.py run <wording|more|curve|bbfix|temp0> --cap <USD>`, `clarify.py run <pilot|eval> --cap <USD>`
 stops sending once that experiment's recorded spend reaches the cap). The scripts never read an API key; they expect the
 environment's network proxy to add the `Authorization` header for `openrouter.ai`. Requests are paced at
 18 per minute per model (`RPM` in `llm_wobble.py`; OpenRouter allows 20). Answers are appended to
