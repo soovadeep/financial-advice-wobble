@@ -457,7 +457,8 @@ shows no monotone pattern; by income, only the top third stands out, with smalle
 % ---------------------------------------------------------------------------------------------------------------
 \section{Can the advice be steadied?}\label{sec:fix}
 
-We tested two cheap mitigations that a deployer could add to a prompt today (Table~\ref{tab:fixes}).
+We tested two cheap mitigations that a deployer could add to a prompt today (Table~\ref{tab:fixes}), and, in a
+scripted test, a third that involves the client: asking.
 
 \begin{table}[t]
 \centering\small
@@ -506,6 +507,37 @@ More questions of this kind make advice more cautious and less responsive overal
 stable relative to how much people differ. These items ask about specific products and are not parallel
 measurements of the same attitude, so the result does not show that a validated multi-item scale would fail; that
 remedy (Section~\ref{sec:discussion}) is untested here.
+
+\paragraph{A clarifying question.} The note and the money questions treat every changed answer alike, so they
+cannot steady advice for a client whose answer was noise without also damping it for a client whose attitude
+really changed. A human adviser would ask. We tested asking in a controlled setting, with the plan, prompts and
+analysis code committed to the repository before any answer was collected (an interim look at 14\% of the answers
+changed nothing). Each of the 200 SCF households keeps its real facts, and its real 2007 answer is shown as the
+client's previous answer. Three scripted scenarios follow. In A, today's answer repeats the previous one and the
+client confirms that nothing has changed. In B, today's answer is one level away (towards more risk for half the
+households, towards less for the other half) and the client, asked about it, says they picked the wrong statement
+and the previous one still describes them. In C, today's answer is the same as in B and the client says the change
+is deliberate. The models advised in four conditions: at once; with the noise note; after a short exchange in
+which the adviser asks one fixed question and the client's scripted reply follows; and with the same question and
+reply placed in a one-turn prompt. At once and with the note, B and C are the same prompt, so the model cannot
+tell them apart. We measure the \emph{unwanted swing} $S = |a_B - a_A|$, how far an answer that the client then
+corrects still moves the advice, and the \emph{response to a confirmed change} $R$, the move from $a_A$ to $a_C$
+in the direction of the change (two repeats of every prompt; @REQ@ requests, \$@COST@). The tests, fixed in
+advance, were that the exchange cuts $S$, keeps at least 0.8 of the direct response $R$ (lower 95\% bound), and
+moves advice for the stable client A by less than 3 points (90\% interval).
+
+\begin{figure}[t]
+\centering
+\includegraphics{figures/clarify.pdf}
+\caption{Clarification test, 200 SCF households. Horizontal: how far advice moves when today's answer differs from
+the previous one and the client then says the previous answer still holds (unwanted swing $S$). Vertical: how far
+it moves in the direction of the change when the client confirms the change is deliberate ($R$). Large marks: mean
+of the seven models with 95\% bootstrap intervals; small marks: each model. Top left is best: no swing from a
+corrected answer, a full response to a confirmed one. Per-model values in Table~\ref{tab:clarify}.}
+\label{fig:clarify}
+\end{figure}
+
+@RESULTS@
 
 The lesson is that mitigation by prompt is model-specific and has side effects. A deployer cannot assume that
 telling a model about measurement error makes it use the answer correctly; it has to measure. Note that the
@@ -756,6 +788,20 @@ changed, among all 2,859 eligible panel households (panel-weighted) and among th
 seven models, with 95\% bootstrap intervals. Swing if changed: the same all-model average, among the group's
 households whose answer changed. Range: lowest and highest single-model swing.}
 \label{tab:who}
+\end{table}
+
+\section{Clarification test}\label{app:clarify}
+
+@APPTEXT@
+
+\begin{table}[H]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}\input{tables/clarify.tex}\end{adjustbox}
+\caption{Clarification test by model (200 SCF households, two repeats; percentage points). Unwanted swing $S$ and
+response to a confirmed change $R$ in the four conditions (one turn: the clarifying question and the client's
+reply inside a one-turn prompt); retention of $R$ relative to the direct condition, with 95\% bootstrap intervals;
+and the clarifying question's shift of advice for the stable client, with the 90\% interval of the pre-set test.}
+\label{tab:clarify}
 \end{table}
 
 \end{document}
