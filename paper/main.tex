@@ -8,6 +8,8 @@
 \renewcommand\footnotetextcopyrightpermission[1]{}
 \usepackage{booktabs}
 \usepackage{graphicx}
+\usepackage{float}
+\usepackage{adjustbox}
 \newcommand{\todo}[1]{{\color{orange}\textbf{[To do:} #1\textbf{]}}}
 
 \begin{document}
@@ -230,9 +232,9 @@ regression over all 2,859 panel households, same facts.}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.6\linewidth]{figures/swing.pdf}
+\includegraphics{figures/swing.pdf}
 \caption{Mean change in recommended stock share when only the risk answer changes, against the same prompt asked
-twice. Dashed line: the change implied by real holdings. 95\% bootstrap intervals.}
+twice. Grey line: the change implied by real holdings. 95\% bootstrap intervals.}
 \label{fig:swing}
 \end{figure}
 
@@ -285,9 +287,9 @@ the whole scale.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.6\linewidth]{figures/curve.pdf}
+\includegraphics{figures/curve.pdf}
 \caption{Recommended stock share at each answer to the 0--10 risk rating for 100 SCF 2022 households whose other
-facts are held fixed: mean of the seven models (blue line) and the range across models (band). Orange: the equity
+facts are held fixed: each of the seven models (thin lines) and their mean (thick line). Orange: the equity
 share that real SCF 2022 holdings imply for the same households at each answer (survey-weighted regression on the
 answer and the same facts).}
 \label{fig:curve}
@@ -391,10 +393,11 @@ controlled test.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.6\linewidth]{figures/excess.pdf}
+\includegraphics{figures/excess.pdf}
 \caption{Observed swing over the corrected benchmark swing as the assumed reliability of the answer rises, on
-the first 200 SCF households ($R^2$ and $m(Z)$ held at their estimates). Dashed line: the benchmark. Lines: the
-seven models; bars: 95\% bootstrap intervals. Numbers for both benchmarks in Table~\ref{tab:byrho}.}
+the first 200 SCF households ($R^2$ and $m(Z)$ held at their estimates); 1 is the benchmark. Blue: Claude Sonnet
+5.5, with its 95\% bootstrap interval; grey: the other six models. Intervals for every model, and both benchmarks,
+in Table~\ref{tab:byrho}.}
 \label{fig:excess}
 \end{figure}
 
@@ -411,7 +414,7 @@ worth, income, age and education (Table~\ref{tab:who} in Appendix~\ref{app:who} 
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.6\linewidth]{figures/who.pdf}
+\includegraphics{figures/who.pdf}
 \caption{Swing by household group (800 SCF panel households, 2007 characteristics), averaged over the seven
 models, with 95\% bootstrap intervals. Right: the share of the group whose answer changed, among all 2{,}859
 eligible panel households (panel-weighted). Details in Table~\ref{tab:who}.}
@@ -609,6 +612,7 @@ any results were seen, and every prompt, including those of the later checks, ap
 \bibliography{references}
 
 \appendix
+\raggedbottom
 \section{Models and prompts}\label{app:prompts}
 
 \paragraph{Models and settings.} All requests went through OpenRouter's chat-completions API with its default
@@ -621,9 +625,9 @@ defaults; the check at temperature 0 set only the temperature. The stock share w
 \texttt{"stock\_share"} number in the reply (for the three-asset rewording, stocks as a share of the three numbers).
 Every reply is in the released answer files, and the released code rebuilds every request.
 
-\begin{table}[h]
+\begin{table}[H]
 \centering\small
-\resizebox{\linewidth}{!}{\input{tables/accounting.tex}}
+\begin{adjustbox}{max width=\linewidth}\input{tables/accounting.tex}\end{adjustbox}
 \caption{Every request behind the paper. A request is one model, profile, prompt and repeat. Readable: replies from
 which a stock share could be read. Retried: extra attempts after a rate limit or provider error, or a request sent
 twice; fees are those reported for every recorded attempt. Two answers: the 2007 and the 2009 answer.}
@@ -717,9 +721,9 @@ households with readable advice for both answers under both prompts (198 for Mis
 $R^2$, $m(Z)$ and the latent parameters; the same draws serve every model, reliability and benchmark, so the
 differences are paired.
 
-\begin{table}[h]
+\begin{table}[H]
 \centering\small
-\resizebox{\linewidth}{!}{\input{tables/ratio.tex}}
+\begin{adjustbox}{max width=\linewidth}\input{tables/ratio.tex}\end{adjustbox}
 \caption{Swing/spread ratio for the plain prompt, the prompt with a note that the answer is noisy, and the
 reliability benchmark. SCF: the first 200 households, where both notes were tested; the original benchmark uses
 each model's rule fitted to its plain-prompt answers, the corrected benchmark the rule fitted when the model is told
@@ -728,20 +732,24 @@ reliable-answer note was not tested there. 95\% bootstrap intervals.}
 \label{tab:ratio}
 \end{table}
 
-\begin{table}[h]
+\begin{table}[H]
 \centering\small
-\resizebox{\linewidth}{!}{\input{tables/byrho.tex}}
+\begin{adjustbox}{max width=\linewidth}\input{tables/byrho.tex}\end{adjustbox}
 \caption{Observed swing over the benchmark swing, by benchmark and assumed reliability, on the first 200 SCF
 households. At $\rho = 0.47$, the estimate, $\lambda = 0.33$; the latent scale uses $\lambda^* = 0.40$. 95\%
 bootstrap intervals; the differences are paired.}
 \label{tab:byrho}
 \end{table}
 
+\clearpage
 \section{Swing by household group}\label{app:who}
 
-\begin{table}[h]
+Table~\ref{tab:who} gives the numbers behind Figure~\ref{fig:who}, with the share of changed answers among
+the audited households and the swing among households whose answer changed.
+
+\begin{table}[H]
 \centering\small
-\resizebox{\linewidth}{!}{\input{tables/who.tex}}
+\begin{adjustbox}{max width=\linewidth}\input{tables/who.tex}\end{adjustbox}
 \caption{Swing by household group (800 SCF panel households). Answer changed: share of the group whose answer
 changed, among all 2,859 eligible panel households (panel-weighted) and among the 800 audited households
 (unweighted, since they were drawn with probability proportional to the weight). Swing, all models: each household's swing averaged over the
