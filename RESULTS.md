@@ -272,7 +272,8 @@ No API calls; writes `review-checks-results.json`.
 - **Answer changes on the audited 800** (unweighted, PPS sample): 41.5% overall; net worth bottom/middle/top third
   43/45/36%; age under 40 / 40–59 / 60+ 50/44/31%; income 37/47/41%. All 2,859 eligible (weighted, `who_bears.py`):
   48/44/40% and 53/45/34%.
-- **Accounting.** 47,264 requests (one model, profile, prompt and repeat), 47,260 readable, 341 extra attempts
+- **Accounting** (before the clarification test, which brings the total to 77,014 requests, 77,010 readable,
+  $161.27). 47,264 requests (one model, profile, prompt and repeat), 47,260 readable, 341 extra attempts
   (rate limits, provider errors, 36 repeated requests in the first Basel–Berlin run), $97.72 in recorded fees
   (including the reliable-answer run below; about $0.07 of requests in flight when that run was stopped and
   restarted with more workers were never recorded). 7,182 of the
