@@ -110,3 +110,4 @@ for a model, that is reported as a finding.
 
 - 11 Oct 2026: the paper's lead author read the six scripted replies for ambiguity and found none (no change).
 - 11 Oct 2026, pilot done: 1,750 requests, all readable, $3.66 ($0.0021 per request). No prompt, parsing or analysis change; the evaluation run uses the plan above unchanged.
+- 12 Oct 2026, evaluation run about 14% done: the lead author asked for an early look. Rough cell means from the answers collected so far were shared. The run continues to completion, and no prompt, parsing or analysis change follows.
