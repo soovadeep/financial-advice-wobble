@@ -8,9 +8,11 @@ question differently when asked again, so the same household gets different advi
 answered. This repo measures both halves: how much the stated-risk answer moves on a retest (SCF 2007–09
 panel, Basel–Berlin retest), and how much seven LLM advisers' stock-share advice moves when only that answer
 changes. The main metric is advice consistency per person, reported as the swing between a person's two
-answers and as the swing/spread ratio (swing divided by the spread of advice across people).
+answers and as the swing/spread ratio (swing divided by the spread of advice across people). It also tests
+three ways to reduce the swing: a note that the answer is noisy, three extra money questions, and, in a
+scripted test, one clarifying question about the changed answer.
 
-Results are in [RESULTS.md](RESULTS.md); the paper source is in `paper/`. The repo holds the replies to all 77,014
+Results are in [RESULTS.md](RESULTS.md); the paper source is in `paper/` (compiled draft: `paper/main.pdf`). The repo holds the replies to all 77,014
 requests behind the paper (about $161 of API calls), so every number can be rebuilt without calling a model.
 
 ## Data
@@ -19,9 +21,9 @@ Nothing in `data/` is committed. `fetch_data.py` downloads all of it (about 160 
 
 | Source | Files | Used by |
 |---|---|---|
-| Survey of Consumer Finances 2007–09 panel, Federal Reserve (public domain) | `scf2009ps.zip` (full public file), `rscfp2009panelexcel.zip` (summary extract, trimmed to `scfp2009panel_small.csv`) | `scf_panel_retest.py`, `llm_wobble.py`, `llm_fix.py`, `llm_robust.py`, `who_bears.py`, `benchmark.py` |
-| Survey of Consumer Finances 2022, Federal Reserve (public domain) | `scfp2022excel.zip`, `scf2022s.zip` | `llm_audit_pilot.py` (through `scf_test.py`) |
-| Basel–Berlin Risk Study, Frey et al. (2017, *Science Advances*) and Pedroni et al. (2017, *Nature Human Behaviour*), [osf.io/rce7g](https://osf.io/rce7g), CC-BY 4.0 | questionnaire scores and raw answers, main session and the Berlin and Basel retests | `rating_retest.py`, `llm_fix.py` |
+| Survey of Consumer Finances 2007–09 panel, Federal Reserve (public domain) | `scf2009ps.zip` (full public file), `rscfp2009panelexcel.zip` (summary extract, trimmed to `scfp2009panel_small.csv`) | `scf_panel_retest.py`, `llm_wobble.py`, and the scripts that use its households (`llm_fix.py`, `llm_robust.py`, `who_bears.py`, `benchmark.py`, `mechanisms.py`, `review_checks.py`, `reliable_check.py`, `clarify.py`) |
+| Survey of Consumer Finances 2022, Federal Reserve (public domain) | `scfp2022excel.zip`, `scf2022s.zip` | `llm_audit_pilot.py` and `llm_robust.py curve` (both through `scf_test.py`) |
+| Basel–Berlin Risk Study, Frey et al. (2017, *Science Advances*) and Pedroni et al. (2017, *Nature Human Behaviour*), [osf.io/rce7g](https://osf.io/rce7g), CC-BY 4.0 | questionnaire scores and raw answers, main session and the Berlin and Basel retests | `rating_retest.py`, `llm_fix.py`, `llm_robust.py bbfix`, `benchmark.py` |
 
 ## Setup
 
@@ -49,7 +51,7 @@ python3 fetch_data.py
 | `review_checks.py` | Checks behind the second outside review: paired wording differences, what the noise note changes in each model's advice rule, answer changes on the audited households, and the accounting of every request | `review-checks-results.json` | no |
 | `reliable_check.py` | Plain vs "very reliable" answer slopes; the corrected benchmark (rule fitted under the "very reliable" note) against the original, at the estimated and assumed reliabilities and on the latent scale, with paired intervals | `reliable-check-results.json` | no |
 | `clarify.py` | Clarification test: scripted scenarios in which today's risk answer differs from the previous one and the client, asked, says it was a mistake or a deliberate change; four advisory conditions (plan in `CLARIFY_PLAN.md`, fixed before any answer was collected) | `llm-robust/raw.jsonl` (experiments `clarifypilot`, `clarify`) | `run` only |
-| `clarify_check.py` | Analysis of the clarification test as fixed in the plan: unwanted swing, response to a confirmed change, retention and level shift, with paired household bootstrap intervals | `clarify-results.json`, `clarify-pilot-results.json` | no |
+| `clarify_check.py` | Analysis of the clarification test (`eval`, or `pilot` for the pilot run) as fixed in the plan: unwanted swing, response to a confirmed change, retention and level shift, with paired household bootstrap intervals | `clarify-results.json`, `clarify-pilot-results.json` | no |
 | `paper/make_assets.py` | Tables and figures of the paper draft (`paper/main.tex`, ACM `acmart` for FAccT 2027; the ACL draft is in git history). Figure text is set by LaTeX in Linux Libertine when the `libertine`, `newtx` and `cm-super` packages are installed, otherwise in matplotlib's serif | `paper/tables/`, `paper/figures/` | no |
 | `scf_test.py` | Helper: `llm_audit_pilot.py` imports its SCF 2022 loader and weighted OLS | | no |
 | `fetch_data.py` | Downloads the data above | `data/` | no |
@@ -69,6 +71,7 @@ python3 mechanisms.py            # reads benchmark-results.json
 python3 review_checks.py
 python3 reliable_check.py
 python3 clarify_check.py eval
+python3 clarify_check.py pilot
 python3 paper/make_assets.py      # then in paper/: pdflatex main, bibtex main, pdflatex main twice
 ```
 
@@ -77,10 +80,21 @@ file it overwrites `llm-audit-results.json` with numbers that no longer match th
 
 ### Running the LLM experiments
 
-`run` sends requests to OpenRouter (`https://openrouter.ai/api/v1/chat/completions`) and costs money: the
-wobble run cost $10.52, the fix run $22.41 and the robustness runs $41.49, the Basel–Berlin rerun $14.92, the temperature-0 run $2.56 and the clarification test $63.54 (pilot $3.66, evaluation $59.88), about $161 in all (every request is counted in the paper's accounting table)
-(`llm_robust.py run <wording|more|curve|bbfix|temp0> --cap <USD>`, `clarify.py run <pilot|eval> --cap <USD>`
-stops sending once that experiment's recorded spend reaches the cap). The scripts never read an API key; they expect the
+`run` sends requests to OpenRouter (`https://openrouter.ai/api/v1/chat/completions`) and costs money:
+
+| Run | Cost |
+|---|---|
+| `llm_wobble.py` | $10.52 |
+| `llm_fix.py` | $22.41 |
+| `llm_robust.py` wording, more, curve | $41.49 |
+| `llm_robust.py bbfix` (Basel–Berlin rerun) | $14.92 |
+| `llm_robust.py temp0` | $2.56 |
+| `llm_robust.py reliable` | $5.81 |
+| `clarify.py` (pilot $3.66, evaluation $59.88) | $63.54 |
+| Total (from unrounded costs) | $161.27 |
+
+Every request is counted in the paper's accounting table. `llm_robust.py run <wording|more|curve|bbfix|temp0|reliable> --cap <USD>`
+and `clarify.py run <pilot|eval> --cap <USD>` stop sending once that experiment's recorded spend reaches the cap. The scripts never read an API key; they expect the
 environment's network proxy to add the `Authorization` header for `openrouter.ai`. Requests are paced at
 18 per minute per model (`RPM` in `llm_wobble.py`; OpenRouter allows 20). Answers are appended to
 `raw.jsonl` as they arrive, and requests that already have an answer are skipped, so a stopped run resumes
@@ -91,7 +105,7 @@ python3 llm_wobble.py run --models anthropic/claude-sonnet-5.5 --n 200 --reps 2
 python3 llm_fix.py run --models anthropic/claude-sonnet-5.5
 ```
 
-Models used so far: `claude-sonnet-5.5`, `claude-haiku-5.5`, `gpt-6.1-sol`, `gpt-6-luna`,
+Models: `claude-sonnet-5.5`, `claude-haiku-5.5`, `gpt-6.1-sol`, `gpt-6-luna`,
 `gemini-3.8-flash`, `grok-4.7`, `mistral-large-4-0` (the exact OpenRouter ids are in `raw.jsonl`).
 
 ## Reproducibility notes
