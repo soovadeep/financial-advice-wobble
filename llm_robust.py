@@ -342,7 +342,10 @@ def analyze():
             out["curve"][m] = {"mean_by_answer": {int(k): float(v) for k, v in curve.items()},
                                "pp_per_point": float(np.polyfit(gc.k, gc.share, 1)[0]),
                                "range_0_to_10": float(curve.max() - curve.min()), "n_profiles": int(gc.id.nunique())}
-        out["cost_usd"][m] = float(pd.DataFrame(records()).query("model == @m").cost.fillna(0).sum())
+        # this script's runs only: clarify.py appends its answers to the same raw file
+        own = pd.DataFrame(records()).query("model == @m")
+        own = own[own.exp.str.split("_").str[0].isin(list(JOBS))]
+        out["cost_usd"][m] = float(own.cost.fillna(0).sum())
     out["curve"]["real holdings"] = holdings_curve()
     t0 = r[r.exp == "temp0"]
     if len(t0):
