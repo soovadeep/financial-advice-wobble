@@ -31,7 +31,7 @@ when told that it is very reliable (as strongly for five models, somewhat less f
 models). If that instructed response is how each model maps attitude to advice, discounting the answer for its
 measured reliability, as classical test theory prescribes, would cut the swings by a factor of 2.4 to 3.3. The variation is uneven and largest for clients under
 40. Telling the model that the answer is noisy steadies some models, but shifts their weight to the client's
-age and pulls cautious clients towards a generic middle allocation: clients unwilling to take any risk
+age and pulls cautious clients toward a generic middle allocation: clients unwilling to take any risk
 are advised 22\% stocks instead of 4\%. Three extra money questions reduce the swing for some models, with no
 statistically detectable change relative to how much advice differs across people. In a scripted test, one
 clarifying question removes nearly all of the swing from an answer the client then corrects (33.5
@@ -64,9 +64,9 @@ adviser that maps the answer tightly to the portfolio passes that noise into the
 different days can receive very different recommendations.
 
 This is a measurement problem in the sense of Jacobs and Wallach \citep{jacobs-wallach}: a construct (the
-client's attitude to risk) is operationalised through a noisy instrument (one survey item), and a consequential
+client's attitude to risk) is operationalized through a noisy instrument (one survey item), and a consequential
 decision treats the instrument's output as the construct itself. It is also an accountability problem. A client
-cannot see that their allocation would have been 20 points different had they ticked the neighbouring box, and a
+cannot see that their allocation would have been 20 points different had they ticked the neighboring box, and a
 deployer that tests its adviser on fixed personas never observes the variation either.
 
 We ask a simple question: \emph{when the same person answers the risk question twice, how much does the AI
@@ -115,7 +115,7 @@ heuristics in investment advice, setting allocations largely from self-reported 
 \citep{fieberg} report the same pattern across more models. Rumpf et al. \citep{rumpf} compare one LLM's advice
 with that of professionals and lay advisers and find it about three times as sensitive to declared risk. Choukhmane et al.
 \citep{choukhmane} compare LLM advice with life-cycle benchmarks and measure how much reruns of the same prompt
-vary. Other audits examine investment biases \citep{winder}, risk profiling \citep{hens}, personalised advisory
+vary. Other audits examine investment biases \citep{winder}, risk profiling \citep{hens}, personalized advisory
 agents \citep{takayanagi} and the risk profiles of the models themselves \citep{cho}. Before LLMs, studies of
 robo-advisers showed that they map short questionnaires to portfolios in very different ways
 \citep{tertilt}, and that human advisers often give similar portfolios to clients with different profiles
@@ -125,8 +125,8 @@ what that movement does to the advice. The studies that measure variation (Rumpf
 the model's sampling noise, not noise in its input.
 
 \paragraph{Reliability of stated risk tolerance.} Survey measures of risk attitude are validated against
-incentivised choices \citep{dohmen}, and reviews and large psychometric studies find them more stable than
-behavioural tasks, although single items are only moderately stable over time \citep{mata,schildberg,frey}.
+incentivized choices \citep{dohmen}, and reviews and large psychometric studies find them more stable than
+behavioral tasks, although single items are only moderately stable over time \citep{mata,schildberg,frey}.
 Kimball et al. \citep{kimball} estimate that response error contributes more variance to hypothetical
 income-gamble answers than true risk tolerance; Sahm \citep{sahm} finds that persistent differences between people
 account for most systematic variation. Correcting for this measurement error changes substantive conclusions
@@ -135,7 +135,7 @@ shifted after the 2008 crisis \citep{guiso,bricker}.
 
 \paragraph{Consistency and auditing of LLMs.} LLM outputs change with prompt features that should not matter
 \citep{sclar,mizrahi}, models answer paraphrases inconsistently \citep{elazar}, and even nominally deterministic
-settings vary \citep{atil}. Behavioural testing \citep{ribeiro} and psychometric reliability checks
+settings vary \citep{atil}. Behavioral testing \citep{ribeiro} and psychometric reliability checks
 \citep{shu,rottger,dominguez} treat the model as the object being measured. Our design reverses this: the model is
 the instrument that consumes a measurement, and the question is how it propagates the measurement's error. The
 audit follows the outside-in tradition of algorithmic auditing \citep{metaxa} and is intended for use in internal
@@ -197,7 +197,7 @@ asked twice per prompt, which gives a same-prompt control; the other 600 once.
 
 \paragraph{Measures.} The \emph{swing} is the mean absolute difference in recommended stock share between a
 person's two answers. The \emph{spread} is the standard deviation of advice across people; their ratio is the swing
-per unit of personalisation. \emph{Points per level} is the slope of the change in advice on the change in answer,
+per unit of personalization. \emph{Points per level} is the slope of the change in advice on the change in answer,
 which we compare with the same slope in real holdings (a panel-weighted regression of the equity share of
 financial assets on the answer and the same facts, over all 2,859 panel households that meet the same
 sample conditions).
@@ -231,7 +231,7 @@ regression over all 2,859 panel households, same facts.}
 \includegraphics{figures/swing.pdf}
 \Description{Dot plot: for each of the seven models, the mean change in recommended stock share when only the risk answer changes (10 to 16 points) and when the same prompt is asked twice (under 5 points), with a vertical line at the change implied by real holdings.}
 \caption{Mean change in recommended stock share when only the risk answer changes, against the same prompt asked
-twice. Grey line: the change implied by real holdings. 95\% bootstrap intervals.}
+twice. Gray line: the change implied by real holdings. 95\% bootstrap intervals.}
 \label{fig:swing}
 \end{figure}
 
@@ -328,7 +328,7 @@ reliable (below).
 In the SCF panel, $\rho = 0.47$ and the facts explain $R^2 = 0.21$ of the answer, so $\lambda = 0.33$ [0.28, 0.38]:
 a one-level change in the answer should move the estimate of attitude by a third of a level. On the 800
 households, the original benchmark swing is 3.3 to 4.8 points; the observed swing is 3.0 to 3.4 times larger.
-Measured against personalisation, the original benchmark's swing/spread ratio on the 800 households is 0.17 to
+Measured against personalization, the original benchmark's swing/spread ratio on the 800 households is 0.17 to
 0.24, against 0.43 to 0.52 for the plain prompt (Table~\ref{tab:ratio} in Appendix~\ref{app:lambda} shows the first 200, where both notes were
 tested: 0.19 to 0.27 for the original benchmark and 0.24 to 0.28 for the corrected one, against 0.46 to 0.56).
 
@@ -378,7 +378,7 @@ $\lambda = 0.40$ [0.34, 0.46]; the models then swing 2.5 to 2.8 times the origin
 (Claude Sonnet 5.5) to 2.7 [2.3, 3.4] (Mistral Large 4) times the corrected benchmark on the first 200 households.
 
 In the Basel--Berlin profiles, which hold no other informative facts ($R^2 \approx 0$), $\lambda = \rho = 0.57$.
-Without facts to lean on, the best any adviser can do is shrink all advice towards the middle; the benchmark
+Without facts to lean on, the best any adviser can do is shrink all advice toward the middle; the benchmark
 swing/spread ratio (0.57 to 0.61) is then close to the plain prompt's (0.59 to 0.65), because both swing and spread
 shrink together. The benchmark therefore suggests that telling the model the answer is noisy should help more when
 the profile holds other stable facts. Section~\ref{sec:fix} is consistent with this, but the two samples differ in
@@ -387,10 +387,10 @@ more than the facts, so the comparison is not a controlled test.
 \begin{figure}[t]
 \centering
 \includegraphics{figures/excess.pdf}
-\Description{Dumbbell plot: for each model, a grey bar joins the observed swing divided by the corrected benchmark swing at four assumed reliabilities; the ratio falls from about 2.4 to 3.3 at 0.47 to about 1.1 to 1.5 at 0.80, with a vertical line at 1 for the benchmark.}
+\Description{Dumbbell plot: for each model, a gray bar joins the observed swing divided by the corrected benchmark swing at four assumed reliabilities; the ratio falls from about 2.4 to 3.3 at 0.47 to about 1.1 to 1.5 at 0.80, with a vertical line at 1 for the benchmark.}
 \caption{Observed swing over the corrected benchmark swing for each model, at the estimated reliability of the
 answer (0.47) and at three higher assumed reliabilities, on the first 200 SCF households ($R^2$ and $m(Z)$ held at
-their estimates). 1 is the benchmark. Grey bar: the span from the most generous reliability (0.80, left) to the
+their estimates). 1 is the benchmark. Gray bar: the span from the most generous reliability (0.80, left) to the
 estimate (0.47, right). Thin lines: 95\% bootstrap intervals at those two ends; every interval, both benchmarks and a
 reliability of 0.6 in Table~\ref{tab:byrho}.}
 \label{fig:excess}
@@ -469,7 +469,7 @@ assets barely moves (3.0 to 3.3). Claude Sonnet 5.5 with the note swings 5.2 poi
 But the note has a side effect the benchmark does not: it raises average advice by 3.1 to 8.8 points for six
 models, while the note that the answer is very reliable moves it by less than 3 (Section~\ref{sec:bench}). The mechanism shows up by answer level. With the note, clients who said they were not willing to take any
 financial risk are advised 22\% stocks on average instead of 4\%, while clients at the two riskiest levels lose 6
-to 8 points. The models pull every client towards a generic middle allocation, not towards what the client's own
+to 8 points. The models pull every client toward a generic middle allocation, not toward what the client's own
 facts predict (which is what the benchmark does, moving average advice by only about 2 points). Because cautious
 answers are common and their advice sits near 0\%, the pull raises the average.
 
@@ -533,7 +533,7 @@ unambiguous, the adviser is handed the question, and the test does not say which
 The lesson is that mitigation by prompt is model-specific and has side effects. A deployer cannot assume that
 telling a model about measurement error makes it use the answer correctly; it has to measure. Information from
 the client works where the warning does not: in the scripted test it separates a mistaken answer from a real
-change. Note that the side effect of the note is itself a judgement about the client: an adviser that moves a client who declined all
+change. Note that the side effect of the note is itself a judgment about the client: an adviser that moves a client who declined all
 risk from 4\% to 22\% stocks has overridden what the client said (Section~\ref{sec:discussion}).
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -563,7 +563,7 @@ returning clients, keep the history of answers and use their average.
 
 \paragraph{For clients: steadier without overriding.} Steadier advice is not automatically better advice. A risk
 question measures willingness to take risk, which is the client's to state; age, income and wealth bear on the
-capacity to take it. Pulling the answer towards what the facts predict treats the stated willingness as a noisy
+capacity to take it. Pulling the answer toward what the facts predict treats the stated willingness as a noisy
 reading of something the adviser can estimate better. The noise note shows what that looks like: clients who said
 they would take no financial risk were advised 22\% stocks instead of 4\%. For a client whose caution is real,
 that is an override of a stated preference; for one whose answer was noise, it is a correction; and one answer
@@ -624,10 +624,10 @@ All data are public and de-identified: the Federal Reserve Board's public Survey
 answers to three investment questions. No new participants were recruited and no individual is identifiable from the profiles, which
 use rounded values. Model outputs were collected through OpenRouter. We checked its terms and those of
 each model provider as of October 2026: each assigns ownership of outputs to the user or claims none, none
-prohibits benchmarking, and their rules on personalised financial advice concern advice delivered to people, which
+prohibits benchmarking, and their rules on personalized financial advice concern advice delivered to people, which
 this audit never did. The released answers are for research and auditing, not financial advice, and
 not training data. An adverse use of this work would be to tune an adviser to pass a retest audit on the panel
-used here without improving its behaviour on real clients; we therefore release the method, not a fixed test set,
+used here without improving its behavior on real clients; we therefore release the method, not a fixed test set,
 and recommend audits on the deployer's own returning clients.
 
 \section*{Generative AI usage statement}
@@ -729,7 +729,7 @@ We then refit each model's rule as advice on $s$ and the facts, and feed the rul
 this step loses nothing: $\mathrm{E}[t^* \mid x^*, Z]$ is linear in $x^*$, so averaging it over the $x^*$ consistent
 with answer $k$ gives the same linear function of $s$. (The two-step polychoric estimate treats the margins as
 normal, which holds only approximately when $x^*$ is normal given $Z$. The exactness concerns the estimate of
-attitude only; the advice rule is still a linear approximation to each model's behaviour, as on the numeric scale.) Estimates: $\rho^* = 0.56$ [0.52, 0.60], $R^{2*} = 0.26$,
+attitude only; the advice rule is still a linear approximation to each model's behavior, as on the numeric scale.) Estimates: $\rho^* = 0.56$ [0.52, 0.60], $R^{2*} = 0.26$,
 $\lambda^* = 0.40$ [0.34, 0.46] (500 household bootstrap draws); excess over the original benchmark 2.5 to 2.8.
 
 \paragraph{Original and corrected benchmarks.} Write a model's fitted rule as advice $= c + b\,x + g^\top Z$. The
@@ -809,7 +809,7 @@ preference has not changed.'' In C the reply is, for example, ``I have reconside
 `[today's statement]' now describes my preference; this is a deliberate change.'' In A the client confirms the
 previous statement. Each reply has two phrasings, alternating within each direction of change; all are in the
 released code. Households whose previous answer was the most or least cautious can move only one way; the rest
-were assigned at random so that 100 households move towards more risk and 100 towards less. In the direct and note conditions, B and C are the same
+were assigned at random so that 100 households move toward more risk and 100 toward less. In the direct and note conditions, B and C are the same
 prompt, asked once and used for both. Requests for all conditions were sent in random order, each as a fresh conversation, at default sampling. All 28{,}000 replies were
 readable, so no household was dropped. Asking the same prompt twice moved advice by 1.1 to 4.3 points on average,
 depending on the model. An interim look at 14\% of the answers, which the plan's log
