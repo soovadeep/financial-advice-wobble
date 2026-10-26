@@ -1,34 +1,27 @@
-"""Bootstrap 95% intervals for the LLM wobble and fix results, from the committed raw answers (no API calls).
+"""The swing and the two steadying fixes, with bootstrap 95% intervals, from the recorded answers (no API calls).
 
-Households (SCF panel) or people (Basel-Berlin) are resampled with replacement, B = 2000 draws, the same
-draws for every model so that model-to-model and condition-to-condition differences are paired. Intervals
-are percentile intervals. Real holdings are bootstrapped separately over all 2,859 panel households.
+Swing: the mean absolute change in recommended stock share between a household's 2007 and 2009 risk answers
+(wobble_scf: the 200 households of llm_wobble.py, both repeats averaged; wobble_scf_800: those 200, first repeat,
+plus the 600 of llm_robust.py's "more" experiment), with the swing when the answer changed, the share moved 20
+points or more, the change per answer level, the same prompt asked twice, and the ratio of the change per level to
+that of real holdings (real_holdings: SCF-weighted regression of the 2007 equity share on the answer and the facts,
+over all 2,859 eligible panel households). Fixes: the noise note on the 200 SCF households (llm_fix.py), and the
+rating, note and money-question conditions for the 171 Basel-Berlin people (the corrected rerun, llm_robust.py
+bbfix), each as swing, spread across people, their ratio and mean advice, with paired differences.
 
-Two estimators are reported for the SCF profiles:
-  committed   the estimators in llm_wobble.py / llm_fix.py: means weighted by the panel weight, the pp-per-level
-              slope and the spread unweighted. Reproduces the committed result files.
-  unweighted  plain means over the 200 households. The 200 were already drawn with probability
-              proportional to the panel weight (llm_wobble.profiles), so the plain mean is the
-              design-consistent estimate of the population mean; weighting again counts the weight twice.
-              This is the estimator the paper should use.
-Basel-Berlin people carry no weights, so the two estimators agree there. One Basel-Berlin id appears twice in
-the main-session files (65053301, with one money answer differing); as in llm_fix.analyze, its answers are
-averaged, giving 171 people. In the fix comparisons a household or person is kept only if every condition
-compared has both answers (198 to 200 SCF households, 171 people), so that differences are paired; llm_fix.py
-uses whatever each condition has, which moves a few estimates by under 0.1 pp.
+Means are plain means: the profiles were drawn with probability proportional to the panel weight
+(llm_wobble.profiles), so the plain mean is the design-consistent estimate; weighting again would count the weight
+twice (the "unweighted" blocks). Households or people are resampled with replacement, B = 2000 draws, the same
+draws for every model so that model-to-model and condition-to-condition differences are paired; wobble_scf_800 has
+its own draws. Intervals are percentile intervals; real holdings are bootstrapped separately. One Basel-Berlin id
+appears twice in the main-session files (65053301, with one money answer differing); its answers are averaged,
+giving 171 people. In the fix comparisons a household or person is kept only if every condition compared has
+both answers (198 to 200 SCF households, 171 people), so that differences are paired.
 
-The block wobble_scf_800 repeats the main wobble statistics on 800 panel households: the 200 above (first
-repeat only, so that every household has one answer per arm) plus the 600 drawn the same way by llm_robust.py
-(llm-robust/raw.jsonl, experiment "more"). It uses its own bootstrap draws, so the other blocks are unchanged.
-
-Basel-Berlin answers: by default the corrected rerun (llm_robust.py bbfix: same prompts with the 0-10 rating,
-which llm_fix.py showed one point high); --bb-original uses llm_fix.py's answers and writes nothing.
-
-Run: python3 error_bars.py   (writes error-bars-results.json)
+Run: python3 src/swing.py   (writes results/swing.json)
 """
 import json
 import os
-import sys
 
 import numpy as np
 import pandas as pd
@@ -37,8 +30,6 @@ import llm_fix as fx
 import llm_robust as lr
 import llm_wobble as w
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-BB_ORIGINAL = "--bb-original" in sys.argv  # use llm_fix.py's Basel-Berlin answers (rating shown one point high)
 B = 2000
 SEED = 2027
 
@@ -66,9 +57,7 @@ def load():
     r = r[r.share.notna()]
     f = pd.DataFrame([json.loads(l) for l in open(fx.RAW)])
     f = f[f.share.notna()]
-    if not BB_ORIGINAL:
-        f = lr.with_corrected_bb(f)
-    return r, f
+    return r, lr.with_corrected_bb(f)
 
 
 def wobble_arrays(r, ids):
@@ -84,27 +73,23 @@ def wobble_arrays(r, ids):
 
 def scf_wobble(r, d, ids, idx):
     moved = (d.loc[ids, "RISK09"] - d.loc[ids, "RISK07"]).values.astype(float)
-    wt = d.loc[ids, "WGT09"].values
     arrs = wobble_arrays(r, ids)
     res = {}
     for m, a in arrs.items():
         ok = ~(np.isnan(a["a07"]) | np.isnan(a["a09"]))
         diff = np.where(ok, a["a09"] - a["a07"], 0.0)
         own = a["own"]
-        res[m] = {}
         one = ok.astype(float)
-        for name, wv in (("committed", wt * ok), ("unweighted", one)):
-            W = wv[idx]
-            D, M = diff[idx], moved[idx]
-            ch = (M != 0) * W
-            stat = {
-                "swing_pp": (wm(np.abs(diff), wv), wm(np.abs(D), W)),
-                "swing_if_answer_changed_pp": (wm(np.abs(diff), wv * (moved != 0)), wm(np.abs(D), ch)),
-                "share_20pp_plus": (wm(np.abs(diff) >= 20, wv), wm(np.abs(D) >= 20, W)),
-                "pp_per_level": (slope(moved, -diff, one), slope(M, -D, one[idx])),
-            }
-            res[m][name] = {k: summ(*v) for k, v in stat.items()}
-        # Same prompt asked twice: unweighted mean over (household, arm) pairs, as in llm_wobble.analyze.
+        W = one[idx]
+        D, M = diff[idx], moved[idx]
+        stat = {
+            "swing_pp": (wm(np.abs(diff), one), wm(np.abs(D), W)),
+            "swing_if_answer_changed_pp": (wm(np.abs(diff), one * (moved != 0)), wm(np.abs(D), (M != 0) * W)),
+            "share_20pp_plus": (wm(np.abs(diff) >= 20, one), wm(np.abs(D) >= 20, W)),
+            "pp_per_level": (slope(moved, -diff, one), slope(M, -D, W)),
+        }
+        res[m] = {"unweighted": {k: summ(*v) for k, v in stat.items()}}
+        # Same prompt asked twice: mean over (household, arm) pairs.
         okown = ~np.isnan(own)
         o = np.where(okown, own, 0.0)
         est = o.sum() / okown.sum()
@@ -161,7 +146,7 @@ def scf_wobble_800(r, d, hold, hold_boot, rng):
 
 
 def pair_stats(a, b, wv):
-    """Swing (weighted by wv), unweighted spread (SD of the first answer's advice, ddof 1), their ratio and the
+    """Swing (mean weighted by wv), unweighted spread (SD of the first answer's advice, ddof 1), their ratio and the
     mean advice, along the last axis."""
     n = a.shape[-1]
     swing = wm(np.abs(b - a), wv)
@@ -197,8 +182,7 @@ def restrict(idx, ok):
     return np.array([np.resize(x[x >= 0], ok.sum()) for x in r])
 
 
-def fixes(r, f, d, ids, idx_scf, bb_ids, idx_bb):
-    wt = d.loc[ids, "WGT09"].values
+def fixes(r, f, ids, idx_scf, bb_ids, idx_bb):
     base = r[r.rep == 0]
     out = {}
     for m in sorted(f.model.unique()):
@@ -209,8 +193,7 @@ def fixes(r, f, d, ids, idx_scf, bb_ids, idx_bb):
         keep = np.flatnonzero(ok)
         draws = restrict(idx_scf, ok)
         conds = {"plain": (t0.a07.values[keep], t0.a09.values[keep]), "note": (t1.a07.values[keep], t1.a09.values[keep])}
-        res["scf"] = {"committed": fix_block(conds, wt[keep], draws, "plain"),
-                      "unweighted": fix_block(conds, np.ones(len(keep)), draws, "plain"), "n": int(len(keep))}
+        res["scf"] = {"unweighted": fix_block(conds, np.ones(len(keep)), draws, "plain"), "n": int(len(keep))}
         conds = {}
         for c in ("rating", "note", "money"):
             t = f[(f.model == m) & (f.exp == f"bb_{c}")].pivot_table(index="id", columns="arm", values="share").reindex(bb_ids)
@@ -245,11 +228,10 @@ def main():
         s_boot = slope(moved[idx_scf], -diff[idx_scf], wv[idx_scf])
         wob[m]["unweighted"]["amplification_vs_holdings"] = summ(s_est / hold["pp_per_level"]["est"], s_boot / hold_boot)
     out = {"bootstrap_draws": B, "seed": SEED, "wobble_scf": wob, "real_holdings": hold,
-           "fixes": fixes(r, f, d, ids, idx_scf, bb_ids, idx_bb),
+           "fixes": fixes(r, f, ids, idx_scf, bb_ids, idx_bb),
            "wobble_scf_800": scf_wobble_800(r, d, hold, hold_boot, np.random.default_rng(SEED + 800))}
-    if not BB_ORIGINAL:
-        with open(os.path.join(HERE, "error-bars-results.json"), "w") as fh:
-            json.dump(out, fh, indent=1)
+    with open(os.path.join(w.ROOT, "results", "swing.json"), "w") as fh:
+        json.dump(out, fh, indent=1)
     show(out)
 
 

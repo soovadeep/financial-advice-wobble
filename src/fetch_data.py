@@ -1,17 +1,16 @@
-"""Download every public data file the scripts in this repo read, into ./data (not committed).
+"""Download every public data file the scripts in this repo read, into data/ (not committed).
 
   SCF 2007-09 panel, full public file (scf2009ps.zip -> p09pi6.dta): both waves' risk answers.
   SCF 2007-09 panel, summary extract (rscfp2009panelexcel.zip): the columns llm_wobble.py uses are
     saved as data/scfp2009panel_small.csv, so the 47 MB workbook is read only once.
-  SCF 2022 (scfp2022excel.zip, scf2022s.zip): the households of the LLM audit pilot.
+  SCF 2022 (scfp2022excel.zip, scf2022s.zip): the households of the response curves (llm_robust.py curve).
   Basel-Berlin Risk Study (Frey et al. 2017, OSF osf.io/rce7g, CC-BY 4.0): questionnaire scores and raw
     answers of the main session and of the Berlin and Basel retests.
 
 All Federal Reserve files are public domain. Files already present are skipped. The Federal Reserve
-site refuses Python's default user agent, so downloads here send a plain browser one; the fetch()
-functions of the other scripts work after this script has run, because their files are then present.
+site refuses Python's default user agent, so downloads here send a plain browser one.
 
-Run: python3 fetch_data.py   (about 160 MB of downloads, a few minutes)
+Run: python3 src/fetch_data.py   (about 160 MB of downloads, a few minutes)
 """
 import os
 import urllib.request
@@ -20,11 +19,10 @@ import zipfile
 import pandas as pd
 
 import scf_panel_retest
-import scf_test
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "data")
-PANEL_XLSX = "https://www.federalreserve.gov/econres/files/rscfp2009panelexcel.zip"
+DATA = scf_panel_retest.DATA
+FED = "https://www.federalreserve.gov/econres/files/"
+PANEL_XLSX = FED + "rscfp2009panelexcel.zip"
 PANEL_COLS = ["YY1", "Y1", "WGT09", "AGE07", "EDCL07", "INCOME07", "NETWORTH07", "FIN07", "EQUITY07", "RISK07", "RISK09"]
 OSF = {
     "": {"quest_scores.csv": "tckbj", "quest_raw.csv": "hb2mu"},
@@ -44,6 +42,15 @@ def panel_small():
         pd.read_excel(f, usecols=PANEL_COLS)[PANEL_COLS].to_csv(out, index=False)
 
 
+def scf2022():
+    for z in ("scfp2022excel.zip", "scf2022s.zip"):
+        path = os.path.join(DATA, z)
+        if not os.path.exists(path):
+            urllib.request.urlretrieve(FED + z, path)
+            with zipfile.ZipFile(path) as f:
+                f.extractall(DATA)
+
+
 def basel_berlin():
     for folder, files in OSF.items():
         os.makedirs(os.path.join(DATA, folder), exist_ok=True)
@@ -60,6 +67,6 @@ if __name__ == "__main__":
     os.makedirs(DATA, exist_ok=True)
     scf_panel_retest.fetch()
     panel_small()
-    scf_test.fetch()
+    scf2022()
     basel_berlin()
     print("data ready in", DATA)

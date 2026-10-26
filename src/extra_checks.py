@@ -1,4 +1,4 @@
-"""Free checks behind the answers to the fourth (detailed) review, from the committed answers (no API calls).
+"""Supporting checks and the request accounting, from the recorded answers (no API calls).
 
 1. Paired wording differences: each rewording's swing minus the original prompt's swing on the same 100 SCF panel
    households (original = first repeat of the main run), with 95% intervals from 2,000 paired household bootstrap
@@ -10,9 +10,10 @@
 3. Answer changes on the audited sample: share of the 800 audited households whose answer changed, by the groups
    of who_bears.py (unweighted, since the profiles are a PPS draw), next to who_bears.py's weighted share among
    all 2,859 eligible households.
-4. Answer accounting: requests, readable answers, retried attempts and cost by experiment in every raw.jsonl.
+4. Request accounting: requests, readable answers, retried attempts and cost by experiment in every answers/ file
+   (the paper's accounting table).
 
-Run: python3 review_checks.py   (writes review-checks-results.json)
+Run: python3 src/extra_checks.py   (writes results/extra_checks.json)
 """
 import json
 import os
@@ -21,11 +22,12 @@ import numpy as np
 import pandas as pd
 
 import benchmark as bmk
+import llm_fix as fx
 import llm_robust as lr
 import llm_wobble as w
 import who_bears as wb
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def ci(x):
@@ -64,7 +66,7 @@ def note_rule():
     Z = bmk.scf_facts(prof)[:, 1:]
     x1, x2 = prof.RISK07.values.astype(float), prof.RISK09.values.astype(float)
     base = base_plain()
-    f = pd.DataFrame([json.loads(l) for l in open(os.path.join(HERE, "llm-fix", "raw.jsonl"))])
+    f = pd.DataFrame([json.loads(l) for l in open(fx.RAW)])
     note = f[(f.exp == "scf_note") & f.share.notna()]
     out = {}
     for m in sorted(base.model.unique()):
@@ -104,9 +106,9 @@ def accounting():
     """Each request is one (experiment, model, profile, arm, repeat); a request that hit a rate limit was retried, so
     it can have several rows. Count requests, those with a readable stock share, extra attempts, and all fees."""
     out = {}
-    for f in ("llm-wobble", "llm-fix", "llm-robust"):
+    for f in ("llm_wobble", "llm_fix", "llm_robust", "clarify"):
         by = {}
-        for l in open(os.path.join(HERE, f, "raw.jsonl")):
+        for l in open(os.path.join(w.OUT, f + ".jsonl")):
             r = json.loads(l)
             by.setdefault((f"{f}:{r.get('exp', 'main')}", r["model"], r["id"], r["arm"], r.get("rep")), []).append(r)
         for k, rs in by.items():
@@ -122,7 +124,7 @@ def accounting():
 def main():
     out = {"wording_paired": wording(), "note_rule": note_rule(), "changes_on_audited_800": changes_on_sample(),
            "accounting": accounting()}
-    with open(os.path.join(HERE, "review-checks-results.json"), "w") as f:
+    with open(os.path.join(ROOT, "results", "extra_checks.json"), "w") as f:
         json.dump(out, f, indent=1)
     for m, v in out["wording_paired"].items():
         print(m.split("/")[1], {k: (round(x["minus_original_pp"]["est"], 1), [round(c, 1) for c in x["minus_original_pp"]["ci95"]]) for k, x in v.items()})

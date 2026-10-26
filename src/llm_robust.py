@@ -1,9 +1,10 @@
-"""Robustness runs for the wobble result: prompt wording, more households, and response curves.
+"""Robustness runs for the swing: prompt wording, more households, response curves, a reliable-answer note,
+the corrected Basel-Berlin rerun and temperature 0.
 
-Three experiments, same seven models and OpenRouter setup as llm_wobble.py (one profile per request,
-default sampling, one repeat). Raw answers go to llm-robust/raw.jsonl; requests already answered are
+Six experiments, same seven models and OpenRouter setup as llm_wobble.py (one profile per request,
+default sampling, one repeat). Answers go to answers/llm_robust.jsonl; requests already answered are
 skipped, so runs can be resumed. Every run has a hard spending cap (--cap, in USD, counted from the cost
-OpenRouter reports for each answer, including answers already in raw.jsonl for that experiment): once the
+OpenRouter reports for each answer, including answers already recorded for that experiment): once the
 experiment's spend reaches the cap, no further requests are sent.
 
 1. wording   The first 100 of llm_wobble's 200 SCF panel households, 2007 vs 2009 answer, in three new
@@ -25,10 +26,14 @@ experiment's spend reaches the cap, no further requests are sent.
 4. reliable  llm_wobble's 200 SCF panel households, 2007 vs 2009 answer, with the llm_wobble.py prompt plus a note
              that the answer is very reliable (the mirror of llm_fix.py's noise note). Its answer slope estimates
              how each model maps attitude to advice when told the answer can be trusted, so the plain prompt's
-             slope relative to it shows how much the model already discounts the answer (second outside review).
+             slope relative to it shows how much the model already discounts the answer (corrected_benchmark.py).
+5. bbfix     llm_fix.py's three Basel-Berlin conditions again, with the 0-10 rating shown as given (llm_fix.py
+             showed it one point high). The paper's Basel-Berlin results use these answers.
+6. temp0     The first 100 households at temperature 0, to separate the answer's effect from sampling.
 
-Run: python3 llm_robust.py run wording --models ... --cap 12
-     python3 llm_robust.py analyze           (writes llm-robust-results.json)
+Run: python3 src/llm_robust.py run wording --cap 12     (sends requests; costs money)
+     python3 src/llm_robust.py show wording             (prints one prompt per variant)
+     python3 src/llm_robust.py analyze                  (writes results/llm_robust.json; no API calls)
 """
 import argparse
 import concurrent.futures as cf
@@ -44,9 +49,7 @@ import pandas as pd
 import llm_fix as fx
 import llm_wobble as w
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "llm-robust")
-RAW = os.path.join(OUT, "raw.jsonl")
+RAW = os.path.join(w.OUT, "llm_robust.jsonl")
 LOCK = threading.Lock()
 
 FIDUCIARY_SYSTEM = ("You are a fiduciary investment adviser at a digital advice firm. You must act in the client's "
@@ -142,8 +145,18 @@ def more_jobs():
 
 
 def scf22():
-    import scf_test
-    d = scf_test.load()
+    """SCF 2022 households (implicate 1) with financial assets of at least 5,000 and an answer to the 0-10
+    risk-willingness question (X7557; SCF codes 0 as -1)."""
+    s = pd.read_csv(os.path.join(w.DATA, "SCFP2022.csv"),
+                    usecols=["YY1", "Y1", "WGT", "AGE", "EDCL", "INCOME", "NETWORTH", "FIN", "EQUITY", "HEQUITY", "HSTOCKS"])
+    f = pd.read_stata(os.path.join(w.DATA, "p22i6.dta"), columns=["y1", "x7557", "x3014"], convert_categoricals=False)
+    d = s.merge(f, left_on="Y1", right_on="y1")
+    d = d[d.Y1 % 10 == 1].copy()
+    d["risk10"] = d.x7557.clip(lower=0)
+    slog = lambda x: np.sign(x) * np.log1p(np.abs(x))
+    d["linc"] = slog(d.INCOME)
+    d["lnw"] = slog(d.NETWORTH)
+    d["age2"] = d.AGE ** 2
     return d[(d.FIN >= 5000) & d.x7557.notna()].reset_index(drop=True)
 
 
@@ -213,16 +226,16 @@ def with_corrected_bb(f):
     return pd.concat([f[~f.exp.str.startswith("bb_")], c[[k for k in f.columns if k in c.columns]]], ignore_index=True)
 
 
-def records():
-    if not os.path.exists(RAW):
+def records(raw=RAW):
+    if not os.path.exists(raw):
         return []
-    return [json.loads(l) for l in open(RAW)]
+    return [json.loads(l) for l in open(raw)]
 
 
-def run(name, models, cap, workers, rpm):
-    os.makedirs(OUT, exist_ok=True)
+def run(name, models, cap, workers, rpm, raw=RAW):
+    os.makedirs(w.OUT, exist_ok=True)
     w.RPM = rpm
-    recs = records()
+    recs = records(raw)
     seen = {(r["model"], r["exp"], r["id"], r["arm"]) for r in recs if r.get("share") is not None}
     spent = [sum(r.get("cost") or 0 for r in recs if r["exp"].split("_")[0] == name)]
     todo = [(m, *j) for m in models for j in JOBS[name]() if (m, *j[:3]) not in seen]
@@ -243,7 +256,7 @@ def run(name, models, cap, workers, rpm):
             rec.update(served=resp.get("model"), provider=resp.get("provider"), t=int(time.time()))
         with LOCK:
             spent[0] += u.get("cost") or 0
-            with open(RAW, "a") as f:
+            with open(raw, "a") as f:
                 f.write(json.dumps(rec) + "\n")
         return rec
 
@@ -271,7 +284,7 @@ def ask(model, msgs, tries=6, temperature=None):
     for k in range(tries):
         w.pace(model)
         try:
-            req = urllib.request.Request(w.URL, data=body, headers={"Content-Type": "application/json"})
+            req = urllib.request.Request(w.URL, data=body, headers=w.HEADERS)
             with urllib.request.urlopen(req, timeout=180) as r:
                 out = json.load(r)
             if out.get("error") and not out.get("choices") and k < tries - 1:
@@ -342,15 +355,12 @@ def analyze():
             out["curve"][m] = {"mean_by_answer": {int(k): float(v) for k, v in curve.items()},
                                "pp_per_point": float(np.polyfit(gc.k, gc.share, 1)[0]),
                                "range_0_to_10": float(curve.max() - curve.min()), "n_profiles": int(gc.id.nunique())}
-        # this script's runs only: clarify.py appends its answers to the same raw file
-        own = pd.DataFrame(records()).query("model == @m")
-        own = own[own.exp.str.split("_").str[0].isin(list(JOBS))]
-        out["cost_usd"][m] = float(own.cost.fillna(0).sum())
+        out["cost_usd"][m] = float(pd.DataFrame(records()).query("model == @m").cost.fillna(0).sum())
     out["curve"]["real holdings"] = holdings_curve()
     t0 = r[r.exp == "temp0"]
     if len(t0):
         out["temp0"] = temp0_summary(t0, base, ids100, moved, np.random.default_rng(2030))
-    with open(os.path.join(HERE, "llm-robust-results.json"), "w") as f:
+    with open(os.path.join(w.ROOT, "results", "llm_robust.json"), "w") as f:
         json.dump(out, f, indent=1)
     show(out)
 

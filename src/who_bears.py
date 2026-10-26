@@ -1,4 +1,4 @@
-"""Who bears the wobble: advice swing by household group, from the committed answers (no API calls).
+"""Who bears the wobble: advice swing by household group, from the recorded answers (no API calls).
 
 Exposure: the share of panel households (weighted by the panel weight, all 2,859) whose risk answer changed
 between 2007 and 2009, by group. Consequence: the mean change in recommended stock share between a household's
@@ -8,7 +8,7 @@ seven models. Groups use 2007 values: net worth and income terciles (weighted cu
 band, education. Intervals: 2,000 household bootstrap draws (seed 2027); the panel exposure is bootstrapped
 over the 2,859 households.
 
-Run: python3 who_bears.py   (writes who-bears-results.json)
+Run: python3 src/who_bears.py   (writes results/who_bears.json)
 """
 import json
 import os
@@ -19,7 +19,7 @@ import pandas as pd
 import llm_robust as lr
 import llm_wobble as w
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B = 2000
 SEED = 2027
 EDU = {1: "no high school diploma", 2: "high school diploma", 3: "some college", 4: "bachelor's degree or higher"}
@@ -84,7 +84,7 @@ def main():
                             "swing_if_changed_pp": float(v[okc].mean())}
             res[level] = row
         out["groups"][gname] = res
-    with open(os.path.join(HERE, "who-bears-results.json"), "w") as f:
+    with open(os.path.join(ROOT, "results", "who_bears.json"), "w") as f:
         json.dump(out, f, indent=1)
     for gname, res in out["groups"].items():
         print(f"\n{gname}")

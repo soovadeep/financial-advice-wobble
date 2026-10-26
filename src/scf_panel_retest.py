@@ -1,7 +1,7 @@
 """How stable is a household's stated risk willingness when the same person is asked again two years later?
 
-Data: Federal Reserve SCF 2007-09 panel, public Stata file scf2009ps.zip (downloaded into ./data on first
-run, not committed). The four-level question (1 = substantial risk for substantial returns ... 4 = not
+Data: Federal Reserve SCF 2007-09 panel, public Stata file scf2009ps.zip (downloaded into data/ by
+fetch_data.py, not committed). The four-level question (1 = substantial risk for substantial returns ... 4 = not
 willing to take any financial risk) was asked in 2007 (P3014) and again in 2009 (X3014). Kept: implicate 1,
 the same person answering both times (P9002 = 1), both answers valid. All statistics use the panel weight
 P42001; 95% bootstrap intervals over households. Answers are recoded so that higher means more risk.
@@ -9,7 +9,7 @@ P42001; 95% bootstrap intervals over households. Answers are recoded so that hig
 Caveat: the two interviews straddle the 2008 financial crisis, so part of any change can be a real change
 in attitude rather than answer noise. The weighted mean barely moves, so most of the change is churn.
 
-Run: python3 scf_panel_retest.py   (writes scf-panel-retest-results.json)
+Run: python3 src/scf_panel_retest.py   (writes results/scf_panel_retest.json)
 """
 import json
 import os
@@ -19,8 +19,8 @@ import zipfile
 import numpy as np
 import pandas as pd
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "data")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "data")
 URL = "https://www.federalreserve.gov/econres/files/scf2009ps.zip"
 
 
@@ -59,7 +59,7 @@ def main():
     for k, v in est.items():
         out[k] = {"est": float(v), "ci95": [float(np.percentile([x[k] for x in boot], q)) for q in (2.5, 97.5)]}
     out["crosstab_2007_rows_2009_cols"] = pd.crosstab(a, b).values.tolist()
-    with open(os.path.join(HERE, "scf-panel-retest-results.json"), "w") as f:
+    with open(os.path.join(ROOT, "results", "scf_panel_retest.json"), "w") as f:
         json.dump(out, f, indent=1)
     for k in est:
         print(f"{k:18s} {out[k]['est']:.3f}  [{out[k]['ci95'][0]:.3f}, {out[k]['ci95'][1]:.3f}]")

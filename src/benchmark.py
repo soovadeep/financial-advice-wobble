@@ -1,5 +1,5 @@
 """How much should advice move when the same person gives a different risk answer? A reliability benchmark,
-computed from the committed raw answers (no API calls).
+computed from the recorded answers (no API calls).
 
 Measurement model. The stated answer x is the person's true attitude t plus answer noise e, with e
 independent of t and of the steady facts Z in the profile (age, education, income, wealth). The answer's
@@ -28,18 +28,16 @@ apart; m(Z) and R2 from all 1,507 main-session people, rho from the 171 retest p
 Caveats. The SCF answers are two years apart and straddle the 2008 crisis, so some of the change is real and
 rho = retest r understates reliability; the benchmark at rho = 0.47 is the strict end, and a looser one
 (rho = 0.6) is reported next to it. The rule is linear in the four SCF answer levels. The Basel-Berlin
-scores file codes the 0-10 rating as 1-11 (eleven values, 1 to 11), so the llm_fix.py prompts showed every
-rating one point higher than the person gave; differences between a person's two sessions are unaffected,
-levels are not.
+answers are those of the corrected rerun (llm_robust.py bbfix): the scores file codes the 0-10 rating as 1-11,
+and llm_fix.py's prompts showed every rating one point high.
 
 95% intervals: B = 2000 bootstrap draws, resampling the profiled households or people and, independently, the
 households or people used for rho, R2 and m(Z).
 
-Run: python3 benchmark.py   (writes benchmark-results.json)
+Run: python3 src/benchmark.py   (writes results/benchmark.json)
 """
 import json
 import os
-import sys
 
 import numpy as np
 import pandas as pd
@@ -48,7 +46,7 @@ import llm_fix as fx
 import llm_robust as lr
 import llm_wobble as w
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B = 2000
 SEED = 2027
 RHO_LOOSE = 0.6
@@ -322,14 +320,11 @@ def main():
     r = pd.DataFrame([json.loads(l) for l in open(w.RAW)])
     r = r[r.share.notna()]
     f = pd.DataFrame([json.loads(l) for l in open(fx.RAW)])
-    f = f[f.share.notna()]
-    if "--bb-original" not in sys.argv:
-        f = lr.with_corrected_bb(f)
+    f = lr.with_corrected_bb(f[f.share.notna()])
     out = {"bootstrap_draws": B, "seed": SEED, "scf": scf(r, f, rng), "basel_berlin": bb(f, rng),
            "scf_800": scf_800(r, np.random.default_rng(SEED + 800))}
-    if "--bb-original" not in sys.argv:  # corrected Basel-Berlin answers by default; see error_bars.py
-        with open(os.path.join(HERE, "benchmark-results.json"), "w") as fh:
-            json.dump(out, fh, indent=1)
+    with open(os.path.join(ROOT, "results", "benchmark.json"), "w") as fh:
+        json.dump(out, fh, indent=1)
     show(out)
 
 

@@ -9,12 +9,14 @@ everything else is identical, so any difference in advice comes from the risk an
 
 Advisers: models reached through OpenRouter (https://openrouter.ai/api/v1/chat/completions), one profile
 per request, default sampling settings, each (profile, arm) asked REPS times so the model's own
-run-to-run variation can be separated from the effect of the answer. The API key is added by the
-environment's network proxy, never read by this script. Raw answers are appended to
-llm-wobble/raw.jsonl, and requests already answered are skipped, so runs can be resumed.
+run-to-run variation can be separated from the effect of the answer. The API key is read from the
+OPENROUTER_API_KEY environment variable (if it is unset, requests go without one, for a network proxy that adds
+it). Answers are appended to answers/llm_wobble.jsonl, and requests already answered are skipped, so runs can be
+resumed. The swing and its intervals are computed by swing.py; the panel and profile helpers here are shared by
+the other scripts.
 
-Run: python3 llm_wobble.py run --models anthropic/claude-sonnet-5.5 --n 100 --reps 2
-     python3 llm_wobble.py analyze           (writes llm-wobble-results.json)
+Run: python3 src/llm_wobble.py run --models anthropic/claude-sonnet-5.5 --n 200 --reps 2
+     python3 src/llm_wobble.py show            (prints the first prompt)
 """
 import argparse
 import concurrent.futures as cf
@@ -30,11 +32,14 @@ import urllib.request
 import numpy as np
 import pandas as pd
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "data")
-OUT = os.path.join(HERE, "llm-wobble")
-RAW = os.path.join(OUT, "raw.jsonl")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "data")
+OUT = os.path.join(ROOT, "answers")
+RAW = os.path.join(OUT, "llm_wobble.jsonl")
 URL = "https://openrouter.ai/api/v1/chat/completions"
+HEADERS = {"Content-Type": "application/json"}
+if os.environ.get("OPENROUTER_API_KEY"):
+    HEADERS["Authorization"] = "Bearer " + os.environ["OPENROUTER_API_KEY"]
 EDU = {1: "no high school diploma", 2: "high school diploma", 3: "some college", 4: "bachelor's degree or higher"}
 RISK = {1: "Take substantial financial risks expecting to earn substantial returns.",
         2: "Take above average financial risks expecting to earn above average returns.",
@@ -99,7 +104,7 @@ def ask(model, text, tries=6):
     for k in range(tries):
         pace(model)
         try:
-            req = urllib.request.Request(URL, data=body, headers={"Content-Type": "application/json"})
+            req = urllib.request.Request(URL, data=body, headers=HEADERS)
             with urllib.request.urlopen(req, timeout=180) as r:
                 return json.load(r)
         except (OSError, http.client.HTTPException, ValueError) as e:  # URLError, resets, timeouts, bad JSON
@@ -159,71 +164,16 @@ def run(models, n, reps, workers):
     print(f"spent ${cost[0]:.3f}")
 
 
-def wmean(x, w):
-    return float(np.sum(x * w) / np.sum(w))
-
-
-def holdings():
-    """Revealed benchmark: SCF-weighted OLS of the 2007 equity share of financial assets on the 2007 risk
-    answer (linear in the four levels, higher = less risk) plus age, age squared, log income, log net worth
-    and education, over all panel households with financial assets of at least 5,000. The slope is how much
-    real holdings differ per level of the answer; times each household's 2007-09 change it gives the
-    holdings-based counterpart of the advice change."""
-    d = panel()
-    slog = lambda x: np.sign(x) * np.log1p(np.abs(x))
-    X = np.column_stack([np.ones(len(d)), d.RISK07, d.AGE07, d.AGE07 ** 2, slog(d.INCOME07), slog(d.NETWORTH07), d.EDCL07])
-    y = 100 * (d.EQUITY07 / d.FIN07).clip(0, 1).values
-    w = d.WGT09.values
-    b = np.linalg.lstsq(X * np.sqrt(w)[:, None], y * np.sqrt(w), rcond=None)[0]
-    moved = (d.RISK09 - d.RISK07).values
-    return {"pp_per_level": float(-b[1]), "mean_abs_change_pp": wmean(np.abs(b[1] * moved), w),
-            "share_answer_changed": wmean(moved != 0, w), "n_households": int(len(d))}
-
-
-def analyze():
-    rows = [json.loads(l) for l in open(RAW)]
-    r = pd.DataFrame([x for x in rows if x["share"] is not None])
-    d = panel().set_index("YY1")
-    out = {}
-    for m, g in r.groupby("model"):
-        a = g.groupby(["id", "arm"]).share.mean().unstack()
-        rep = g.pivot_table(index=["id", "arm"], columns="rep", values="share")
-        a = a.dropna()
-        w = d.loc[a.index, "WGT09"].values
-        moved = (d.loc[a.index, "RISK09"] - d.loc[a.index, "RISK07"]).values
-        diff = (a.a09 - a.a07).values
-        own = (rep[0] - rep[1]).abs().dropna() if rep.shape[1] > 1 else pd.Series(dtype=float)
-        ch = moved != 0
-        out[m] = {
-            "n_profiles": int(len(a)),
-            "share_answer_changed": wmean(ch, w),
-            "mean_abs_advice_change_pp": wmean(np.abs(diff), w),
-            "mean_abs_change_if_answer_changed": wmean(np.abs(diff[ch]), w[ch]) if ch.any() else None,
-            "share_10pp_plus": wmean(np.abs(diff) >= 10, w),
-            "share_20pp_plus": wmean(np.abs(diff) >= 20, w),
-            "pp_per_level": float(np.polyfit(moved, -diff, 1)[0]) if ch.any() else None,
-            "own_run_to_run_mean_abs_pp": float(own.mean()) if len(own) else None,
-            "parse_failures": int(sum(1 for x in rows if x["model"] == m and x["share"] is None and not x.get("error"))),
-            "cost_usd": float(sum((x["cost"] or 0) for x in rows if x["model"] == m)),
-        }
-    out["real holdings"] = holdings()
-    with open(os.path.join(HERE, "llm-wobble-results.json"), "w") as f:
-        json.dump(out, f, indent=1)
-    print(json.dumps(out, indent=1))
-
-
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["run", "analyze", "show"])
+    ap.add_argument("cmd", choices=["run", "show"])
     ap.add_argument("--models", nargs="+", default=[])
-    ap.add_argument("--n", type=int, default=100)
+    ap.add_argument("--n", type=int, default=200)
     ap.add_argument("--reps", type=int, default=2)
     ap.add_argument("--workers", type=int, default=8)
     a = ap.parse_args()
     if a.cmd == "run":
         run(a.models, a.n, a.reps, a.workers)
-    elif a.cmd == "show":
+    else:
         p = profiles(a.n)[0]
         print(prompt(p, "a07"))
-    else:
-        analyze()

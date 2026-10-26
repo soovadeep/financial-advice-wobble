@@ -1,5 +1,5 @@
-"""Build the paper's tables (paper/tables/*.tex) and figures (paper/figures/*.pdf) from the result files at
-the repo root. No API calls; run after error_bars.py, benchmark.py and llm_robust.py analyze.
+"""Build the paper's tables (paper/tables/*.tex) and figures (paper/figures/*.pdf) from results/*.json.
+No API calls; run after the analysis scripts in src/ (see run_all.sh).
 
 Run: python3 paper/make_assets.py
 """
@@ -24,7 +24,7 @@ BLUE, ORANGE, AQUA, INK, MUTED, GRID = "#2a78d6", "#eb6834", "#1baf7a", "#0b0b0b
 
 
 def load(name):
-    with open(os.path.join(ROOT, name)) as f:
+    with open(os.path.join(ROOT, "results", name)) as f:
         return json.load(f)
 
 
@@ -94,7 +94,7 @@ def by_rho_table(rel):
 
 
 def robust_table(rb, eb):
-    """The 800-household column repeats Table 2's swing (error_bars.py), so both tables show the same interval."""
+    """The 800-household column repeats Table 2's swing (swing.py), so both tables show the same interval."""
     rows = []
     for m in ORDER:
         wd, mo = rb["wording"][m], eb["wobble_scf_800"][m]
@@ -139,22 +139,22 @@ def who_table(wb, rc):
 
 
 def accounting_table(rc):
-    """Every request behind the paper, grouped by run, from review_checks.py's accounting."""
+    """Every request behind the paper, grouped by run, from extra_checks.py's accounting."""
     a = rc["accounting"]
-    runs = [("Main audit, first 200 households (two answers, two repeats)", ["llm-wobble:main"]),
-            ("Main audit, other 600 households (two answers)", ["llm-robust:more"]),
-            ("Noise note, first 200 SCF households (two answers)", ["llm-fix:scf_note"]),
+    runs = [("Main audit, first 200 households (two answers, two repeats)", ["llm_wobble:main"]),
+            ("Main audit, other 600 households (two answers)", ["llm_robust:more"]),
+            ("Noise note, first 200 SCF households (two answers)", ["llm_fix:scf_note"]),
             ("Basel--Berlin, 171 people (two ratings; rating, note, money questions)",
-             ["llm-robust:bbfix_rating", "llm-robust:bbfix_note", "llm-robust:bbfix_money"]),
+             ["llm_robust:bbfix_rating", "llm_robust:bbfix_note", "llm_robust:bbfix_money"]),
             ("Basel--Berlin, first run (rating shown one point high; not used)",
-             ["llm-fix:bb_rating", "llm-fix:bb_note", "llm-fix:bb_money"]),
+             ["llm_fix:bb_rating", "llm_fix:bb_note", "llm_fix:bb_money"]),
             ("Rewordings, first 100 households (three prompts)",
-             ["llm-robust:wording_fiduciary", "llm-robust:wording_client", "llm-robust:wording_mix"]),
-            ("Response curve, 100 SCF 2022 households (answers 0--10)", ["llm-robust:curve"]),
-            ("Temperature 0, first 100 households", ["llm-robust:temp0"]),
-            ("Reliable-answer note, first 200 SCF households (two answers)", ["llm-robust:reliable"]),
-            ("Clarification test, pilot, 25 other SCF households", ["llm-robust:clarifypilot"]),
-            ("Clarification test, first 200 SCF households (four conditions, two repeats)", ["llm-robust:clarify"])]
+             ["llm_robust:wording_fiduciary", "llm_robust:wording_client", "llm_robust:wording_mix"]),
+            ("Response curve, 100 SCF 2022 households (answers 0--10)", ["llm_robust:curve"]),
+            ("Temperature 0, first 100 households", ["llm_robust:temp0"]),
+            ("Reliable-answer note, first 200 SCF households (two answers)", ["llm_robust:reliable"]),
+            ("Clarification test, pilot, 25 other SCF households", ["clarify:clarifypilot"]),
+            ("Clarification test, first 200 SCF households (four conditions, two repeats)", ["clarify:clarify"])]
     keys = [k for _, ks in runs for k in ks]
     assert sorted(keys) == sorted(k for k in a if k != "total"), "accounting groups do not cover every run"
     rows = []
@@ -412,27 +412,24 @@ def clarify_figure(cr):
 
 def main():
     setup_style()
-    eb, bm = load("error-bars-results.json"), load("benchmark-results.json")
-    scf, rr = load("scf-panel-retest-results.json"), load("rating-retest-results.json")
-    rel = load("reliable-check-results.json")
+    eb, bm = load("swing.json"), load("benchmark.json")
+    scf, rr = load("scf_panel_retest.json"), load("rating_retest.json")
+    rel = load("corrected_benchmark.json")
     tables(eb, bm, scf, rr, rel)
     by_rho_table(rel)
     excess_figure(rel)
     figures(eb, bm)
-    if os.path.exists(os.path.join(ROOT, "llm-robust-results.json")):
-        rb = load("llm-robust-results.json")
-        robust_table(rb, eb)
-        curve_figure(rb)
+    rb = load("llm_robust.json")
+    robust_table(rb, eb)
+    curve_figure(rb)
     fixes_table(eb)
-    if os.path.exists(os.path.join(ROOT, "who-bears-results.json")):
-        who_table(load("who-bears-results.json"), load("review-checks-results.json"))
-        who_figure(load("who-bears-results.json"))
-    accounting_table(load("review-checks-results.json"))
-    cfile = os.environ.get("CLARIFY_RESULTS", "clarify-results.json")
-    if os.path.exists(os.path.join(ROOT, cfile)):
-        cr = load(cfile)
-        clarify_table(cr)
-        clarify_figure(cr)
+    who, extra = load("who_bears.json"), load("extra_checks.json")
+    who_table(who, extra)
+    who_figure(who)
+    accounting_table(extra)
+    cr = load("clarify_check.json")
+    clarify_table(cr)
+    clarify_figure(cr)
     print("tables and figures written under", HERE)
 
 
