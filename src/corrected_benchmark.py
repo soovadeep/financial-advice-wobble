@@ -1,5 +1,4 @@
-"""The corrected benchmark: each model's answer slope when told the answer is very reliable (second and third outside
-reviews).
+"""The corrected benchmark: each model's answer slope when told the answer is very reliable.
 
 The reliability benchmark (benchmark.py) fits each model's advice rule to its plain-prompt answers and feeds it
 Kelley's shrunken score. If a model already discounted the answer, that rule would already contain the discount
@@ -16,7 +15,7 @@ For each model, on the households with both answers under both prompts:
   benchmark the reliable-prompt rule fed m(Z) + lambda (x - m(Z)), as in benchmark.py but without the
             double discount; excess = plain swing / this benchmark swing (about kept / lambda)
   also      the plain and reliable swings, the mean advice under each, and the original benchmark's excess.
-  ratios    swing/spread of the plain prompt, the corrected and the original benchmark (Table 4 of the paper).
+  ratios    swing/spread of the plain prompt, the corrected and the original benchmark (the paper's Appendix B).
   by_rho    the corrected and original excess at assumed reliabilities 0.57, 0.6, 0.68 and 0.8 (R2 and m(Z) as
             estimated), with their paired difference.
   latent    the same correction on the latent scale of mechanisms.py's ordinal benchmark: each rule refitted on
@@ -25,7 +24,7 @@ Intervals: 2,000 household bootstrap draws (seed 2042), each with its own resamp
 for rho, R2 and m(Z), as in benchmark.py (latent: the same household draws, each with its own resample for the
 polychoric correlation and the ordered probit). All differences use the same draws, so they are paired.
 
-Run: python3 reliable_check.py   (writes reliable-check-results.json; no API calls)
+Run: python3 src/corrected_benchmark.py   (writes results/corrected_benchmark.json; no API calls)
 """
 import json
 import os
@@ -38,7 +37,7 @@ import llm_robust as lr
 import llm_wobble as w
 import mechanisms as mc
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B = 2000
 RHOS = (0.57, 0.6, 0.68, 0.8)
 
@@ -137,7 +136,7 @@ def main():
         for j, nm in enumerate(names):
             o[nm] = {"est": float(est[j]), "ci95": ci(boot[:, j])}
         out["models"][mdl] = o
-    with open(os.path.join(HERE, "reliable-check-results.json"), "w") as f:
+    with open(os.path.join(ROOT, "results", "corrected_benchmark.json"), "w") as f:
         json.dump(out, f, indent=1)
     print(f"lambda {lam:.3f}  lambda* {P0['lam']:.3f}")
     for mdl, o in out["models"].items():

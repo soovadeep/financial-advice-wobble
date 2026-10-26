@@ -427,103 +427,103 @@
   }
  },
  "accounting": {
-  "llm-wobble:main": {
+  "llm_wobble:main": {
    "requests": 5600,
    "readable": 5597,
    "extra_attempts": 301,
    "cost_usd": 10.523316470000028
   },
-  "llm-fix:bb_money": {
+  "llm_fix:bb_money": {
    "requests": 2394,
    "readable": 2394,
    "extra_attempts": 12,
    "cost_usd": 6.140567999999998
   },
-  "llm-fix:bb_note": {
+  "llm_fix:bb_note": {
    "requests": 2394,
    "readable": 2394,
    "extra_attempts": 12,
    "cost_usd": 5.2508210799999775
   },
-  "llm-fix:scf_note": {
+  "llm_fix:scf_note": {
    "requests": 2800,
    "readable": 2799,
    "extra_attempts": 0,
    "cost_usd": 6.974721939999993
   },
-  "llm-fix:bb_rating": {
+  "llm_fix:bb_rating": {
    "requests": 2394,
    "readable": 2394,
    "extra_attempts": 12,
    "cost_usd": 4.047046160000009
   },
-  "llm-robust:wording_fiduciary": {
+  "llm_robust:wording_fiduciary": {
    "requests": 1400,
    "readable": 1400,
    "extra_attempts": 1,
    "cost_usd": 2.946306940000001
   },
-  "llm-robust:wording_mix": {
+  "llm_robust:wording_mix": {
    "requests": 1400,
    "readable": 1400,
    "extra_attempts": 0,
    "cost_usd": 3.760220569999999
   },
-  "llm-robust:wording_client": {
+  "llm_robust:wording_client": {
    "requests": 1400,
    "readable": 1400,
    "extra_attempts": 0,
    "cost_usd": 2.4573013499999945
   },
-  "llm-robust:more": {
+  "llm_robust:more": {
    "requests": 8400,
    "readable": 8400,
    "extra_attempts": 2,
    "cost_usd": 15.968880749999963
   },
-  "llm-robust:curve": {
+  "llm_robust:curve": {
    "requests": 7700,
    "readable": 7700,
    "extra_attempts": 1,
    "cost_usd": 16.359123939999947
   },
-  "llm-robust:bbfix_money": {
+  "llm_robust:bbfix_money": {
    "requests": 2394,
    "readable": 2394,
    "extra_attempts": 0,
    "cost_usd": 5.667086129999993
   },
-  "llm-robust:bbfix_rating": {
+  "llm_robust:bbfix_rating": {
    "requests": 2394,
    "readable": 2394,
    "extra_attempts": 0,
    "cost_usd": 3.7487380100000163
   },
-  "llm-robust:bbfix_note": {
+  "llm_robust:bbfix_note": {
    "requests": 2394,
    "readable": 2394,
    "extra_attempts": 0,
    "cost_usd": 5.504323529999992
   },
-  "llm-robust:temp0": {
+  "llm_robust:temp0": {
    "requests": 1400,
    "readable": 1400,
    "extra_attempts": 0,
    "cost_usd": 2.561532949999993
   },
-  "llm-robust:reliable": {
+  "llm_robust:reliable": {
    "requests": 2800,
    "readable": 2800,
    "extra_attempts": 0,
    "cost_usd": 5.812467729999994
   },
-  "llm-robust:clarifypilot": {
+  "clarify:clarifypilot": {
    "requests": 1750,
    "readable": 1750,
    "extra_attempts": 0,
    "cost_usd": 3.6644723300000006
   },
-  "llm-robust:clarify": {
+  "clarify:clarify": {
    "requests": 28000,
    "readable": 28000,
    "extra_attempts": 0,

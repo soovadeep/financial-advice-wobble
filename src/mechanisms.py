@@ -1,4 +1,4 @@
-"""Checks behind the paper's answers to reviewer questions, from the committed answers (no API calls).
+"""What drives the swing and the benchmark gap, from the recorded answers (no API calls).
 
 1. Implied reliability: each model's plain-prompt swing on the 800 SCF households divided by its fitted rule's
    swing at face value (benchmark swing / lambda). A value near 1 means the model treats the answer as noise-free.
@@ -24,7 +24,7 @@
    E[t* | x*, Z] is linear in x*. Excess = observed swing / benchmark swing on the 800 households. Intervals for
    rho*, R2* and lam* from 500 household bootstrap draws (seed 2032).
 
-Run: python3 mechanisms.py   (writes mechanisms-results.json)
+Run: python3 src/mechanisms.py   (writes results/mechanisms.json; reads results/benchmark.json)
 """
 import json
 import os
@@ -34,15 +34,16 @@ import numpy as np
 import pandas as pd
 
 import benchmark as bmk
+import llm_fix as fx
 import llm_robust as lr
 import llm_wobble as w
 import who_bears as wb
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def implied_reliability():
-    b = json.load(open(os.path.join(HERE, "benchmark-results.json")))
+    b = json.load(open(os.path.join(ROOT, "results", "benchmark.json")))
     p = b["scf"]["population"]
     lam, R2, r = p["lam"], p["R2_facts"], p["rho"]
     implied = {}
@@ -61,7 +62,7 @@ def note_by_level():
     pop = w.panel().set_index("YY1")
     W = pd.DataFrame([json.loads(l) for l in open(w.RAW)])
     W = W[W.share.notna() & (W.rep == 0)]
-    F = pd.DataFrame([json.loads(l) for l in open(os.path.join(HERE, "llm-fix", "raw.jsonl"))])
+    F = pd.DataFrame([json.loads(l) for l in open(fx.RAW)])
     F = F[F.share.notna() & (F.exp == "scf_note")]
     k = ["model", "id", "arm"]
     d = W[k + ["share"]].merge(F[k + ["share"]], on=k, suffixes=("_plain", "_note"))
@@ -260,7 +261,7 @@ def ordinal_benchmark(B=500, seed=2032):
 def main():
     out = {"implied_reliability": implied_reliability(), "note_by_level": note_by_level(), "age_wealth": age_wealth(),
            "swing_regression": swing_regression(), "ordinal_benchmark": ordinal_benchmark()}
-    with open(os.path.join(HERE, "mechanisms-results.json"), "w") as f:
+    with open(os.path.join(ROOT, "results", "mechanisms.json"), "w") as f:
         json.dump(out, f, indent=1)
     ir = out["implied_reliability"]
     print("implied lambda:", {m.split('/')[1]: round(v, 2) for m, v in ir["implied_lam"].items()})

@@ -1,11 +1,7 @@
 data/
 __pycache__/
-llm-wobble-run.log
-llm-fix-run.log
+*.log
 paper/*.aux
 paper/*.bbl
 paper/*.blg
-paper/*.log
 paper/*.out
-llm-robust/*.log
-llm-robust/*.flag

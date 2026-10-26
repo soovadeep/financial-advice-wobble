@@ -1,4 +1,4 @@
-"""Analysis of clarify.py, as fixed in CLARIFY_PLAN.md before the evaluation run.
+"""Analysis of clarify.py, as fixed in docs/clarify-plan.md before the evaluation run.
 
 For each model, household and condition, average the repetitions of each scenario's final allocation (a_A, a_B,
 a_C; in direct and note, a_B = a_C, the shared prompt) and compute
@@ -16,7 +16,7 @@ take any financial risks"; repeat variation (mean |rep1 - rep2|); two reference 
 Intervals: 2,000 household bootstrap draws (seed 2034), shared by every model and condition, so contrasts are
 paired; a household enters a model's statistics only if every cell has at least one readable answer.
 
-Run: python3 clarify_check.py [eval|pilot]   (writes clarify-results.json or clarify-pilot-results.json)
+Run: python3 src/clarify_check.py   (writes results/clarify_check.json; `pilot` prints the pilot run's numbers only)
 """
 import json
 import os
@@ -28,7 +28,6 @@ import pandas as pd
 import clarify as cl
 import llm_robust as lr
 
-HERE = os.path.dirname(os.path.abspath(__file__))
 B = 2000
 MARGIN_R = 0.8
 MARGIN_SHIFT = 3.0
@@ -40,7 +39,7 @@ def ci(x, lo=2.5, hi=97.5):
 
 def table(which):
     exp = "clarify" if which == "eval" else "clarifypilot"
-    r = pd.DataFrame([x for x in lr.records() if x["exp"] == exp])
+    r = pd.DataFrame([x for x in lr.records(cl.RAW) if x["exp"] == exp])
     ok = r[r.share.notna()].copy()
     ok[["cond", "scen", "rep"]] = ok.arm.str.split("_", expand=True)
     return r, ok
@@ -123,9 +122,9 @@ def main(which="eval"):
                                  for k in keys}
     out["reference_policies"] = {"constant": {"S": 0.0, "R": 0.0},
                                  "follow_todays_answer": "S = R = the direct condition's response"}
-    name = "clarify-results.json" if which == "eval" else "clarify-pilot-results.json"
-    with open(os.path.join(HERE, name), "w") as f:
-        json.dump(out, f, indent=1)
+    if which == "eval":
+        with open(os.path.join(cl.w.ROOT, "results", "clarify_check.json"), "w") as f:
+            json.dump(out, f, indent=1)
     show(out)
 
 

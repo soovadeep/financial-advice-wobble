@@ -1,14 +1,13 @@
-"""How noisy is the risk rating, and how much would that noise move LLM advice?
+"""How noisy is the 0-10 financial risk rating when the same person rates themself again six months later?
 
-Data: the Berlin retest subsample of the Basel-Berlin Risk Study (OSF rce7g, data/retest_berlin/quest,
-downloaded into data/retest_berlin on first run), and the Berlin and Basel retests pooled (the 171 people the
-audit uses). Retest ids are the main-session id plus one.
+Data: the Berlin retest subsample of the Basel-Berlin Risk Study (OSF rce7g, downloaded into data/retest_berlin
+by fetch_data.py), and the Berlin and Basel retests pooled (the 171 people the audit uses). Retest ids are the
+main-session id plus one.
 Measures: retest correlation of the SOEP financial and general risk ratings and of the three investing
-money questions (growth fund, conservative stock, government bonds); how far the financial rating moves
-between sessions; and, using the LLM advisers' sensitivity from llm_audit_pilot.py (percentage points of
-stock share per rating point), how far the advice for the same person would move from that change alone.
+money questions (growth fund, conservative stock, government bonds), and how far the financial rating moves
+between sessions.
 
-Run: python3 rating_retest.py   (writes rating-retest-results.json)
+Run: python3 src/rating_retest.py   (writes results/rating_retest.json)
 """
 import json
 import os
@@ -17,8 +16,8 @@ import urllib.request
 import numpy as np
 import pandas as pd
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "data")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "data")
 RETEST = os.path.join(DATA, "retest_berlin")
 FILES = {"quest_scores.csv": "https://osf.io/download/a72nk/", "quest_raw.csv": "https://osf.io/download/786rx/"}
 MONEY = ["DOSPERT_7", "DOSPERT_24", "DOSPERT_30"]
@@ -69,17 +68,8 @@ def main():
     res["fin_rating_change"] = {"mean_abs": float(d.mean()), "share_2plus": float((d >= 2).mean()),
                                 "share_3plus": float((d >= 3).mean())}
     res["pooled_basel_berlin"] = pooled()
-    with open(os.path.join(HERE, "llm-audit-results.json")) as f:
-        audit = json.load(f)
-    res["advice_change_pp"] = {}
-    for who, slope in [(k, v["swing_pp"]["risk rating"][0] / 3) for k, v in audit["advisers"].items()] + \
-                      [("real holdings", audit["revealed"]["swing_pp"]["risk rating"] / 3)]:
-        ch = slope * d
-        res["advice_change_pp"][who] = {"pp_per_point": float(slope), "mean": float(ch.mean()),
-                                        "share_10pp_plus": float((ch >= 10).mean()),
-                                        "p90": float(np.quantile(ch, 0.9))}
     print(json.dumps(res, indent=1))
-    with open(os.path.join(HERE, "rating-retest-results.json"), "w") as f:
+    with open(os.path.join(ROOT, "results", "rating_retest.json"), "w") as f:
         json.dump(res, f, indent=1)
 
 

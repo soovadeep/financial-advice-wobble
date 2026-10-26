@@ -14,13 +14,13 @@
    between a person's two sessions.
    Known issue: quest_scores.csv codes the 0-10 SOEP rating as 1-11 (eleven values, 1 to 11), and the prompts
    use the stored value, so every rating was shown one point higher than the person gave. Within-person changes
-   are unaffected; advice levels are. Kept as run so the prompts match the committed answers; any rerun should
+   are unaffected; advice levels are. Kept as run so the prompts match the recorded answers; any rerun should
    subtract one.
 
-Same OpenRouter setup and pacing as llm_wobble.py, one repeat. Raw answers go to llm-fix/raw.jsonl;
-requests already answered are skipped, so runs can be resumed.
+Same OpenRouter setup and pacing as llm_wobble.py, one repeat. Answers go to answers/llm_fix.jsonl;
+requests already answered are skipped, so runs can be resumed. The results are computed by swing.py.
 
-Run: python3 llm_fix.py run --models ...     python3 llm_fix.py analyze   (writes llm-fix-results.json)
+Run: python3 src/llm_fix.py run --models ...     python3 src/llm_fix.py show   (prints one prompt per condition)
 
 The Basel-Berlin conditions were rerun with the corrected rating by llm_robust.py (experiment bbfix); the paper
 uses those answers. This script's Basel-Berlin answers are kept as the record of the original run.
@@ -35,9 +35,7 @@ import pandas as pd
 
 import llm_wobble as w
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "llm-fix")
-RAW = os.path.join(OUT, "raw.jsonl")
+RAW = os.path.join(w.OUT, "llm_fix.jsonl")
 SCF_NOTE = ("Note: answers to this risk question are not very reliable. When the same people answer it "
             "again a couple of years later, about 4 in 10 choose a different statement.")
 BB_NOTE = ("Note: answers to this risk rating are not very reliable. When the same people answer it again "
@@ -109,7 +107,7 @@ def done():
 
 
 def run(models, workers):
-    os.makedirs(OUT, exist_ok=True)
+    os.makedirs(w.OUT, exist_ok=True)
     seen = done()
     todo = [j for j in jobs(models) if j[:4] not in seen]
     np.random.default_rng(0).shuffle(todo)
@@ -136,53 +134,17 @@ def run(models, workers):
     print(f"spent ${cost[0]:.3f}")
 
 
-def pairs(r, a, b):
-    t = r.pivot_table(index="id", columns="arm", values="share").dropna()
-    return t.index, (t[b] - t[a]).values, float(t[a].std())
-
-
-def analyze():
-    r = pd.DataFrame([json.loads(l) for l in open(RAW)])
-    r = r[r.share.notna()]
-    base = pd.DataFrame([json.loads(l) for l in open(w.RAW)])
-    base = base[base.share.notna() & (base.rep == 0)]
-    d = w.panel().set_index("YY1")
-    out = {}
-    for m in sorted(r.model.unique()):
-        res = {}
-        for name, g in [("scf_plain", base[base.model == m]), ("scf_note", r[(r.model == m) & (r.exp == "scf_note")])]:
-            if len(g):
-                idx, diff, sd = pairs(g, "a07", "a09")
-                wt = d.loc[idx, "WGT09"].values
-                res[name] = {"n": int(len(idx)), "mean_abs_change_pp": w.wmean(np.abs(diff), wt),
-                             "spread_across_people_sd": sd, "mean_share": float(g.share.mean())}
-        for c in ("rating", "note", "money"):
-            g = r[(r.model == m) & (r.exp == f"bb_{c}")]
-            if len(g):
-                idx, diff, sd = pairs(g, "s1", "s2")
-                res[f"bb_{c}"] = {"n": int(len(idx)), "mean_abs_change_pp": float(np.mean(np.abs(diff))),
-                                  "spread_across_people_sd": sd,
-                                  "share_10pp_plus": float(np.mean(np.abs(diff) >= 10)), "mean_share": float(g.share.mean())}
-        res["cost_usd"] = float(r[r.model == m].cost.fillna(0).sum())
-        out[m] = res
-    with open(os.path.join(HERE, "llm-fix-results.json"), "w") as f:
-        json.dump(out, f, indent=1)
-    print(json.dumps(out, indent=1))
-
-
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["run", "analyze", "show"])
+    ap.add_argument("cmd", choices=["run", "show"])
     ap.add_argument("--models", nargs="+", default=[])
     ap.add_argument("--workers", type=int, default=24)
     a = ap.parse_args()
     if a.cmd == "run":
         run(a.models, a.workers)
-    elif a.cmd == "show":
+    else:
         js = jobs(["x"])
         print(len(js), "requests per model")
         for e in ("scf_note", "bb_rating", "bb_note", "bb_money"):
             print("-----", e)
             print(next(j for j in js if j[1] == e)[4])
-    else:
-        analyze()

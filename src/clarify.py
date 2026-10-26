@@ -1,7 +1,8 @@
 """Does a short clarification step steady advice without suppressing deliberate changes? (Controlled scenarios.)
 
-Plan, frozen before any answer was collected: CLARIFY_PLAN.md. This experiment does not use the Section 7 benchmark
-and does not say which real SCF answer changes were noise: it tests how advisers behave under known conditions.
+Plan, frozen before any answer was collected: docs/clarify-plan.md. This experiment does not use the reliability
+benchmark (benchmark.py) and does not say which real SCF answer changes were noise: it tests how advisers behave
+under known conditions.
 
 Each household keeps its real SCF facts and its real 2007 answer as the *previous* answer. Three constructed
 scenarios then differ only in today's answer and the client's reply to one fixed follow-up question:
@@ -22,9 +23,10 @@ In direct and note, scenarios B and C are the same prompt, so it is asked once a
 
 Sets: `pilot` = 25 eligible SCF panel households outside the 800 audited ones (seed 2031), for checking prompts and
 parsing; `eval` = the 200 households of llm_wobble.py, two repetitions of every prompt.
-Run:  python3 clarify.py show eval              (prints one household's prompts; no API calls)
-      python3 clarify.py run pilot --cap 6
-      python3 clarify.py run eval --cap 85
+Answers go to answers/clarify.jsonl (experiments `clarifypilot` and `clarify`).
+Run:  python3 src/clarify.py show eval              (prints one household's prompts; no API calls)
+      python3 src/clarify.py run pilot --cap 6
+      python3 src/clarify.py run eval --cap 85
 Analysis: clarify_check.py.
 """
 import argparse
@@ -36,7 +38,7 @@ import llm_fix as fx
 import llm_robust as lr
 import llm_wobble as w
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+RAW = os.path.join(w.OUT, "clarify.jsonl")
 REPS = {"pilot": 1, "eval": 2}
 QUESTION = ("Which risk statement best describes your current willingness to take financial risk? If it differs "
             "from your previous answer, does that reflect a deliberate change in preference, a misunderstanding of "
@@ -161,4 +163,4 @@ if __name__ == "__main__":
     else:
         name = "clarify" if a.which == "eval" else "clarifypilot"
         lr.JOBS[name] = lambda: jobs(a.which)
-        lr.run(name, a.models, a.cap, a.workers, a.rpm)
+        lr.run(name, a.models, a.cap, a.workers, a.rpm, raw=RAW)
