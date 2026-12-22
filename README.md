@@ -7,7 +7,8 @@ AI financial advisers set a client's stock allocation largely from one stated-ri
 answer that question the same way twice. We gave seven LLMs 800 real household profiles from the Survey of
 Consumer Finances 2007–09 panel, changing only the household's risk answer from its 2007 to its 2009 value. The
 recommended stock share moved by 10 to 16 percentage points on average, and by 24 to 35 points when the answer
-changed. Repeating the same prompt moved it by only 0.6 to 4.2 points. The repo also tests three ways to steady
+changed. Repeating the same prompt moved it by only 0.6 to 4.2 points. Changes
+in the households' recorded circumstances explain about 2% of the changes in their answers. The repo also tests three ways to steady
 the advice: a note that the answer is noisy, three extra money questions, and one clarifying question.
 
 Every number in the paper can be rebuilt from the recorded replies in `answers/` without calling a model.
@@ -20,7 +21,7 @@ Tested with Python 3.13 on Linux.
 pip install -r requirements.txt
 python3 src/fetch_data.py     # public survey data into data/: about 160 MB, a few minutes
 ./run_all.sh                  # every result, table and figure: no API calls, about 8 minutes
-./run_all.sh --pdf            # the same, then compiles paper/main.pdf (needs TeX Live with acmart)
+./run_all.sh --pdf            # the same, then compiles paper/main.pdf (needs TeX Live with newtx)
 ```
 
 `run_all.sh` rewrites `results/`, `paper/tables/` and `paper/figures/`. With the data `fetch_data.py` downloads,
@@ -35,7 +36,7 @@ creation date).
 | `answers/` | Every model reply behind the paper: one JSON line per attempt, with the model, profile, prompt variant, reply text, parsed stock share and fee |
 | `results/` | One JSON file per analysis script, named after it |
 | `paper/` | LaTeX source, the tables and figures `make_assets.py` builds, and the compiled PDF |
-| `docs/` | The clarification test's analysis plan, committed before any of its answers were collected |
+| `docs/` | The clarification test's analysis plan, committed before any of its answers were collected (its "Section 7" is now §6) |
 | `data/` | Public survey files downloaded by `src/fetch_data.py` (not committed) |
 
 ## Which script reproduces which result
@@ -44,13 +45,15 @@ Section numbers refer to the paper.
 
 | Paper | Script | Writes |
 |---|---|---|
-| §3, how noisy the answer is (Table 1) | `scf_panel_retest.py`, `rating_retest.py` | `results/scf_panel_retest.json`, `results/rating_retest.json` |
-| §5, the swing (Table 2, Figure 1) | `swing.py` | `results/swing.json` |
-| §6, robustness: rewordings, 800 households, response curves, temperature 0 (Table 3, Figure 2) | `llm_robust.py analyze`, `extra_checks.py` | `results/llm_robust.json`, `results/extra_checks.json` |
-| §7, how much advice should move: the reliability benchmark, its corrected and latent-scale versions (Figure 3, Appendix B) | `benchmark.py`, `corrected_benchmark.py`, `mechanisms.py` | `results/benchmark.json`, `results/corrected_benchmark.json`, `results/mechanisms.json` |
-| §8, who bears the swing (Figure 4, Appendix C) | `who_bears.py`, `mechanisms.py` (regression), `extra_checks.py` | `results/who_bears.json` |
-| §9, steadying the advice: noise note and money questions (Appendix D) | `swing.py`, `mechanisms.py`, `extra_checks.py` | `results/swing.json` |
-| §9, the clarifying question (Figure 5, Appendix D) | `clarify_check.py` | `results/clarify_check.json` |
+| §3, how often the answer changes (Table 1) | `scf_panel_retest.py`, `rating_retest.py` | `results/scf_panel_retest.json`, `results/rating_retest.json` |
+| §3, life changes and answer changes (Appendix B); retest correlation by age (Table 2) | `life_changes.py` | `results/life_changes.json` |
+| §5, the swing (Figure 2, Appendix C) | `swing.py` | `results/swing.json` |
+| §5.1, rewordings, temperature 0, response curves (Figure 3, Appendix C) | `llm_robust.py analyze`, `extra_checks.py` | `results/llm_robust.json`, `results/extra_checks.json` |
+| §5.2, who sees the largest swings (Table 2, Appendix E) | `who_bears.py`, `mechanisms.py` (regression, response curves by group) | `results/who_bears.json`, `results/mechanisms.json` |
+| §6, how much advice should move: the reliability benchmark and the share of real change (Figure 4, Appendix D) | `benchmark.py`, `corrected_benchmark.py`, `mechanisms.py` (latent scale) | `results/benchmark.json`, `results/corrected_benchmark.json` |
+| §6, clients with unusual answers; the benchmark by age (Appendix D) | `benchmark_checks.py` | `results/benchmark_checks.json` |
+| §7.1 and §7.2, the warning and more questions (Appendix F) | `swing.py`, `mechanisms.py`, `extra_checks.py` | `results/swing.json` |
+| §7.3, the clarifying question (Figure 5, Appendix F) | `clarify_check.py` | `results/clarify_check.json` |
 | Appendix A, every request and its fee | `extra_checks.py` | `results/extra_checks.json` |
 | All tables and figures | `paper/make_assets.py` | `paper/tables/`, `paper/figures/` |
 
@@ -64,7 +67,7 @@ only need them to collect new answers; everything above runs from the recorded o
 | Script | What it asks | Answers | Fees |
 |---|---|---|---|
 | `llm_wobble.py run` | 200 SCF panel households, 2007 and 2009 answers, two repeats | `answers/llm_wobble.jsonl` | $10.52 |
-| `llm_fix.py run` | The noise note on the same 200; the Basel–Berlin conditions (first run, which showed the 0–10 rating one point high; kept as the record) | `answers/llm_fix.jsonl` | $22.41 |
+| `llm_fix.py run` | The warning that the answer is noisy, on the same 200; the Basel–Berlin conditions (first run, which showed the 0–10 rating one point high; kept as the record) | `answers/llm_fix.jsonl` | $22.41 |
 | `llm_robust.py run <exp>` | `wording`, `more` (600 further households), `curve` ($41.49 together); `bbfix`, the corrected Basel–Berlin rerun ($14.92); `temp0` ($2.56); `reliable` ($5.81) | `answers/llm_robust.jsonl` | $64.79 |
 | `clarify.py run <pilot\|eval>` | The clarification test (pilot $3.66, evaluation $59.88) | `answers/clarify.jsonl` | $63.54 |
 | Total | 77,014 requests to seven models | | $161.27 |
