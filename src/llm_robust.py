@@ -1,7 +1,7 @@
 """Robustness runs for the swing: prompt wording, more households, response curves, a reliable-answer note,
-the corrected Basel-Berlin rerun and temperature 0.
+the corrected Basel-Berlin rerun, temperature 0 and changing finances.
 
-Six experiments, same seven models and OpenRouter setup as llm_wobble.py (one profile per request,
+Seven experiments, same seven models and OpenRouter setup as llm_wobble.py (one profile per request,
 default sampling, one repeat). Answers go to answers/llm_robust.jsonl; requests already answered are
 skipped, so runs can be resumed. Every run has a hard spending cap (--cap, in USD, counted from the cost
 OpenRouter reports for each answer, including answers already recorded for that experiment): once the
@@ -30,6 +30,9 @@ experiment's spend reaches the cap, no further requests are sent.
 5. bbfix     llm_fix.py's three Basel-Berlin conditions again, with the 0-10 rating shown as given (llm_fix.py
              showed it one point high). The paper's Basel-Berlin results use these answers.
 6. temp0     The first 100 households at temperature 0, to separate the answer's effect from sampling.
+7. facts     llm_wobble's 200 SCF panel households with their 2007 or 2009 facts (age, education, income, net worth,
+             financial assets) crossed with their 2007 or 2009 answer, llm_wobble.py prompt unchanged. Plan:
+             docs/changing-finances-plan.md; analysis: facts_change.py.
 
 Run: python3 src/llm_robust.py run wording --cap 12     (sends requests; costs money)
      python3 src/llm_robust.py show wording             (prints one prompt per variant)
@@ -126,6 +129,20 @@ def temp0_jobs():
             for p in w.profiles(200)[:100] for arm in ("a07", "a09")]
 
 
+def facts_jobs():
+    """The llm_wobble.py prompt for its 200 households at each pairing of the 2007 or 2009 facts and answer."""
+    d = w.panel().set_index("YY1")
+    out = []
+    for p in w.profiles(200):
+        h = d.loc[p["id"]]
+        now = dict(p, age=int(h.AGE09), edu=w.EDU[int(h.EDCL09)], income=w.rnd(h.INCOME09), networth=w.rnd(h.NETWORTH09),
+                   fin=w.rnd(h.FIN09))
+        for wave, q in (("f07", p), ("f09", now)):
+            for arm in ("a07", "a09"):
+                out.append(("facts", p["id"], wave + arm, [{"role": "user", "content": w.prompt(q, arm)}]))
+    return out
+
+
 def more_profiles(n=600, seed=2028):
     d = w.panel()
     first = {p["id"] for p in w.profiles(200)}
@@ -198,7 +215,7 @@ def bbfix_jobs():
 
 
 JOBS = {"wording": wording_jobs, "more": more_jobs, "curve": curve_jobs, "bbfix": bbfix_jobs, "temp0": temp0_jobs,
-        "reliable": reliable_jobs}
+        "reliable": reliable_jobs, "facts": facts_jobs}
 
 
 def parse(resp, exp):
@@ -252,7 +269,7 @@ def run(name, models, cap, workers, rpm, raw=RAW):
         u = resp.get("usage") or {}
         rec = {"model": m, "exp": exp, "id": pid, "arm": arm, "share": share, "text": txt,
                "cost": u.get("cost"), "error": str(resp["error"]) if resp.get("error") else None}
-        if exp.startswith("clarify"):  # serving details, recorded from the clarification runs on
+        if exp.startswith(("clarify", "facts")):  # serving details, recorded from the clarification runs on
             rec.update(served=resp.get("model"), provider=resp.get("provider"), t=int(time.time()))
         with LOCK:
             spent[0] += u.get("cost") or 0
