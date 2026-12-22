@@ -7,7 +7,7 @@ Follows docs/changing-finances-plan.md. The first 200 audited US panel household
 P1 the answer's share of the squared total change, sum(A D) / sum(D^2)
 P2 mean |D| minus the swing of the main audit's design (only the answer changes, 2007 facts)
 P3 the swing at the 2009 facts minus the swing at the 2007 facts
-Intervals: 2,000 bootstrap draws of households (seed 2045), shared by all models.
+Households with all four cells from all seven models are used. Intervals: 2,000 bootstrap draws of households (seed 2045), shared by all models.
 
 Run: python3 src/facts_change.py   (writes results/facts_change.json)
 """
@@ -36,14 +36,13 @@ def parts(y):
 
 
 def stats(p, i):
-    m = lambda k: np.nanmean(np.abs(p[k][i]))
-    out = {"answer_share": np.nansum(p["A"][i] * p["D"][i]) / np.nansum(p["D"][i] ** 2),
+    m = lambda k: np.mean(np.abs(p[k][i]))
+    out = {"answer_share": np.sum(p["A"][i] * p["D"][i]) / np.sum(p["D"][i] ** 2),
            "total": m("D"), "answer_part": m("A"), "finances_part": m("F"), "answer_only_07": m("answer07"),
            "answer_only_09": m("answer09"), "finances_only_07": m("facts07")}
     out["total_minus_answer_only"] = out["total"] - out["answer_only_07"]
     out["swing_09_minus_07"] = out["answer_only_09"] - out["answer_only_07"]
-    ok = ~np.isnan(p["A"][i])
-    out["corr_answer_finances"] = np.corrcoef(p["A"][i][ok], p["F"][i][ok])[0, 1]
+    out["corr_answer_finances"] = np.corrcoef(p["A"][i], p["F"][i])[0, 1]
     return out
 
 
@@ -58,7 +57,6 @@ def summarize(per_model, keep):
     out = {}
     for m in per_model:
         out[m] = {k: {"est": float(est[m][k]), "ci95": ci([b[k] for b in boot[m]])} for k in est[m]}
-        out[m]["n"] = int((~np.isnan(per_model[m]["D"][pos])).sum())
     keys = list(next(iter(est.values())))
     out["mean of models"] = {k: {"est": float(np.mean([est[m][k] for m in est])),
                                  "ci95": ci(np.mean([[b[k] for b in boot[m]] for m in est], axis=0))} for k in keys}
@@ -72,22 +70,23 @@ def main():
     ids = [p["id"] for p in w.profiles(200)]
     h = w.panel().set_index("YY1").loc[ids]
     changed = (h.RISK07 != h.RISK09).values
+    cells = {m: r[r.model == m].pivot_table(index="id", columns="arm", values="share").reindex(ids)[CELLS] for m in lr.MODELS}
+    whole = np.all([t.notna().all(axis=1) for t in cells.values()], axis=0)  # all four cells from all seven models
     per_model, noise, earlier = {}, {}, {}
-    for m in lr.MODELS:
-        t = r[r.model == m].pivot_table(index="id", columns="arm", values="share").reindex(ids)[CELLS]
-        t[t.isna().any(axis=1)] = np.nan
+    for m, t in cells.items():
         per_model[m] = parts(t.values)
-        same = np.concatenate([per_model[m]["answer07"][~changed], per_model[m]["answer09"][~changed]])
-        noise[m] = float(np.nanmean(np.abs(same)))
+        same = np.concatenate([per_model[m][k][whole & ~changed] for k in ("answer07", "answer09")])
+        noise[m] = float(np.mean(np.abs(same)))
         b = base[base.model == m].pivot_table(index="id", columns="arm", values="share").reindex(ids)
-        earlier[m] = {"october": float((b.a09 - b.a07).abs().mean()),
-                      "now": float(np.nanmean(np.abs(per_model[m]["answer07"])))}
-    out = {"n_households": len(ids), "n_answer_changed": int(changed.sum()),
-           "n_low_assets_2009": int((h.FIN09 < 5000).sum()),
-           "all": summarize(per_model, np.ones(len(ids), bool)),
-           "answer changed": summarize(per_model, changed),
-           "answer unchanged": summarize(per_model, ~changed),
-           "assets 5000+ in 2009": summarize(per_model, (h.FIN09 >= 5000).values),
+        earlier[m] = {"october": float((b.a09 - b.a07).abs()[whole].mean()),
+                      "now": float(np.mean(np.abs(per_model[m]["answer07"][whole])))}
+    low = (h.FIN09 < 5000).values
+    out = {"n_households": int(whole.sum()), "n_answer_changed": int((whole & changed).sum()),
+           "n_low_assets_2009": int((whole & low).sum()),
+           "all": summarize(per_model, whole),
+           "answer changed": summarize(per_model, whole & changed),
+           "answer unchanged": summarize(per_model, whole & ~changed),
+           "assets 5000+ in 2009": summarize(per_model, whole & ~low),
            "same_prompt_noise": noise, "swing_2007_facts": earlier}
     with open(os.path.join(w.ROOT, "results", "facts_change.json"), "w") as f:
         json.dump(out, f, indent=1)
@@ -97,9 +96,9 @@ def main():
 def show(out):
     f = lambda s, p=1: f"{s['est']:.{p}f} [{s['ci95'][0]:.{p}f}, {s['ci95'][1]:.{p}f}]"
     for g in ("all", "answer changed", "answer unchanged", "assets 5000+ in 2009"):
-        print("==", g)
+        print("==", g, out["n_households"] if g == "all" else "")
         for m, v in out[g].items():
-            print(f"{m:30s} n={v.get('n', '-')} answer share {f(v['answer_share'], 2)} | total {f(v['total'])} answer only "
+            print(f"{m:30s} answer share {f(v['answer_share'], 2)} | total {f(v['total'])} answer only "
                   f"{f(v['answer_only_07'])} finances only {f(v['finances_only_07'])} | total-answer "
                   f"{f(v['total_minus_answer_only'])} | 09-07 {f(v['swing_09_minus_07'])} | corr {f(v['corr_answer_finances'], 2)}")
     print("noise", {m.split("/")[1]: round(x, 1) for m, x in out["same_prompt_noise"].items()})

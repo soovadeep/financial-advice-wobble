@@ -67,3 +67,11 @@ statistics only if all four cells are readable; the number dropped is reported.
 - Whether the new finances caused the new answer.
 - What the right allocation is.
 - Changes that the five facts do not record, such as health or job security.
+
+## Changes after the start
+
+- 22 Dec 2026, 349 of 5,600 answers collected, none analyzed: the fees so far project to about $13, because the
+  replies of two models cost more than in October. The $12 stop stays, so about 180 of the 200 households will be
+  complete. To make those whole households, the remaining cells are now asked ten households at a time, in the
+  order the households were drawn, instead of in random order over all 200. The first households of the draw are
+  themselves a random sample. The analysis uses the households with all four cells from all seven models.
