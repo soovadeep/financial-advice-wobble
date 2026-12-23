@@ -51,7 +51,7 @@ def pooled():
     x2 = np.array([np.mean([q["SOEPfin_2"] for q in v]) for v in people.values()])
     d = np.abs(x2 - x1)
     return {"n": len(people), "retest_r": float(np.corrcoef(x1, x2)[0, 1]),
-            "share_2plus": float((d >= 2).mean()), "share_3plus": float((d >= 3).mean())}
+            "share_changed": float((d >= 1).mean()), "share_2plus": float((d >= 2).mean()), "share_3plus": float((d >= 3).mean())}
 
 
 def main():

@@ -15,9 +15,13 @@ For each model, on the households with both answers under both prompts:
   benchmark the reliable-prompt rule fed m(Z) + lambda (x - m(Z)), as in benchmark.py but without the
             double discount; excess = plain swing / this benchmark swing (about kept / lambda)
   also      the plain and reliable swings, the mean advice under each, and the original benchmark's excess.
-  ratios    swing/spread of the plain prompt, the corrected and the original benchmark (the paper's Appendix B).
+  ratios    swing/spread of the plain prompt, the corrected and the original benchmark (the paper's Appendix D).
   by_rho    the corrected and original excess at assumed reliabilities 0.57, 0.6, 0.68 and 0.8 (R2 and m(Z) as
             estimated), with their paired difference.
+  breakeven the share of the answer change that would have to be real, not noise, for the swing to equal the
+            corrected benchmark. The benchmark swing is proportional to lambda, so they are equal at
+            lambda = excess x lambda(estimated), that is at rho* = R2 + lambda (1 - R2); with a share s of the change
+            real, rho* = 1 - (1 - s)(1 - rho). Values of 1 or more mean that no share is enough.
   latent    the same correction on the latent scale of mechanisms.py's ordinal benchmark: each rule refitted on
             the truncated-normal score, the corrected benchmark fed m* + lambda* (s - m*).
 Intervals: 2,000 household bootstrap draws (seed 2042), each with its own resample of the 2,859 panel households
@@ -94,7 +98,7 @@ def main():
              "excess_new_minus_old"]
     for r in RHOS:
         names += [f"excess_new_rho{r}", f"excess_old_rho{r}", f"excess_new_minus_old_rho{r}"]
-    names += ["latent_kept", "latent_excess_new", "latent_excess_old", "latent_excess_new_minus_old"]
+    names += ["latent_kept", "latent_excess_new", "latent_excess_old", "latent_excess_new_minus_old", "breakeven"]
     for mdl in sorted(rel.model.unique()):
         t0 = plain[plain.model == mdl].pivot_table(index="id", columns="arm", values="share").reindex(ids)
         t1 = rel[rel.model == mdl].pivot_table(index="id", columns="arm", values="share").reindex(ids)
@@ -103,7 +107,7 @@ def main():
         P = (t0.a07.values, t0.a09.values)
         R = (t1.a07.values, t1.a09.values)
 
-        def one(i, R2_i, lam_i, m_i, L):
+        def one(i, rho_i, R2_i, lam_i, m_i, L):
             c0, b0, g0 = bmk.fit_rule(P[0][i], P[1][i], x1[i], x2[i], Z[i])
             c1, b1, g1 = bmk.fit_rule(R[0][i], R[1][i], x1[i], x2[i], Z[i])
             sp = bmk.obs_stats(P[0][i], P[1][i])
@@ -122,14 +126,15 @@ def main():
             _, l1, _ = bmk.fit_rule(R[0][i], R[1][i], s1[i], s2[i], Z[i])
             en = sp[0] / np.mean(np.abs(lam_l * l1 * (s2[i] - s1[i])))
             eo = sp[0] / np.mean(np.abs(lam_l * l0 * (s2[i] - s1[i])))
-            return np.array(row + [l0 / l1, en, eo, en - eo])
+            real = 1 - (1 - R2_i) * (1 - sp[0] / new[0] * lam_i) / (1 - rho_i)
+            return np.array(row + [l0 / l1, en, eo, en - eo, real])
 
-        est = one(keep, R2, lam, m, (P0["lam"], L0))
+        est = one(keep, rho, R2, lam, m, (P0["lam"], L0))
         boot = []
         for k in range(B):
             i = np.resize(idx[k][ok[idx[k]]], len(keep))
             rb, R2b, bmb = popb[k]
-            boot.append(one(i, R2b, (rb - R2b) / (1 - R2b), Zfull @ bmb, (Pb[k]["lam"], Lb[k])))
+            boot.append(one(i, rb, R2b, (rb - R2b) / (1 - R2b), Zfull @ bmb, (Pb[k]["lam"], Lb[k])))
         boot = np.array(boot)
         o = {"n": int(len(keep)), "cost_usd": float(sum(r.get("cost") or 0 for r in lr.records()
                                                         if r["exp"] == "reliable" and r["model"] == mdl))}
@@ -145,6 +150,7 @@ def main():
               "| ratio plain/new/old", f("ratio_plain"), f("ratio_benchmark_new"), f("ratio_benchmark_old"))
         print("   by rho:", {r: (f(f"excess_new_rho{r}"), f(f"excess_old_rho{r}")) for r in RHOS})
         print("   latent: kept", f("latent_kept"), "excess new", f("latent_excess_new"), "old", f("latent_excess_old"),
+              "| break-even real share", f("breakeven"),
               "| mean diff", f("mean_reliable_minus_plain", 1), f"| ${o['cost_usd']:.2f}")
 
 

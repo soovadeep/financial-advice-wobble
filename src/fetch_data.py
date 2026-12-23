@@ -1,8 +1,8 @@
 """Download every public data file the scripts in this repo read, into data/ (not committed).
 
   SCF 2007-09 panel, full public file (scf2009ps.zip -> p09pi6.dta): both waves' risk answers.
-  SCF 2007-09 panel, summary extract (rscfp2009panelexcel.zip): the columns llm_wobble.py uses are
-    saved as data/scfp2009panel_small.csv, so the 47 MB workbook is read only once.
+  SCF 2007-09 panel, summary extract (rscfp2009panelexcel.zip): the columns the scripts use are saved as
+    data/scfp2009panel_small.csv, so the 47 MB workbook is read only once.
   SCF 2022 (scfp2022excel.zip, scf2022s.zip): the households of the response curves (llm_robust.py curve).
   Basel-Berlin Risk Study (Frey et al. 2017, OSF osf.io/rce7g, CC-BY 4.0): questionnaire scores and raw
     answers of the main session and of the Berlin and Basel retests.
@@ -23,7 +23,10 @@ import scf_panel_retest
 DATA = scf_panel_retest.DATA
 FED = "https://www.federalreserve.gov/econres/files/"
 PANEL_XLSX = FED + "rscfp2009panelexcel.zip"
-PANEL_COLS = ["YY1", "Y1", "WGT09", "AGE07", "EDCL07", "INCOME07", "NETWORTH07", "FIN07", "EQUITY07", "RISK07", "RISK09"]
+PANEL_COLS = ["YY1", "Y1", "WGT09", "AGE07", "EDCL07", "INCOME07", "NETWORTH07", "FIN07", "EQUITY07", "RISK07", "RISK09",
+              "AGE09", "EDCL09", "INCOME09", "NETWORTH09", "FIN09", "EQUITY09", "MARRIED07", "MARRIED09", "KIDS07", "KIDS09",
+              "OCCAT107", "OCCAT109", "HHOUSES07", "HHOUSES09", "HBUS07", "HBUS09", "LATE6007", "LATE6009", "USPELL07",
+              "USPELL09"]
 OSF = {
     "": {"quest_scores.csv": "tckbj", "quest_raw.csv": "hb2mu"},
     "retest_berlin": {"quest_scores.csv": "a72nk", "quest_raw.csv": "786rx"},
@@ -33,7 +36,7 @@ OSF = {
 
 def panel_small():
     out = os.path.join(DATA, "scfp2009panel_small.csv")
-    if os.path.exists(out):
+    if os.path.exists(out) and list(pd.read_csv(out, nrows=0)) == PANEL_COLS:
         return
     path = os.path.join(DATA, "rscfp2009panelexcel.zip")
     if not os.path.exists(path):

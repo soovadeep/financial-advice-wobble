@@ -4,8 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-for s in scf_panel_retest rating_retest swing benchmark who_bears mechanisms extra_checks \
-         corrected_benchmark clarify_check; do
+for s in scf_panel_retest rating_retest life_changes swing benchmark who_bears mechanisms extra_checks \
+         corrected_benchmark benchmark_checks facts_change clarify_check; do
     echo "== src/$s.py"
     python3 "src/$s.py" > /dev/null
 done
