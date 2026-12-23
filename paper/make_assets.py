@@ -96,7 +96,7 @@ def by_rho_table(rel):
 
 
 def robust_table(rb, eb):
-    """The 800-household column repeats Table 2's swing (swing.py), so both tables show the same interval."""
+    """The 800-household column repeats the main audit's swing (swing.py), so both tables show the same interval."""
     rows = []
     for m in ORDER:
         wd, mo = rb["wording"][m], eb["wobble_scf_800"][m]

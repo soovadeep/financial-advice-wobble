@@ -46,11 +46,11 @@ Section numbers refer to the paper.
 | Paper | Script | Writes |
 |---|---|---|
 | §3, how often the answer changes (Table 1) | `scf_panel_retest.py`, `rating_retest.py` | `results/scf_panel_retest.json`, `results/rating_retest.json` |
-| §3, life changes and answer changes (Appendix B); retest correlation by age (Table 2) | `life_changes.py` | `results/life_changes.json` |
+| §3, life changes and answer changes (Appendix B); retest correlation by age (Table 3) | `life_changes.py` | `results/life_changes.json` |
 | §5, the swing (Figure 2, Appendix C) | `swing.py` | `results/swing.json` |
 | §5.1, rewordings, temperature 0, response curves (Figure 3, Appendix C) | `llm_robust.py analyze`, `extra_checks.py` | `results/llm_robust.json`, `results/extra_checks.json` |
-| §5.1, when the finances change too (Appendix C) | `facts_change.py` | `results/facts_change.json` |
-| §5.2, who sees the largest swings (Table 2, Appendix E) | `who_bears.py`, `mechanisms.py` (regression, response curves by group) | `results/who_bears.json`, `results/mechanisms.json` |
+| §5.1, when the finances change too (Table 2, Appendix C) | `facts_change.py` | `results/facts_change.json` |
+| §5.2, who sees the largest swings (Table 3, Appendix E) | `who_bears.py`, `mechanisms.py` (regression, response curves by group) | `results/who_bears.json`, `results/mechanisms.json` |
 | §6, how much advice should move: the reliability benchmark and the share of real change (Figure 4, Appendix D) | `benchmark.py`, `corrected_benchmark.py`, `mechanisms.py` (latent scale) | `results/benchmark.json`, `results/corrected_benchmark.json` |
 | §6, clients with unusual answers; the benchmark by age (Appendix D) | `benchmark_checks.py` | `results/benchmark_checks.json` |
 | §7.1 and §7.2, the warning and more questions (Appendix F) | `swing.py`, `mechanisms.py`, `extra_checks.py` | `results/swing.json` |

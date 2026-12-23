@@ -24,15 +24,16 @@
 \begin{abstract}
 AI financial advisers set a client's stock allocation largely from one question about risk, yet people do not
 answer that question the same way twice: in a national US panel, about four in ten chose a different answer two years
-later. We audit what these repeated answers do to advice. Seven large language models advised 800 real households,
-each with its 2007 answer and again with its 2009 answer, all other facts unchanged. The recommended stock share
-moved by 10 to 16 percentage points on average, and by 24 to 35 when the answer had changed; repeating the same prompt
-moved it by about 4 points at most. Observed changes in the households' lives explain about 2\% of the changes in their
-answers. Under a standard model of measurement error, six of the seven models react in proportion only if nearly
-all of the answer changes are real changes of mind. Warning the model that the answer is unreliable steadies the
-advice but overrides cautious clients. In a scripted test, one clarifying question removes nearly all of the change
-caused by a mistaken answer and keeps the response to a real one. Advisers built on language models should be tested
-with the same person's repeated answers, and should ask when an answer changes.
+later. We audit what language models do with such answers. Seven models advised 800 real households, each with its 2007
+answer and again with its 2009 answer, all other facts unchanged. The recommended stock share moved by 10 to 16
+percentage points on average, and by 24 to 35 when the answer had changed; repeating the same prompt moved it by about 4
+points at most. Observed changes in the households' lives explain about 2\% of the changes in their answers. Under a
+standard model of measurement error, six of the seven models react in proportion only if nearly all of the answer
+changes are real changes of mind. A model cannot tell from the new answer alone whether it is a mistake or a real change,
+but it can ask. In a scripted test, one clarifying question cuts the change in advice after a mistaken answer from about 33 points to
+2 and keeps the response to a real change. A warning that the answer is unreliable instead weakens both responses, and overrides
+cautious clients. Conversational advisers should be tested with the same person's repeated answers, and should ask when
+an answer changes.
 \end{abstract}
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -75,6 +76,11 @@ The question reaches beyond finance. Assistants increasingly adapt to what users
 say about themselves is a measurement with error. Risk tolerance is a useful case, because the same people have been
 asked twice in public surveys and because the output, a percentage, is easy to compare.
 
+It also raises a question about dialogue. When a client's answer differs from the one before, the words alone do not say
+whether the client misread the question or changed their mind, and the two call for opposite responses: keep the advice
+or move it. A questionnaire has to pick one. A model that talks with the client can ask. We test whether one
+question is enough for models to get both cases right.
+
 We use two public datasets in which people answered a risk question twice, and seven LLMs from five providers. We
 first measure how often answers change and whether changes in people's lives explain it (Section~\ref{sec:noise}). We
 then give each model the same household with its first and its second answer
@@ -91,9 +97,10 @@ the client whether a changed answer is a mistake or a real change. We find:
 \item \textbf{We find little sign of real change.} Observed life changes explain about 2\% of the changes in
   answers, and six models react in proportion only if nearly all changes are real.
 \item \textbf{A warning is the wrong fix.} It steadies the advice by moving everyone toward the middle: clients who
-  refuse any risk are advised 22\% stocks instead of 4\%.
-\item \textbf{Asking works, when the client's reply is clear.} One question cuts the change after a mistaken answer
-  from about 33 points to 2 and keeps the response to a real change.
+  refuse any risk are advised 22\% stocks instead of 4\%. It also halves the response to a real change.
+\item \textbf{Asking works, when the client's reply is clear.} One clarifying question lets all seven models separate
+  a mistake from a real change: the change in advice after a mistaken answer falls from about 33 points to 2, and the response
+  to a real change is kept.
 \end{itemize}
 
 We release the code and all 81,758 model replies.\footnote{\url{https://anonymous.4open.science/r/financial-advice-wobble-B279/}}
@@ -201,12 +208,22 @@ so the swing comes from the answer and not from the model's sampling.
 \paragraph{Not the crisis.} In the Basel--Berlin retest, with six months and no crisis between the answers, the swing is
 11.2 to 17.7 points, about as large as in the US panel.
 
+\begin{table*}[t]
+\centering\small
+\begin{adjustbox}{max width=\textwidth}\input{tables/facts.tex}\end{adjustbox}
+\caption{When the household's finances change too (160 US panel households). First three columns: average change in the
+recommended stock share, in percentage points, when the answer, the finances or both move from 2007 to 2009. Answer's share: the part of the
+squared change that comes from the answer (Appendix~\ref{app:results}). Last column: how much larger the swing is with the
+2009 facts than with the 2007 facts. 95\% bootstrap intervals.}
+\label{tab:facts}
+\end{table*}
+
 \paragraph{Not the frozen finances.} In the main audit, everything but the answer stays at its 2007 value, while a
 returning client's finances would have changed too. We therefore gave the models 160 of the households with their 2007 or 2009
 facts and their 2007 or 2009 answer, in all four combinations. We committed the plan for this test before collecting any of its answers. When
 everything changes, the advice moves by 18.0 points on average [14.7, 21.4]; when only the answer changes, by 17.0 [13.6, 20.5];
-and when only the facts change, by 4.0 [3.3, 4.8]. The answer accounts for 93\% of the squared change [89, 95]
-(Appendix~\ref{app:results}). Changing finances add a little to the swing and do not offset it.
+and when only the facts change, by 4.0 [3.3, 4.8]. The answer accounts for 93\% of the squared change [89, 95], and
+for at least 88\% in every model (Table~\ref{tab:facts}). Changing finances add a little to the swing and do not offset it.
 
 \paragraph{Not the wording or the settings.} We repeated the audit on 100 households with a system prompt that makes
 the model a fiduciary, with the client describing themselves in the first person, and with a request for a split
@@ -227,7 +244,8 @@ other facts stay fixed. Orange: what the holdings of real households with the sa
 0 to 10. These come from the 2022 survey \citep{scf2022} because the 2007--09 panel did not ask the 0--10 question.
 Advice rises almost linearly, by 5 to 8 points of stock share per answer point. Between the lowest and the highest answer, the
 same household is advised 48 to 72 points more in stocks. Among real households, one point on the scale goes with 0.9 points of stock share
-(Figure~\ref{fig:curve}).
+(Figure~\ref{fig:curve}). The 2007 data show the same contrast on the four-level question: one level moves the
+models' advice by 19.5 to 28.5 points, and goes with 10.4 points [8.5, 12.2] in what households hold (Appendix~\ref{app:results}).
 
 \subsection{Who sees the largest swings?}\label{sec:who}
 
@@ -299,10 +317,14 @@ as the benchmark. The average retest correlation of stated risk measures in that
 all changes are real (point estimates of 100\% or more, with lower interval bounds of 84\% to 97\%). For Claude Sonnet 5.5 they
 meet at 72\% [61, 84].
 
-This result depends on the benchmark's assumptions, above all that a model told the answer is very reliable shows its
-undiscounted response. If the model ignores that note while discounting the answer on its own, the ratio is too
-high. If the note makes it lean harder on the answer, the ratio is too low. Treating the four answers as ordered
-categories instead of numbers gives ratios of 2.0 to 2.7 (Appendix~\ref{app:lambda}). The swings of
+\paragraph{What the benchmark assumes.} The comparison rests on five assumptions: (i) the answer is attitude plus noise, with
+the noise independent of the attitude; (ii) the noise is also independent of the facts; (iii) the model's advice is linear in
+the answer and the facts; (iv) the retest correlation measures the answer's reliability; and (v) the model's response
+when told that the answer is very reliable is its undiscounted response to attitude. Figure~\ref{fig:real} varies (iv). We
+cannot verify (v). If the model ignores that note while discounting the answer on its own, the ratio is too
+high. If the note makes it lean harder on the answer, the ratio is too low. The same models do react to the
+opposite note (Section~\ref{sec:fix}), which shows that they read such notes, but not how they map attitude to advice. Treating the four
+answers as ordered categories instead of equally spaced numbers gives ratios of 2.0 to 2.7 (Appendix~\ref{app:lambda}). The swings of
 Section~\ref{sec:results} do not depend on any of this.
 
 \paragraph{A ruler, not a rule for giving advice.} Discounting an answer pulls the client toward what similar people say, so it
@@ -563,19 +585,10 @@ largest is Mistral Large 4 in the client's voice ($+2.5$ [0.5, 4.7]). At tempera
 households is 12.1 to 17.6 points, against 11.8 to 18.2 at the default; no model's paired difference is distinguishable
 from zero. The first 200 households alone give a swing of 11.2 to 18.1 points, and the 600 added later in the same way give 10.3 to 15.7.
 
-\begin{table*}[t]
-\centering\small
-\begin{adjustbox}{max width=\textwidth}\input{tables/facts.tex}\end{adjustbox}
-\caption{When the finances change too (160 US panel households). First three columns: average change in the recommended stock share,
-in percentage points, from the 2007 facts and answer. Answer's share: see text. Last column: how much larger the swing is with the
-2009 facts than with the 2007 facts. 95\% bootstrap intervals.}
-\label{tab:facts}
-\end{table*}
-
 \paragraph{When the finances change too.} The facts are age, education, income, net worth and financial assets, as the survey recorded
 them in 2007 and in 2009. For each household, the total change in advice, $D$, is the sum of an answer part, $A$, and a facts part:
 $A$ is the effect of the answer averaged over the two sets of facts. The answer's share in Table~\ref{tab:facts} is $\sum A D / \sum D^2$
-over households. It is at least 88\% for every model. Across households, the two parts are uncorrelated ($-0.03$ [$-0.11$, 0.06]). For
+over households. Across households, the two parts are uncorrelated ($-0.03$ [$-0.11$, 0.06]). For
 the 69 households whose answer changed, advice moves as much when everything changes as when only the answer does
 (difference $-0.4$ points [$-1.4$, 0.4]). For the other 91, updating the facts moves it by 3.6 points [2.7, 4.6]. Without the
 15 households whose assets had fallen below \$5,000 by 2009, the answer's share is 95\% [93, 97].
@@ -599,12 +612,6 @@ best linear prediction of $t$ from $x$ and $Z$ is then $m + \lambda(x - m)$, wit
 \end{align*}
 where the second step uses $x - m = (t - m) + e$ and the last divides through by $\mathrm{var}(x)$. With no
 informative facts ($R^2 = 0$) this is Kelley's estimate, $\lambda = \rho$ \citep{kelley}.
-
-\paragraph{Assumptions.} (i) The answer is attitude plus noise, with the noise independent of the
-attitude; (ii) the noise is also independent of the facts; (iii) the model's advice is linear in the answer and the
-facts; (iv) the retest correlation measures the answer's reliability; and (v) the model's response when told that the
-answer is very reliable is its undiscounted response to attitude. The main text varies (iv). For (v), that the same models react to the
-opposite note (Section~\ref{sec:fix}) shows that they read such notes, not how they map attitude to advice.
 
 \paragraph{Original and corrected benchmarks.} Write a model's fitted rule as advice $= c + b\,x + g^\top Z$. The
 \emph{corrected} benchmark, used in the main text, fits it to the answers given when the model is told that the answer is very
