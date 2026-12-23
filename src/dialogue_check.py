@@ -76,7 +76,7 @@ def final_labels(recs):
 
 
 def question_marks(recs, final):
-    """Counts that need no labels: second replies with a question mark anywhere, and as their last character."""
+    """Counts that do not depend on whether a reply asks: second replies with a question mark anywhere, and as their last character."""
     said = {(r["model"], r["id"]): r["text"].translate(str.maketrans("", "", "*_>#")).strip() for r in recs if r["exp"] == "ask2" and r["text"]}
     said = {k: v for k, v in said.items() if k in final}
     return {"n": len(said), "any": sum("?" in v for v in said.values()), "at_the_end": sum(v.endswith("?") for v in said.values()),
