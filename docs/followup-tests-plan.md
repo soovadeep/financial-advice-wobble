@@ -103,3 +103,5 @@ All made from fees and error counts alone, before any answer was analyzed.
   given to the labeling models and without seeing their labels or the name of the model that wrote the reply. The 50 are drawn at random (seed 2052)
   within the models' own labels: 17 "asks", 17 "only warns" and 16 "neither", in random order. Reported: raw agreement and Cohen's kappa on whether
   the reply asks, and the share of replies that ask, re-estimated by weighting each group of labels by its size among the 700 replies.
+- 22 Dec 2026, before the labeling started: the labeler asked for an example, and got one made-up sentence for each label, written for this purpose and
+  not taken from any reply. In-between cases are left to their judgment.

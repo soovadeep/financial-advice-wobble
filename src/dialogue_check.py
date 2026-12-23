@@ -55,7 +55,8 @@ def october():
     return r.groupby(["model", "id", "cond", "scen"]).share.mean()
 
 
-def ask(recs, ids, d, old):
+def final_labels(recs):
+    """Settled labels by (model, household), and how often the first two judges agree on each flag."""
     labs = {}
     for r in recs:
         if r["exp"] == "judge" and r.get("labels"):
@@ -70,6 +71,11 @@ def ask(recs, ids, d, old):
         if dg.differ(a, b) and dg.THIRD not in got:
             continue
         final[key] = settle([a, b] + ([got[dg.THIRD]] if dg.differ(a, b) else []))
+    return final, agree
+
+
+def ask(recs, ids, d, old):
+    final, agree = final_labels(recs)
     whole = [i for i in ids[:dg.N_ASK] if all((m, i) in final for m in lr.MODELS)]
     cols = {}
     for m in lr.MODELS:
