@@ -29,6 +29,7 @@ import llm_fix as fx
 import llm_robust as lr
 import llm_wobble as w
 import reply_pairs as rp
+import trust_notes as tn
 
 OUT = os.path.join(w.ROOT, "release", "replies.jsonl.gz")
 user = lambda text: [{"role": "user", "content": text}]
@@ -44,6 +45,7 @@ def prompts():
         out.update({("clarify", exp, pid, arm): msgs for exp, pid, arm, msgs in cl.jobs(which)})
     out.update({("dialogue", exp, pid, arm): msgs for exp, pid, arm, msgs in dg.unsure_jobs()})
     out.update({("full_profile", exp, pid, arm): msgs for k in (1, 2) for exp, pid, arm, msgs in fp.jobs(k)})
+    out.update({("trust_notes", exp, pid, arm): msgs for exp, pid, arm, msgs in tn.jobs()})
     out.update({("bench", "harder", pid, arm): msgs for pid, arm, msgs in hd.harder_jobs()})
     for r in bench.read(os.path.join(bench.BENCH, "requests.jsonl")):
         if r["test"] not in bench.CHATS:
@@ -70,7 +72,7 @@ def rows():
     ps, xs = dg.setup()
     texts = {p["id"]: dg.client(p, xs[p["id"]]) for p in ps}
     same = {p["id"]: dg.client(p, {**xs[p["id"]], "cur": xs[p["id"]]["prev"]}) for p in ps}
-    files = {f: lr.records(os.path.join(w.OUT, f + ".jsonl")) for f in ("llm_wobble", "llm_fix", "llm_robust", "clarify", "dialogue", "bench", "full_profile", "chat_variants", "client_replies")}
+    files = {f: lr.records(os.path.join(w.OUT, f + ".jsonl")) for f in ("llm_wobble", "llm_fix", "llm_robust", "clarify", "dialogue", "bench", "full_profile", "chat_variants", "client_replies", "trust_notes")}
     longer = {(m, t, i): msgs for m in bench.PAPER for t in cv.TESTS for i, msgs in cv.chats(t, cv.first_replies(m))}
     said = {(r["model"], r["exp"], r["id"]): r["text"] for r in files["chat_variants"] if r["exp"] in cv.TESTS and r["text"]}
     pairs, household = rp.design(), {p["id"]: p for p in ps}

@@ -107,7 +107,7 @@ def accounting():
     it can have several rows. Count requests, those with a readable stock share, extra attempts, and all fees."""
     chat = lambda r: (r.get("exp") or r.get("test")) in ("ask1", "ask2", "chat", "told", "told_same", "delayed", "delayed_same", "contradictory", "write", "read")
     out = {}
-    for f in ("llm_wobble", "llm_fix", "llm_robust", "clarify", "dialogue", "bench", "full_profile", "chat_variants", "client_replies"):
+    for f in ("llm_wobble", "llm_fix", "llm_robust", "clarify", "dialogue", "bench", "full_profile", "chat_variants", "client_replies", "trust_notes"):
         by = {}
         for l in open(os.path.join(w.OUT, f + ".jsonl")):
             r = json.loads(l)

@@ -192,7 +192,8 @@ def accounting_table(rc):
             ("Fuller profile, all nine models (first 200 households, two answers, two repeats)", ["full_profile:profile"]),
             ("Told to ask in a longer chat, all nine models (first 100 households, changed and same answer)", ["chat_variants:delayed", "chat_variants:delayed_same"]),
             ("Contradictory client in a chat, all nine models (first 100 households)", ["chat_variants:contradictory"]),
-            ("Labels of the last two", ["chat_variants:judge"])]
+            ("Labels of the last two", ["chat_variants:judge"]),
+            ("Two other notes that say to trust the answer, all nine models (first 100 households, two answers)", ["trust_notes:trust_exact", "trust_notes:trust_repeated"])]
     keys = [k for _, ks in runs for k in ks]
     assert sorted(keys) == sorted(k for k in a if k != "total"), "accounting groups do not cover every run"
     rows = []
@@ -556,6 +557,20 @@ def chat_variants_table(cv):
           + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
+def trust_table(tn):
+    """The second measure with three notes that say to trust the answer, on the same households (trust_notes.py)."""
+    share = lambda s: c({"est": 100 * s["est"], "ci95": [100 * x for x in s["ci95"]]}, 0)
+
+    def row(m, label):
+        o = tn["models"][m]
+        return (f"{label} & {o.get('n', '')} & " + " & ".join([c(o[f"ratio_{k}"], 2) for k in ("exact", "repeated")] + [c(o[f"excess29_{k}"], 2) for k in ("first", "exact", "repeated")]
+                                                             + [share(o[f"real_share_{k}"]) for k in ("first", "exact", "repeated")]) + " \\\\")
+    rows = [row(m, ALL[m]) for m in ALL] + ["\\midrule\n" + row("mean of models", "Mean of the nine")]
+    write("trust_notes.tex", "\\begin{tabular}{lrllllllll}\n\\toprule\n & & \\multicolumn{2}{c}{Response / first note} & \\multicolumn{3}{c}{Swing / benchmark, 29\\% real} & \\multicolumn{3}{c}{Break-even real share (\\%)} \\\\\n"
+          "\\cmidrule(lr){3-4}\\cmidrule(lr){5-7}\\cmidrule(lr){8-10}\n & $n$ & Exact & Repeated & First & Exact & Repeated & First & Exact & Repeated \\\\\n\\midrule\n"
+          + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+
+
 def scorecard_rows(sc, cols, bare):
     """One line per model and one for the reference rule: services first, then the models with public weights. `bare` columns get no interval."""
     def cell(v, k, p):
@@ -617,6 +632,7 @@ def main():
     reply_pairs_table(load("reply_pairs.json"), sc)
     full_profile_table(load("full_profile.json"))
     chat_variants_table(load("chat_variants.json"))
+    trust_table(load("trust_notes.json"))
     who_table(who, extra)
     fixes_table(eb, ad)
     accounting_table(extra)

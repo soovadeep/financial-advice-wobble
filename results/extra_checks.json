@@ -679,11 +679,23 @@
    "extra_attempts": 0,
    "cost_usd": 0.6531022299999989
   },
+  "trust_notes:trust_exact": {
+   "requests": 1800,
+   "readable": 1800,
+   "extra_attempts": 0,
+   "cost_usd": 5.344574968499989
+  },
+  "trust_notes:trust_repeated": {
+   "requests": 1800,
+   "readable": 1800,
+   "extra_attempts": 0,
+   "cost_usd": 4.117442956900005
+  },
   "total": {
-   "requests": 126465,
-   "readable": 126459,
+   "requests": 130065,
+   "readable": 130059,
    "extra_attempts": 935,
-   "cost_usd": 275.78468577223975
+   "cost_usd": 285.2467036976397
   }
  }
 }

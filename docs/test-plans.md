@@ -293,7 +293,8 @@ If P1 fails and P2 holds for at least eight models with both notes, the paper sa
 
 **Secondary.** The real share at which the swing equals the benchmark swing with each note, the swing over the benchmark if all changes are noise, and the mean advice.
 
-**Departures.** None.
+**Departures.** The test paused at its spending limit after 3,295 of the 3,600 requests, with 82 to 90 usable households per model, and was completed with those results known. No conclusion changed: the two averages were 1.06 and 0.97 at the pause and are 1.05
+and 0.97 in the end, and P2 holds for all nine models with both notes at both points.
 
 ## Decided with results known
 
@@ -314,7 +315,7 @@ If P1 fails and P2 holds for at least eight models with both notes, the paper sa
 ## Failed and repeated requests
 
 A request that failed was sent again unchanged. Most failures were refusals for lack of prepaid credit, because OpenRouter reserves credit for every request in progress. Every attempt is in `answers/`. Requests cut off when a run was stopped can be charged
-without being recorded. Where we compared the two, the account was charged about $1.30 more than the recorded fees.
+without being recorded. Where we compared the two, the account was charged about $1.80 more than the recorded fees.
 
 ## What the tests do not show
 

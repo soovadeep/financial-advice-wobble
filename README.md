@@ -86,6 +86,7 @@ paper describes its fields.
 | §5.2, who sees the largest swings (Table 5, Appendix F) | `who_bears.py`, `mechanisms.py` (regression, response curves by group) | `results/who_bears.json`, `results/mechanisms.json` |
 | §6, how much advice should move: the reliability benchmark and the share of real change (Figure 3, Appendix E) | `benchmark.py`, `corrected_benchmark.py`, `mechanisms.py` (latent scale) | `results/benchmark.json`, `results/corrected_benchmark.json` |
 | §6, how much of the answer change is real: the same question in other panels (Figure 6, Appendix E) | `same_question_panels.py` | `results/same_question_panels.json` |
+| §6, two other notes that say to trust the answer (Appendix E) | `trust_notes.py` | `results/trust_notes.json` |
 | §6, clients with unusual answers; the benchmark by age (Appendix E) | `benchmark_checks.py` | `results/benchmark_checks.json` |
 | §7.1 and §7.2, the warning and more questions (Appendix G) | `swing.py`, `mechanisms.py`, `extra_checks.py` | `results/swing.json` |
 | §7.3, the clarifying question (Figure 4, Appendix G) | `clarify_check.py` | `results/clarify_check.json` |
@@ -98,7 +99,7 @@ paper describes its fields.
 | Appendix A, every request and its fee | `extra_checks.py` | `results/extra_checks.json` |
 | All tables and figures | `paper/make_assets.py` | `paper/tables/`, `paper/figures/` |
 
-`run_all.sh` runs these in the right order: `mechanisms.py` reads `results/benchmark.json`, and `same_question_panels.py` reads `results/scorecard.json`.
+`run_all.sh` runs these in the right order: `mechanisms.py` reads `results/benchmark.json`, `same_question_panels.py` reads `results/scorecard.json`, and `trust_notes.py` reads `results/same_question_panels.json`.
 
 ## The experiments
 
@@ -116,10 +117,11 @@ only need them to repeat the paper's data collection.
 | `reply_pairs.py write` | 300 pairs of client replies, written by two other models and read by two more | `answers/client_replies.jsonl` | $3.25 |
 | `full_profile.py run` | The 200 households with thirteen facts instead of five, for all nine models | `answers/full_profile.jsonl` | $27.77 |
 | `chat_variants.py run`, `chat_variants.py label` | Told to ask with two other exchanges in between ($3.49), a contradictory client in a free-text chat ($4.03), and their labels ($2.31) | `answers/chat_variants.jsonl` | $9.83 |
-| Total | 126,465 requests to the nine models and the four that wrote and read client replies | | $275.78 |
+| `trust_notes.py run` | Two other notes that say to trust the answer, for the first 100 households and all nine models | `answers/trust_notes.jsonl` | $9.46 |
+| Total | 130,065 requests to the nine models and the four that wrote and read client replies | | $285.25 |
 
-Set `OPENROUTER_API_KEY` before a run. `llm_robust.py`, `clarify.py`, `dialogue.py`, `reply_pairs.py`, `full_profile.py` and `chat_variants.py` take `--cap <USD>` and stop once that
-experiment's recorded fees reach it; requests in progress are still charged. Requests are paced at 18 per minute per model (OpenRouter's limit for new
+Set `OPENROUTER_API_KEY` before a run. `llm_robust.py`, `clarify.py`, `dialogue.py`, `reply_pairs.py`, `full_profile.py`, `chat_variants.py` and `trust_notes.py` take `--cap <USD>` and stop once that
+experiment's recorded fees reach it; requests in progress are still charged, so set it below your limit and use fewer workers for expensive models. Requests are paced at 18 per minute per model (OpenRouter's limit for new
 accounts is 20). Each reply is appended to the answer file as it arrives, and requests that already have a readable
 answer are skipped, so a stopped run resumes where it left off. `show` prints the prompts without sending anything:
 
@@ -131,6 +133,7 @@ python3 src/dialogue.py show
 python3 src/reply_pairs.py show
 python3 src/full_profile.py show
 python3 src/chat_variants.py show
+python3 src/trust_notes.py show
 ```
 
 Models: `anthropic/claude-sonnet-5.5`, `anthropic/claude-haiku-5.5`, `openai/gpt-6.1-sol`, `openai/gpt-6-luna`,
