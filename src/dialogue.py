@@ -119,15 +119,15 @@ def differ(a, b, flags=FLAGS, shares=SHARES):
 class Runner:
     """Sends requests under one spending cap and appends every reply to one file."""
 
-    def __init__(self, exps, cap, raw=RAW):
-        self.raw, self.recs = raw, lr.records(raw)
+    def __init__(self, exps, cap, raw=RAW, **settings):
+        self.raw, self.recs, self.settings = raw, lr.records(raw), settings
         self.spent, self.cap = sum(r.get("cost") or 0 for r in self.recs if r["exp"] in exps), cap
 
     def send(self, model, msgs, read=labels, **key):
         with w.LOCK:
             if self.spent >= self.cap:
                 return None
-        resp = lr.ask(model, msgs)
+        resp = lr.ask(model, msgs, **self.settings)
         rec = {"model": model, **key, "text": text(resp), "cost": (resp.get("usage") or {}).get("cost"),
                "error": str(resp["error"]) if resp.get("error") else None, "served": resp.get("model"),
                "provider": resp.get("provider"), "t": int(time.time())}

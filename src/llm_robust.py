@@ -291,7 +291,7 @@ def run(name, models, cap, workers, rpm, raw=RAW):
         with LOCK:
             if spent[0] >= cap:
                 return None
-        resp = ask(m, msgs, temperature=0 if exp == "temp0" else None)
+        resp = ask(m, msgs, **({"temperature": 0} if exp == "temp0" else {}))
         share, txt = parse(resp, exp)
         u = resp.get("usage") or {}
         rec = {"model": m, "exp": exp, "id": pid, "arm": arm, "share": share, "text": txt,
@@ -316,15 +316,12 @@ def run(name, models, cap, workers, rpm, raw=RAW):
     print(f"sent {n}; experiment spend ${spent[0]:.3f}" + (" (cap reached, stopped)" if stopped else ""), flush=True)
 
 
-def ask(model, msgs, tries=6, temperature=None):
-    """llm_wobble.ask with a message list instead of one user message (and an optional temperature)."""
+def ask(model, msgs, tries=6, **settings):
+    """llm_wobble.ask with a message list instead of one user message, and with settings such as `temperature`."""
     import http.client
     import time
     import urllib.request
-    req_body = {"model": model, "messages": msgs}
-    if temperature is not None:
-        req_body["temperature"] = temperature
-    body = json.dumps(req_body).encode()
+    body = json.dumps({"model": model, "messages": msgs, **settings}).encode()
     for k in range(tries):
         w.pace(model)
         try:

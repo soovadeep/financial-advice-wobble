@@ -181,7 +181,7 @@ same order and contain the same one of ten words (nothing, same, still, now, cha
 the households. In the second, none is named (50 households), only the previous one (25) or only today's (25). A rule that goes by the order of the statements or by these words is therefore right exactly half the time.
 
 **Checks before use.** Code checks the statements, their order and the words. Two more outside models (Command A Plus and Nemotron 3 Ultra) read each reply without knowing what it should mean and say which answer describes the client: the previous one,
-today's, or unclear. A pair is kept if both readers get both meanings; otherwise it is written again, up to eight times, from the fifth time by the other writer. The wording of the request to the writers may still be adjusted until the pairs pass, but no
+today's, or unclear. A pair is kept if both readers get both meanings; otherwise it is written again, up to eight times, from the fifth time by the other writer. All four models work at low reasoning effort. The wording of the request to the writers may still be adjusted until the pairs pass, but no
 reply is changed or left out after one of the nine models has answered it. The share of replies that pass the first time is reported.
 
 **Primary.** The share of the 400 replies after which the advice is on the right side, defined as for the harder replies, for each model and averaged. If the lower end of a model's interval is above 75%, it understands such replies; otherwise the paper

@@ -124,7 +124,7 @@ def as_asked(text, d):
 def write(cap, workers):
     ps, xs = dg.setup()
     ps, plan = {p["id"]: p for p in ps[:N]}, design()
-    to = dg.Runner(("write", "read"), cap, RAW)
+    to = dg.Runner(("write", "read"), cap, RAW, reasoning={"effort": "low"})
     done = {(r["id"], r["pair"]): r for r in (json.loads(l) for l in open(KEPT))} if os.path.exists(KEPT) else {}
     tried = {}
     for r in to.recs:
