@@ -1,0 +1,35 @@
+\begin{tabular}{lrrrr}
+\toprule
+Run & Requests & Readable & Retried & Fees (\$) \\
+\midrule
+Main test, first 200 households (two answers, two repeats) & 5{,}600 & 5{,}597 & 301 & 10.52 \\
+Main test, other 600 households (two answers) & 8{,}400 & 8{,}400 & 2 & 15.97 \\
+Warning, first 200 households (two answers) & 2{,}800 & 2{,}799 & 0 & 6.97 \\
+Basel--Berlin study, 171 people (two ratings; rating, warning, money questions) & 7{,}182 & 7{,}182 & 0 & 14.92 \\
+Basel--Berlin study, rating shown one point high (not used) & 7{,}182 & 7{,}182 & 36 & 15.44 \\
+Rewordings, first 100 households (three prompts) & 4{,}200 & 4{,}200 & 1 & 9.16 \\
+Response curve, 100 households from the 2022 survey (answers 0--10) & 7{,}700 & 7{,}700 & 1 & 16.36 \\
+Temperature 0, first 100 households & 1{,}400 & 1{,}400 & 0 & 2.56 \\
+Reliable-answer note, first 200 households (two answers) & 2{,}800 & 2{,}800 & 0 & 5.81 \\
+Changing finances, first 200 households (two answers, two years' facts) & 5{,}600 & 5{,}600 & 32 & 13.92 \\
+Clarification test, pilot, 25 other households & 1{,}750 & 1{,}750 & 0 & 3.66 \\
+Clarification test, first 200 households (four conditions, two repeats) & 28{,}000 & 28{,}000 & 0 & 59.88 \\
+Chats without a prompted question, first 100 households (two replies) & 1{,}400 & 1{,}400 & 22 & 7.37 \\
+Labels of these chats & 1{,}641 & 1{,}641 & 45 & 1.23 \\
+Unsure client, first 200 households in order, and two replies repeated for 25 & 1{,}750 & 1{,}750 & 112 & 6.48 \\
+Reasoning in plain text, first 100 households in order (two answers) & 1{,}400 & 1{,}400 & 121 & 5.40 \\
+DeepSeek V4.1 Flash and GLM 5.3 Flash, main test (first 200 households, two answers, two repeats) & 1{,}600 & 1{,}600 & 4 & 3.84 \\
+The same two models, warning, reliable-answer note, clarification test and unsure client (first 200 households) & 4{,}000 & 4{,}000 & 2 & 7.76 \\
+The same two models, chats (first 100 households, two replies) and their labels & 871 & 871 & 1 & 1.39 \\
+Harder client replies, written and read by four other models & 1{,}645 & 1{,}645 & 2 & 3.25 \\
+Harder client replies, all nine models (first 100 households, four of those replies and five of our own) & 8{,}100 & 8{,}100 & 195 & 20.69 \\
+Chats in which the model is told to ask, all nine models (first 100 households, second reply) and their labels & 2{,}880 & 2{,}880 & 46 & 2.32 \\
+The same with a client whose answer has not changed, and their labels & 2{,}851 & 2{,}849 & 4 & 3.27 \\
+Fuller profile, all nine models (first 200 households, two answers, two repeats) & 7{,}200 & 7{,}200 & 1 & 27.77 \\
+Told to ask in a longer chat, all nine models (first 100 households, changed and same answer) & 1{,}800 & 1{,}800 & 0 & 3.49 \\
+Contradictory client in a chat, all nine models (first 100 households) & 900 & 900 & 0 & 4.03 \\
+Labels of the last two & 5{,}813 & 5{,}813 & 7 & 2.31 \\
+\midrule
+Total & 126{,}465 & 126{,}459 & 935 & 275.78 \\
+\bottomrule
+\end{tabular}
