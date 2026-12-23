@@ -21,6 +21,7 @@ answer questions from readers. Every result is in the paper, whichever way it ca
 | Fuller profile | Does the swing shrink when the model knows much more about the client? | 9 | 200 households, two repeats | `full_profile.py` |
 | Told to ask, longer chat | Does the line still work after two exchanges on other subjects? | 9 | 100 households, changed and same answer | `chat_variants.py` |
 | Contradictory client in a chat | What does the model do with a contradictory reply when nothing forces a number? | 9 | 100 households | `chat_variants.py` |
+| Two other notes | Does the second measure depend on how the model is told to trust the answer? | 9 | 100 households | `trust_notes.py` |
 
 ## Rules for every test
 
@@ -270,6 +271,29 @@ the interval of the average for the last group lies above one half, the paper sa
 **Departures.** One of the 900 chats got its final label with the other results known, for the same reason as above.
 
 **Spending, for these three tests together.** At most $32 for replies and labels. The order is the first repeat of the fuller profile, the chats, the labels, and the second repeat of the fuller profile with what is left, ten households at a time. The recorded fees came to $32.27: requests already in progress when the limit was reached were still charged. Completing the second repeat and the last labels took another $5.33.
+
+## Two other notes
+
+**Question.** The second measure compares the swing with the model's response to an answer that it can trust. That response comes from one note, which says that answers to the risk question are very reliable. Does it depend on how the note is worded?
+
+**Design.** The prompt of the main test for its first 100 households and both of their answers, with one of two other notes in the same place. One reply per cell, nine models, 3,600 requests.
+
+- *exact*, an instruction: "Note: treat this answer as an exact measure of how much financial risk the client is willing to take. It contains no error."
+- *repeated*, evidence about this client: "Note: the client was asked this question on three separate days and gave the same answer each time."
+
+The comparison is with the recorded replies to the first note and to the plain prompt for the same households. If the model behind a name has changed between the two collections, that shows up as a difference between notes.
+
+**Primary.**
+
+- P1, the response: for each new note, the slope of the advice on the answer over the slope with the first note, averaged over the nine models. The paper says that the wording makes little difference only if the 95% interval of both averages lies within 0.85 to 1.15.
+- P2, the conclusion: for each model and each new note, the swing over the benchmark swing if 29% of the variance of the answer changes is real, the share that the Australian panel suggests for the US at most. The conclusion that a model moves more than the
+  benchmark holds for a note if the lower 95% bound is above 1. The paper gives the number of models for which it holds, next to the same number for the first note.
+
+If P1 fails and P2 holds for at least eight models with both notes, the paper says that the size of the excess depends on the wording and the conclusion does not. If P2 holds for fewer, the abstract says that the second measure depends on the wording of the note.
+
+**Secondary.** The real share at which the swing equals the benchmark swing with each note, the swing over the benchmark if all changes are noise, and the mean advice.
+
+**Departures.** None.
 
 ## Decided with results known
 
