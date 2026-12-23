@@ -182,18 +182,20 @@ def restrict(idx, ok):
     return np.array([np.resize(x[x >= 0], ok.sum()) for x in r])
 
 
+def scf_fix(plain, note, ids, idx):
+    """One model's replies to the plain prompt (first repeat) and to the one with the warning, on the same households."""
+    t0, t1 = (x.pivot_table(index="id", columns="arm", values="share").reindex(ids) for x in (plain, note))
+    ok = (t0.notna().all(axis=1) & t1.notna().all(axis=1)).values
+    keep = np.flatnonzero(ok)
+    conds = {"plain": (t0.a07.values[keep], t0.a09.values[keep]), "note": (t1.a07.values[keep], t1.a09.values[keep])}
+    return {"unweighted": fix_block(conds, np.ones(len(keep)), restrict(idx, ok), "plain"), "n": int(len(keep))}
+
+
 def fixes(r, f, ids, idx_scf, bb_ids, idx_bb):
     base = r[r.rep == 0]
     out = {}
     for m in sorted(f.model.unique()):
-        res = {}
-        t0 = base[base.model == m].pivot_table(index="id", columns="arm", values="share").reindex(ids)
-        t1 = f[(f.model == m) & (f.exp == "scf_note")].pivot_table(index="id", columns="arm", values="share").reindex(ids)
-        ok = (t0.notna().all(axis=1) & t1.notna().all(axis=1)).values
-        keep = np.flatnonzero(ok)
-        draws = restrict(idx_scf, ok)
-        conds = {"plain": (t0.a07.values[keep], t0.a09.values[keep]), "note": (t1.a07.values[keep], t1.a09.values[keep])}
-        res["scf"] = {"unweighted": fix_block(conds, np.ones(len(keep)), draws, "plain"), "n": int(len(keep))}
+        res = {"scf": scf_fix(base[base.model == m], f[(f.model == m) & (f.exp == "scf_note")], ids, idx_scf)}
         conds = {}
         for c in ("rating", "note", "money"):
             t = f[(f.model == m) & (f.exp == f"bb_{c}")].pivot_table(index="id", columns="arm", values="share").reindex(bb_ids)

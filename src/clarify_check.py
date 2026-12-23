@@ -56,10 +56,10 @@ def cell_means(ok, model, ids):
     return pd.DataFrame(out)
 
 
-def stats(a, d, age, prev):
+def stats(a, d, age, prev, conds=cl.CONDITIONS):
     """Per-household S and R for each condition, then the summary vector for one set of households."""
     v = {}
-    for c in cl.CONDITIONS:
+    for c in conds:
         S = np.abs(a[(c, "B")] - a[(c, "A")])
         R = d * (a[(c, "C")] - a[(c, "A")])
         v[f"S_{c}"], v[f"R_{c}"] = S.mean(), R.mean()
@@ -76,8 +76,9 @@ def stats(a, d, age, prev):
     for name, mask in (("up", d == 1), ("down", d == -1)):  # added in December 2026: retention by direction of the change
         R = {c: (d * (a[(c, "C")] - a[(c, "A")]))[mask].mean() for c in ("direct", "clarify")}
         v[f"retention_clarify_{name}"] = R["clarify"] / R["direct"]
-    v["dS_upfront_minus_clarify"] = v["S_upfront"] - v["S_clarify"]
-    v["dR_upfront_minus_clarify"] = v["R_upfront"] - v["R_clarify"]
+    if "upfront" in conds:
+        v["dS_upfront_minus_clarify"] = v["S_upfront"] - v["S_clarify"]
+        v["dR_upfront_minus_clarify"] = v["R_upfront"] - v["R_clarify"]
     return v
 
 
