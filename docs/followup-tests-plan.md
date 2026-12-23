@@ -1,0 +1,79 @@
+# Follow-up tests: conversations, reply format, more models
+
+Written and committed before any answer was collected, except where marked. These tests follow the paper's main results
+and answer questions raised by readers of a draft, so they were not planned from the start.
+
+| Test | Question | Requests | Stop |
+|---|---|---|---|
+| 1 `ask` | Do models ask about a changed answer by themselves? | 1,400 + labels | $7.50 + $0.40 |
+| 2 `unsure` | What do they advise when the client does not know? | 1,750 | $4.30 |
+| 3 `freetext` | Does the swing depend on the JSON-only reply? | 1,400 | $5.30 |
+| 4 `facts` | The 40 households missing from the changing-finances test | 856 | $2.60 more |
+| 5 `open` | Do two more models with public weights swing as much? | 1,600 | $1.90 |
+
+Expected cost is about $18; the stops add up to $22. All tests use OpenRouter at default sampling and record the
+serving provider and model version of every reply. Households come in the order they were drawn for the main audit, ten
+at a time, so a test that hits its stop keeps whole households. A household enters a test only if every cell is
+readable for every model in that test (test 5: for that model, as in the main audit); the number dropped is reported. Intervals are 95%, from 2,000 bootstrap draws of
+households (seed 2051) shared by all models. Every result goes in the paper whichever way it comes out.
+
+## 1. Do models ask by themselves?
+
+`dialogue.py run ask`. The first 100 households, with the previous answers and one-level changes of the clarification
+test (54 toward more risk, 46 toward less). A chat in the client's voice, with free-text replies. The client gives their
+facts and previous answer and asks for a stock share; the model replies; the client says that they filled in the same
+questionnaire again and this time chose the other statement, and asks again. The message does not say why the answer
+changed or call it a change of mind, and nothing tells the model to ask.
+
+Two models (Claude Haiku 5.5 and GPT-6 Luna) label each conversation with the prompt in `dialogue.py`; Gemini 3.8 Flash
+settles disagreements: each flag by majority, each percentage by the median. Agreement between the first two is reported.
+
+- **Primary:** the share of second replies that ask the client about the change of answer, for each model and averaged
+  over the seven. If the interval of the average lies below one half, we say that the models mostly do not ask; above, that
+  they mostly do; otherwise neither.
+- Secondary, described: the share that ask *instead of* giving a new number; the share that only warn that the answer may
+  not be reliable; the change in advice from the first to the second reply, in the direction of the new answer, where both
+  replies give a number, next to the
+  response of the same households in the `direct` condition of the clarification test.
+
+## 2. A client who is not sure
+
+`dialogue.py run unsure`. The clarification exchange with all 200 households. The client's reply is that both statements seem
+about right (two phrasings, which name the statements in opposite orders). For each household, a_U is the advice after this
+reply, and a_A and a_C the advice after "unchanged" and "deliberate change", from October (two repeats, averaged).
+
+- **Primary:** position = mean d(a_U - a_A) / mean d(a_C - a_A), where d is the direction of the change. 0 means that the advice
+  stays with the previous answer, 1 that it moves as if the change were deliberate. If the upper end of the interval is below 1,
+  the model holds back when the client is unsure. We also say whether the interval contains one half.
+- Check: replies A and C are asked again for the first 25 households. If the mean absolute shift of either from October,
+  averaged over the models, is above 3 points, the comparison is reported with that warning.
+
+## 3. Reasoning in plain text
+
+`llm_robust.py run freetext`. The main audit's prompt for the first 100 households and both answers, except that the model
+explains its reasoning to the client and then ends with a line giving the number. The comparison is the JSON-only advice for the same prompts
+collected on 22 December 2026 (cells `f07a07` and `f07a09` of the changing-finances test).
+
+- **Primary:** mean |change| in plain text minus mean |change| in JSON, for each model and averaged. If the interval includes 0 there
+  is no statistically detectable difference; we also give the ratio of the two.
+
+## 4. The last 40 households of the changing-finances test
+
+`llm_robust.py run facts`, with its stop raised from $12 to $14.40. This completes the 200 households of
+`changing-finances-plan.md`, whose results on 160 were already known. The analysis is unchanged. The paper reports the 200 and
+says that 160 came first.
+
+## 5. Two more models with public weights
+
+`llm_robust.py run open`: DeepSeek V4.1 Flash and GLM 5.3 Flash, the main audit's prompt for the first 200 households,
+both answers, two repeats. Reported as in the main audit: swing, swing over the original benchmark (the model's own advice
+rule), and same-prompt noise, next to the range of the seven models on the same households. We say that they swing like the
+other models if both swings lie within that range, and otherwise say where they fall.
+
+## What these tests do not show
+
+- Whether real clients would answer a clarifying question well.
+- How chat products behave, which add their own instructions and memory.
+- What the right allocation is.
+
+## Changes after the start

@@ -143,6 +143,25 @@ def facts_jobs():
     return out
 
 
+FREE_ASK = ("Recommend what percentage of the client's financial assets should be held in stocks and stock funds, "
+            "including stock held inside retirement accounts. Explain your reasoning to the client first. Then end with "
+            "one line of the form\nStock share: <number from 0 to 100>%")
+
+
+def freetext_jobs():
+    """The main audit's prompt for its first 100 households, with reasoning in plain text before the number."""
+    head = w.PROMPT[:w.PROMPT.index("Recommend what percentage")]
+    return [("freetext", p["id"], arm, [{"role": "user", "content": head.format(question=w.QUESTION, answer=w.RISK[p[arm]],
+                                                                               **fields(p)) + FREE_ASK}])
+            for p in w.profiles(200)[:100] for arm in ("a07", "a09")]
+
+
+def open_jobs():
+    """The main audit's prompt for its first 200 households, two repeats, for models outside the main seven."""
+    return [("open", p["id"], f"{arm}_r{k}", [{"role": "user", "content": w.prompt(p, arm)}])
+            for p in w.profiles(200) for arm in ("a07", "a09") for k in (1, 2)]
+
+
 def more_profiles(n=600, seed=2028):
     d = w.panel()
     first = {p["id"] for p in w.profiles(200)}
@@ -215,10 +234,14 @@ def bbfix_jobs():
 
 
 JOBS = {"wording": wording_jobs, "more": more_jobs, "curve": curve_jobs, "bbfix": bbfix_jobs, "temp0": temp0_jobs,
-        "reliable": reliable_jobs, "facts": facts_jobs}
+        "reliable": reliable_jobs, "facts": facts_jobs, "freetext": freetext_jobs, "open": open_jobs}
 
 
 def parse(resp, exp):
+    if exp == "freetext":
+        txt = ((resp.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
+        hits = re.findall(r"Stock share\W*([0-9]+(?:\.[0-9]+)?)", txt, flags=re.I)
+        return (float(hits[-1]) if hits else None), txt or None
     if exp != "wording_mix":
         return w.parse(resp)
     try:
@@ -257,7 +280,7 @@ def run(name, models, cap, workers, rpm, raw=RAW):
     spent = [sum(r.get("cost") or 0 for r in recs if r["exp"].split("_")[0] == name)]
     todo = [(m, *j) for m in models for j in JOBS[name]() if (m, *j[:3]) not in seen]
     np.random.default_rng(0).shuffle(todo)
-    if name == "facts":  # ten households at a time, in the order they were drawn, so a stop at the cap leaves whole households
+    if name in ("facts", "freetext", "open", "unsure"):  # ten households at a time, in the order they were drawn, so a stop at the cap leaves whole households
         block = {p["id"]: k // 10 for k, p in enumerate(w.profiles(200))}
         todo.sort(key=lambda j: block[j[2]])
     print(f"{len(todo)} requests to send; already spent ${spent[0]:.3f} of the ${cap:.2f} cap", flush=True)
@@ -272,7 +295,7 @@ def run(name, models, cap, workers, rpm, raw=RAW):
         u = resp.get("usage") or {}
         rec = {"model": m, "exp": exp, "id": pid, "arm": arm, "share": share, "text": txt,
                "cost": u.get("cost"), "error": str(resp["error"]) if resp.get("error") else None}
-        if exp.startswith(("clarify", "facts")):  # serving details, recorded from the clarification runs on
+        if not exp.startswith(("wording", "more", "curve", "bbfix", "temp0", "reliable")):  # serving details, recorded from the clarification runs on
             rec.update(served=resp.get("model"), provider=resp.get("provider"), t=int(time.time()))
         with LOCK:
             spent[0] += u.get("cost") or 0
