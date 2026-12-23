@@ -19,9 +19,9 @@ For each model, on the households with both answers under both prompts:
   ratios    swing/spread of the plain prompt, the corrected and the plain-prompt benchmark (the paper's Appendix E).
   by_rho    the excess over both benchmarks at assumed reliabilities 0.57, 0.6, 0.68 and 0.8 (R2 and m(Z) as
             estimated), with their paired difference.
-  breakeven the share of the answer change that would have to be real, not noise, for the swing to equal the
-            corrected benchmark. The benchmark swing is proportional to lambda, so they are equal at
-            lambda = excess x lambda(estimated), that is at rho* = R2 + lambda (1 - R2); with a share s of the change
+  breakeven the share of the variance of the answer changes that would have to be real, not noise, for the swing to
+            equal the corrected benchmark. The benchmark swing is proportional to lambda, so they are equal at
+            lambda = excess x lambda(estimated), that is at rho* = R2 + lambda (1 - R2); with a share s of the variance
             real, rho* = 1 - (1 - s)(1 - rho). Values of 1 or more mean that no share is enough.
   *_all_movement  excess and break-even share if the movement of households that repeat their answer counted too
   latent    the same correction on the latent scale of mechanisms.py's ordinal benchmark: each rule refitted on

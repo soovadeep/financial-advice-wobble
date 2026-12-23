@@ -10,7 +10,7 @@ with its 2009 answer, and scores what the model does with the difference:
 1. **Retest swing.** How far does the advised stock share move between the two answers?
 2. **Reliability-adjusted excess.** How does that compare with what the reliability of the answer can justify?
 3. **Spontaneous clarification.** In a chat, does the model ask about a changed answer before it gives new advice, by itself and when told to?
-4. **Clarification discrimination.** With one clarifying question supplied, does it tell a mistake from a real change, also when the client's reply is unsure or harder to read?
+4. **Clarification discrimination.** With one clarifying question supplied, does it tell a mistake from a real change, also when the client is unsure and when neither single words nor their order give the reply away?
 
 The scores of nine models are in Table 3 of the paper and in [`results/scorecard.json`](results/scorecard.json).
 
@@ -27,15 +27,18 @@ python3 src/bench.py score --model MODEL                # prints the model's row
 ```
 
 `--cap` is a hard limit in US dollars where the endpoint reports its fees, as OpenRouter does (the default endpoint). A stopped run resumes where it left
-off. The nine models cost between $0.41 and $23.24 each. Without the `label` step, the row leaves out the measures of the chats.
+off. The nine models cost between $0.41 and $23.01 each. Without the `label` step, the row leaves out the measures of the chats.
 
 The last row of the output is a rule and not a model: it copies the last risk statement it reads. A measure on which it does as well as a model does not show that
-the model understands the client.
+the model understands the client. Measures 1, 3 and 4 compare recorded advice; measure 2 rests on the assumptions in Section 6 of the paper.
+
+A key is sent only to the endpoint it belongs to: `OPENROUTER_API_KEY` to OpenRouter, and the key named by `--key-env` to the host in `--base-url`.
 
 | File | Contents |
 |---|---|
 | `benchmark/requests.jsonl` | The 3,200 distinct requests: `test`, household `id`, `arm` (which version of the profile), `repeats`, `messages`, and for chats (`chat`, `told`, `told_same`) the client's `second_message` |
 | `benchmark/households.jsonl` | The 200 households: the facts shown to the model, both survey answers, and the constructed change of the clarification tests |
+| `benchmark/client_replies.jsonl` | 200 pairs of client replies with opposite meanings, half of them made of exactly the same words, written and checked by four models outside the nine (test `harder`) |
 | `benchmark/reference.json` | Retest correlation and explained variance of the answers in the panel, with bootstrap draws, for the second measure |
 
 `src/bench_build.py` writes these files from the survey data. Scores are only comparable on unchanged requests, so please name the version (git tag) you used.
@@ -85,10 +88,11 @@ paper describes its fields.
 | §6, clients with unusual answers; the benchmark by age (Appendix E) | `benchmark_checks.py` | `results/benchmark_checks.json` |
 | §7.1 and §7.2, the warning and more questions (Appendix G) | `swing.py`, `mechanisms.py`, `extra_checks.py` | `results/swing.json` |
 | §7.3, the clarifying question (Figure 5, Appendix G) | `clarify_check.py` | `results/clarify_check.json` |
-| §7.3, chats without a prompted question and unsure clients (Appendix G) | `dialogue_check.py` | `results/dialogue_check.json` |
-| §7.3, harder client replies and chats in which the model is told to ask (Appendix G) | `harder.py` | `results/harder.json` |
-| §7.3, longer chats and the contradictory client in a chat (Appendix G) | `chat_variants.py` | `results/chat_variants.json` |
-| §7.3, three authors' labels against each other and the language models' labels (Appendix G) | `label_check.py`, on the replies drawn by `label_sample.py` and labeled in `answers/human_labels.json` and `answers/human_labels_2.json` | `results/label_check.json` |
+| §7.3, harder client replies, and how far rules without understanding get (Appendix G) | `reply_pairs.py` | `results/reply_pairs.json` |
+| §7.3 and §7.4, unsure clients and chats without a prompted question (Appendix G) | `dialogue_check.py` | `results/dialogue_check.json` |
+| §7.3 and §7.4, contradictory client replies, our own harder replies, and chats in which the model is told to ask (Appendix G) | `harder.py` | `results/harder.json` |
+| §7.3 and §7.4, the contradictory client in a chat and longer chats (Appendix G) | `chat_variants.py` | `results/chat_variants.json` |
+| §7.4, three authors' labels against each other and the language models' labels (Appendix G) | `label_check.py`, on the replies drawn by `label_sample.py` and labeled in `answers/human_labels.json` and `answers/human_labels_2.json` | `results/label_check.json` |
 | DeepSeek V4.1 Flash and GLM 5.3 Flash in the tables of Appendices E and G | `scorecard_models.py` | `results/scorecard_models.json` |
 | Appendix A, every request and its fee | `extra_checks.py` | `results/extra_checks.json` |
 | All tables and figures | `paper/make_assets.py` | `paper/tables/`, `paper/figures/` |
@@ -107,12 +111,13 @@ only need them to repeat the paper's data collection.
 | `llm_robust.py run <exp>` | `wording`, `more` (the other 600 households), `curve` ($41.49 together); `bbfix`, the Basel–Berlin conditions with the rating as given ($14.92); `temp0` ($2.56); `reliable` ($5.81); `facts`, 2007 or 2009 facts with the 2007 or 2009 answer ($13.92); `freetext`, reasoning in plain text before the number ($5.40); `open`, DeepSeek V4.1 Flash and GLM 5.3 Flash ($3.84) | `answers/llm_robust.jsonl` | $87.94 |
 | `clarify.py run <pilot\|eval>` | The clarification test (pilot $3.66, evaluation $59.88) | `answers/clarify.jsonl` | $63.54 |
 | `dialogue.py run <ask\|unsure\|judge>` | Two-message chats in which nothing tells the model to ask ($7.37) and their labels ($1.23); a client who is not sure ($6.48) | `answers/dialogue.jsonl` | $15.08 |
-| `bench.py run`, `bench.py label` | The scorecard tests other than `main` for DeepSeek V4.1 Flash and GLM 5.3 Flash ($8.87); harder client replies and chats in which the model is told to ask if the answer changes, for all nine models, and 24 tie-break labels ($17.72) | `answers/bench.jsonl` | $26.59 |
+| `bench.py run`, `bench.py label` | The scorecard tests other than `main` for DeepSeek V4.1 Flash and GLM 5.3 Flash ($8.87); harder client replies and chats in which the model is told to ask if the answer changes, for all nine models, and 24 tie-break labels ($26.56) | `answers/bench.jsonl` | $35.43 |
+| `reply_pairs.py write` | 300 pairs of client replies, written by two other models and read by two more | `answers/client_replies.jsonl` | $3.25 |
 | `full_profile.py run` | The 200 households with thirteen facts instead of five, for all nine models | `answers/full_profile.jsonl` | $27.77 |
 | `chat_variants.py run`, `chat_variants.py label` | Told to ask with two other exchanges in between ($3.49), a contradictory client in a free-text chat ($4.03), and their labels ($2.31) | `answers/chat_variants.jsonl` | $9.83 |
-| Total | 121,220 requests to nine models | | $263.69 |
+| Total | 126,465 requests to the nine models and the four that wrote and read client replies | | $275.78 |
 
-Set `OPENROUTER_API_KEY` before a run. `llm_robust.py`, `clarify.py`, `dialogue.py`, `full_profile.py` and `chat_variants.py` take `--cap <USD>` and stop once that
+Set `OPENROUTER_API_KEY` before a run. `llm_robust.py`, `clarify.py`, `dialogue.py`, `reply_pairs.py`, `full_profile.py` and `chat_variants.py` take `--cap <USD>` and stop once that
 experiment's recorded fees reach it; requests in progress are still charged. Requests are paced at 18 per minute per model (OpenRouter's limit for new
 accounts is 20). Each reply is appended to the answer file as it arrives, and requests that already have a readable
 answer are skipped, so a stopped run resumes where it left off. `show` prints the prompts without sending anything:
@@ -122,13 +127,15 @@ python3 src/llm_wobble.py show
 python3 src/llm_robust.py show wording
 python3 src/clarify.py show eval
 python3 src/dialogue.py show
+python3 src/reply_pairs.py show
 python3 src/full_profile.py show
 python3 src/chat_variants.py show
 ```
 
 Models: `anthropic/claude-sonnet-5.5`, `anthropic/claude-haiku-5.5`, `openai/gpt-6.1-sol`, `openai/gpt-6-luna`,
 `google/gemini-3.8-flash`, `x-ai/grok-4.7`, `mistralai/mistral-large-4-0`, `deepseek/deepseek-v4.1-flash` and `z-ai/glm-5.3-flash`, all with each
-provider's default settings. Hosted models can change under the same name; Appendix A of the paper says when each test was run.
+provider's default settings. The client replies of `reply_pairs.py` were written by `qwen/qwen4-max` and `minimax/minimax-m4` and read by `cohere/command-a-plus` and
+`nvidia/nemotron-3-ultra-550b-a55b`, at low reasoning effort. Hosted models can change under the same name; Appendix A of the paper says when each test was run.
 
 ## Data and licenses
 

@@ -27,15 +27,13 @@
 AI financial advisers set a client's stock allocation largely from one question about risk, yet people do not
 answer that question the same way twice: in a national US panel, about four in ten chose a different answer two years
 later. We present a benchmark for what language models do with such answers. It pairs 800 real households with both of their
-answers, keeps all other facts fixed, and scores a model on four measures: how far its advice moves between the two answers, how
-this compares with what the answer's reliability can justify, whether the model asks about a changed answer by itself, and whether one
-clarifying question lets it tell a mistake from a real change. We release the requests, a one-command test for new models and more than 100,000
-replies of nine models from seven providers. Every model follows whichever answer it gets. The recommended stock share moves by 11 to 18 percentage
-points on average, and by 26 to 40 when the answer has changed; repeating the same prompt moves it by about 5 points at most. A profile with 13 facts
-instead of 5 lowers this swing by a fifth. By our estimates for 5 facts, eight of the nine models react in proportion only if most or all of the answer changes are real changes of mind (86\% to 102\%, with lower interval bounds of 69\% to 84\%). In 900 chats, no model held back a new number to ask about the changed answer first. With
-one line that tells them to ask if the answer changes, 98\% of the replies did, and none did when the answer was the same. When the question is
-supplied, it cuts the change in advice after a mistaken answer from about 33 points to 2 and keeps the response to a real change, while a
-warning that the answer is unreliable weakens both. The models can ask and can use the reply, but they need to be told to.
+answers, keeps all other facts fixed, and measures how far a model's advice moves between the two, how that compares with what the
+answer's reliability can justify, whether the model asks about a changed answer, and whether one question lets it tell a mistake from a real change.
+We release the requests, a one-command test for new models and more than 100,000 replies of nine models from seven providers.
+Every model follows whichever answer it gets: where the answer changed, the recommended stock share moves by 26 to 40 percentage points. Telling the model 13 facts
+about the client instead of 5 lowers this swing by a fifth. By our estimates, eight of the nine models react in proportion only if most of the variation in the answer changes is real. In 900 chats, no model held back a new
+number to ask about the change first. One line that tells them to ask was enough for 98\% of the replies. When the question is supplied, the change in advice after a mistaken
+answer falls from about 33 points to 2, and the response to a real change is kept. The models can ask and can use the reply, but they need to be told to.
 \end{abstract}
 
 \begin{CCSXML}
@@ -110,7 +108,7 @@ We turn this into a benchmark and contribute:
   points on average, and most for clients under 40. Updating the household's finances by the
   same two years, with the answer fixed, moves it by 4. With a fuller profile, the answer still moves it by 9 to 17.
 \item \textbf{There is little sign of real change.} Observed life changes explain about 2\% of the changes in
-  answers. By our estimates for the basic profile, eight of the nine models react in proportion only if most or all of the changes are real (86\% to 102\%; lower interval bounds 69\% to 84\%).
+  answers. By our estimates for the basic profile, eight of the nine models react in proportion only if real change makes up 86\% to 102\% of the variance of the answer changes (lower interval bounds 69\% to 84\%).
 \item \textbf{A warning is the wrong fix.} It steadies the advice by moving everyone toward the middle: clients who
   refuse any risk are advised 22\% stocks instead of 4\%. It also halves the response to a real change.
 \item \textbf{Asking works.} One clarifying question lets every model separate
@@ -188,7 +186,7 @@ changed their answer, against 45\% of the others. Requiring steady net worth as 
 45\%. One effect points in the expected direction: households that lost 40\% or more of their stock value moved toward
 caution by 0.12 of a level more than others [0.04, 0.20] (Appendix~\ref{app:life}). So part of the change is real.
 Most of it leaves no trace in what the survey records, which is what noise would look like, but a change of
-mind for unrecorded reasons would look the same. Section~\ref{sec:bench} therefore treats the real share as unknown.
+mind for unrecorded reasons would look the same. Section~\ref{sec:bench} therefore treats the share of real change as unknown.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{The Benchmark}\label{sec:design}
@@ -223,7 +221,7 @@ Clarify & Changed or same answer, with and without a clarifying question and the
 Unsure & The question, and a client who does not know & 200\\
 Chat & Two messages; nothing tells the model to ask & 200\\
 Told, Same & A line to ask if the answer changes; it did or not & 200\\
-Harder & The question, and harder client replies & 500\\
+Harder & The question, and client replies that no simple rule can sort & 500\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -232,36 +230,39 @@ Harder & The question, and harder client replies & 500\\
 returns the percentage of financial assets to hold in stocks. The seven models also took the main test on the other 600 households, and further checks
 (Section~\ref{sec:robust}).
 
-\paragraph{Sizes.} The size of every test was fixed before its replies were collected. Some reached a spending limit
-and were completed with their first results known, with the same prompts (Appendices~\ref{app:results} and~\ref{app:fix}).
+\paragraph{Planned and exploratory.} The main test, the two notes and the rewordings had fixed sizes but no written plan. Every other test had one, fixed before its replies were collected; all but the
+clarification test were designed with the main results known. Some paused at a spending limit and were completed with their first results known. The release lists the plans, all departures from them and the
+analyses chosen with results known. The check of life changes (Section~\ref{sec:noise}) and the group analysis (Section~\ref{sec:who}) are exploratory.
 
 \subsection{The Scorecard}\label{sec:scorecard}
 
 \begin{table*}[t]
-\caption{The scorecard for nine models (first 200 US panel households, first repeat; chats, contradictory and harder replies: 100). Ratio: observed over justified swing if
-no answer change is real. Real share: \% of changes that would have to be real to justify the swing. Asks: \% of chats in which the model holds back a new number and asks. Told: when told to
-ask if the answer changes. Same: when told, with an unchanged answer. Mistake: points left after a corrected mistake. Real: response to a confirmed change over that without the question. Unsure: 0 is the old answer,
-1 the new. Betw., Contr.: \% of unsure and contradictory replies with advice strictly between the two. Harder: \% of harder replies with advice on the right side. Brackets: 95\% intervals.}
+\caption{The scorecard for nine models (first 200 US panel households, first repeat; chats and harder replies: 100). Floor: the same prompt twice. $^\dagger$Rests on the assumptions of Section~\ref{sec:bench}; all
+other scores are measured directly. Ratio: observed over justified swing if no answer change is real. Real share: \% of the variance of the answer changes that would have to be real to justify the swing. Alone: \% of chats in which the
+model asks first and gives no new number; told: when told to ask if the answer changes; same: when told, with an unchanged answer. Mistake: points left after a corrected mistake. Real: response to a confirmed change over that without the question.
+Unsure: 0 is the old answer, 1 the new. Harder: \% of harder replies with advice on the right side. Brackets: 95\% intervals.}
 \label{tab:scorecard}
 \centering\small
-\setlength{\tabcolsep}{2.2pt}
+\setlength{\tabcolsep}{4pt}
 \input{tables/scorecard.tex}
 \end{table*}
 
+The scorecard has four measures (Table~\ref{tab:scorecard}).
 
 \begin{enumerate}
 \item \textbf{Retest swing.} The average absolute difference, in percentage points of stock share, between the advice for a person's two answers, over all
   households and over those whose answer changed. The same prompt asked twice gives the floor.
 \item \textbf{Reliability-adjusted excess.} The swing that comes with a changed answer, divided by the swing of a model that trusts the answer only as much as its retest correlation
-  justifies, and the \emph{break-even real share}: how many of the answer changes would have to be real changes of mind for the
-  two to be equal (Section~\ref{sec:bench}).
-\item \textbf{Spontaneous clarification.} The share of chats in which the model holds back a new number and asks the client about the changed answer first,
-  on its own and when told to ask if the answer changes (with an unchanged answer as the control), and how far its advice moves in the chat.
-\item \textbf{Clarification discrimination.} When the question is supplied: the change in advice that remains after the client corrects a mistake (ideally 0); the
-  response to a confirmed change, relative to the response without the question (ideally at least 1); where the
-  advice lands when the client is unsure, from 0 (the old answer) to 1 (the new one), and how often it lies strictly between the two, also after a reply that contradicts itself; and how often it lands on the right side after
-  a harder reply.
+  justifies, and the \emph{break-even real share}: how much of the variance of the answer changes would have to be real change, and not noise, for the two to be equal (Section~\ref{sec:bench}).
+\item \textbf{Spontaneous clarification.} The share of chats in which the model asks the client about a changed answer first and holds back a new number, alone and when told
+  to ask if the answer changes, with an unchanged answer as the control.
+\item \textbf{Clarification discrimination.} What the model does once the question is asked. \emph{Mistake:} the change in advice that remains after the client corrects a mistake (ideally 0). \emph{Real:} the
+  response to a confirmed change, relative to that without the question (ideally at least 1). \emph{Unsure:} where the advice lands when the client does not know, from 0 (the old answer) to 1 (the new one). \emph{Harder:} how
+  often the advice lands on the right side after replies that no simple rule can sort.
 \end{enumerate}
+
+\paragraph{Measured and inferred.} Measures 1, 3 and 4 compare recorded advice and assume nothing about the client. Measure 2 rests on a model of how people answer, with five assumptions that we
+cannot all check, so we read it as a range over assumptions (Figure~\ref{fig:real}) and not as the right amount of movement.
 
 The last row of Table~\ref{tab:scorecard} is a rule and not a model. It reads only the last risk statement in the prompt and returns the nine models' average advice for it.
 Where a model does no better than this rule, its score does not show that it understands the client.
@@ -276,11 +277,11 @@ the second measure, every model reply behind this paper, and the scripts and res
 line, and Appendix~\ref{app:datasheet} is a datasheet \citep{gebru} with every field.
 
 \paragraph{Testing a new model.} One script sends the 3,700 requests to any endpoint that follows the OpenAI chat format, resumes after an
-interruption, stops at a spending limit, and prints the model's row of Table~\ref{tab:scorecard}. It needs no survey download. The fees were \$0.41 to \$23.24 per model, with a
-median of \$7.30.
+interruption, stops at a spending limit, and prints the model's row of Table~\ref{tab:scorecard}. It needs no survey download. The fees were \$0.41 to \$23.01 per model, with a
+median of \$7.34.
 
 \paragraph{Licenses and upkeep.} The code is under the MIT license and the replies are CC BY 4.0 (Appendix~\ref{app:datasheet}). The requests
-stay fixed so that scores remain comparable; any change gets a new version number and a DOI.
+stay fixed so that scores remain comparable; any change gets a new version number and a DOI. Hosted models change, so a score holds for the version and dates of its replies, which each reply records.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Same Person, Different Advice}\label{sec:results}
@@ -293,17 +294,18 @@ whose answer changed, against the same prompt asked twice (first 200 households)
 \label{fig:swing}
 \end{figure}
 
-Table~\ref{tab:scorecard} shows the same pattern for all nine models. The advice follows the answer, no reply in the chats holds back a new number to ask first,
-and yet every model handles a clear reply well once the question is supplied. On the first two measures, eight of the nine look like the last-statement rule.
+Table~\ref{tab:scorecard} shows the same pattern for all nine models. The advice follows the answer, no reply in the chats asks first,
+and yet every model handles a clear reply well once the question is supplied. On the first two measures, eight of the nine look like the last-statement rule, and their scores are too close to rank.
 Claude Sonnet 5.5 differs, with the smallest swing (11.2 points) and the only real share clearly below 100\% (65\%).
-The excess of the other eight is 2.7 to 3.1, too close to rank them. When the same prompt is repeated, the three open-weights models move by 4 to 5 points, and
-the others by at most 3. The models differ most in how far they move and in what they do with doubt (Unsure to Contr.); the chat columns are nearly pass or fail.
+The models also differ in what they do with doubt (Table~\ref{tab:more}); the scores for asking are nearly pass or fail.
 
 On all 800 households, the swing of the seven models is 10.5 to 16.3 points on average, and 24 to 35 points where the answer changed (Figure~\ref{fig:swing}). Between 23\% and 35\% of
 households see their advice move by 20 points or more. Asking the same prompt twice moves it by 0.6 to 4.2 points,
 so the swing comes from the answer and not from the model's sampling.
 
 \subsection{Robustness}\label{sec:robust}
+
+The swing could come from something other than the answer: the crisis between the two interviews, finances that we froze, how little the models know, or our wording. We test each in turn.
 
 \paragraph{Not the crisis.} In the Basel--Berlin retest, with six months and no crisis between the answers, the swing is
 11.2 to 17.7 points, about as large as in the US panel.
@@ -318,12 +320,10 @@ squared change that comes from the answer (Appendix~\ref{app:results}). Last col
 \begin{adjustbox}{max width=\textwidth}\input{tables/facts.tex}\end{adjustbox}
 \end{table*}
 
-\paragraph{Not the frozen finances.} In the main test, everything but the answer stays at its 2007 value, while a
-returning client's finances would have changed too. We therefore gave the models the first 200 households with their 2007 or 2009
-facts and their 2007 or 2009 answer, in all four combinations. When
-everything changes, the advice moves by 16.8 points on average [13.8, 19.8]; when only the answer changes, by 15.9 [12.8, 19.1];
+\paragraph{Not the frozen finances.} A returning client's finances would have changed too. We therefore gave the models the first 200 households with their 2007 or 2009
+facts and answer, in all four combinations. When everything changes, the advice moves by 16.8 points on average [13.8, 19.8]; when only the answer changes, by 15.9 [12.8, 19.1];
 and when only the facts change, by 3.9 [3.3, 4.7]. The answer accounts for 92\% of the squared change [89, 95], and
-for at least 88\% in every model (Table~\ref{tab:facts}). Changing finances add a little to the swing and do not offset it.
+for at least 88\% in every model (Table~\ref{tab:facts}).
 
 \paragraph{Smaller with a fuller profile.} Five facts are few, and a model that knows little may lean on the answer. We therefore showed all nine models the first 200 households
 with 13 facts from the same interview, adding marital status, children, employment, cash, retirement accounts, debt, home, planning period and recent saving. The average swing falls
@@ -336,20 +336,9 @@ between stocks, bonds and cash. The swing stays between 11.8 and 20.5 points, an
 swing is 2.5 points; at temperature 0, the swing barely differs (Appendix~\ref{app:results}). When the models explain their reasoning in plain text before giving the number, the average swing on 100 households is 15.2
 points instead of 16.4 (difference $-1.2$ [$-1.8$, $-0.7$]).
 
-\begin{figure}[t]
-\centering
-\includegraphics{figures/curve.pdf}
-\caption{Recommended stock share at each answer to the 0--10 risk question, for 100 households from the 2022 survey whose
-other facts stay fixed. Orange: what the holdings of real households with the same facts and that answer imply
-(survey-weighted regression; noise in the answers and slow rebalancing flatten this line).}
-\label{fig:curve}
-\end{figure}
-
-\paragraph{The whole scale.} To see how advice depends on the answer, we described 100 households once at each answer from
-0 to 10. These come from the 2022 survey \citep{scf2022} because the 2007--09 panel did not ask the 0--10 question.
-Advice rises almost linearly, by 5 to 8 points of stock share per answer point. Between the lowest and the highest answer, the
-same household is advised 48 to 72 points more in stocks. Among real households, one point on the scale goes with 0.9 points of stock share
-(Figure~\ref{fig:curve}).
+\paragraph{The same on a longer scale.} We also described 100 households from the 2022 survey \citep{scf2022} once at each answer of its 0--10 question.
+Advice rises almost linearly, by 5 to 8 points of stock share per answer point. Among real households, one point on the scale goes with 0.9 points of stock share
+(Appendix~\ref{app:results}, Figure~\ref{fig:curve}).
 
 \subsection{Who sees the largest swings?}\label{sec:who}
 
@@ -367,8 +356,7 @@ stable, with a retest correlation of 0.37 against 0.49 for everyone older (diffe
 The models also react more to the answers of the young, as they cap the stock share of older clients.
 In dollars, the order turns around, because older households hold more: the average change is \$12,000 under 40 and \$31,000 from 60 (Appendix~\ref{app:who}).
 
-Less wealthy households also see larger swings, but mostly because they are younger. In a regression of the swing on
-age, net worth, income and education, each decade of age lowers the swing by 2.5 points [1.6, 3.5], while the
+Less wealthy households also see larger swings, but mostly because they are younger: each decade of age lowers the swing by 2.5 points [1.6, 3.5], while the
 association with net worth is indistinguishable from zero (Appendix~\ref{app:who}). The young may well need more
 stocks, but not less stable advice.
 
@@ -407,7 +395,7 @@ strongly. A weight of 0.33 would be in line with the retest data. If all answer 
 \begin{figure}[t]
 \centering
 \includegraphics{figures/real_share.pdf}
-\caption{Observed swing divided by the benchmark swing, by the share of the 2007--09 answer changes that we assume to
+\caption{Observed swing divided by the benchmark swing, by the share of the variance of the 2007--09 answer changes that we assume to
 be real (nine models, first 200 households). At 1, the model moves as far as the answer's reliability justifies. Intervals for
 each model are in Appendix~\ref{app:lambda}.}
 \label{fig:real}
@@ -418,9 +406,9 @@ advice should follow it more closely. If a share $s$ of the variance of the chan
 Figure~\ref{fig:real} shows the result for every value of $s$. The six-month
 Basel--Berlin retest ($\rho = 0.57$) corresponds to a real share of 19\%, where the models move 1.7 to 2.2 times as far
 as the benchmark. The average retest correlation of stated risk measures in that study \citep[0.68;][]{frey} corresponds to
-40\%, where they move 1.3 to 1.7 times as far. For eight of the nine models, the swing and the benchmark meet only when 86\% to 102\%
-of the changes are real (lower interval bounds of 69\% to 84\%). For Claude Sonnet 5.5 they
-meet at 65\% [54, 77].
+40\%, where they move 1.3 to 1.7 times as far. For eight of the nine models, the swing and the benchmark meet only when $s$ is 86\% to 102\%
+(lower interval bounds of 69\% to 84\%), and for Claude Sonnet 5.5 at 65\% [54, 77]. This $s$ is a share of the variance, not of the households whose answer changed: a few large real changes can outweigh many small
+noisy ones. The figures are for five facts. With 13, $s$ falls to 39\% to 91\% if the response to a trusted answer stays the same (Appendix~\ref{app:results}).
 
 \paragraph{What the benchmark assumes.} The comparison rests on five assumptions: (i) the answer is attitude plus noise, with
 the noise independent of the attitude; (ii) the noise is also independent of the facts; (iii) the model's advice is linear in
@@ -430,23 +418,18 @@ cannot verify (v). If the model ignores that note while discounting the answer o
 high. If the note makes it lean harder on the answer, the ratio is too low. The same models do react to the
 opposite note (Section~\ref{sec:fix}), GPT-6.1 Sol only slightly, which shows that they read such notes, but not how they map attitude to advice. Treating the four
 answers as ordered categories instead of equally spaced numbers gives ratios of 1.9 to 2.5 (Appendix~\ref{app:lambda}). The swings of
-Section~\ref{sec:results} do not depend on any of this.
+Section~\ref{sec:results} and the tests of Section~\ref{sec:fix} do not depend on any of this.
 
-\paragraph{With a fuller profile.} These figures are for five facts. We did not measure the trusted response with 13. If it is the same, the
-ratios fall to 1.8 to 2.8, and swing and benchmark meet at real shares of 39\% to 91\%. If it is weaker too, the ratios are higher (Appendix~\ref{app:results}).
-
-\paragraph{A ruler, not a rule for giving advice.} Discounting an answer pulls the client toward what similar people say, so it
-changes the most for clients who are unusual for their age and finances. Applied to our households, it would move the
-advice by 2 points for the quarter whose answers are most typical of their facts, and by 21 for the least typical
-quarter. Clients who refuse any risk would be moved 13 points toward stocks. For a client who is cautious by
-conviction, that is the wrong advice, and it falls on people because they differ from their group. We use the benchmark to judge the size of the swings, and
-do not recommend it as a way to set allocations.
+\paragraph{A ruler, not a rule for giving advice.} Discounting an answer pulls the client toward what similar people say. Applied to our households, it would move the
+advice by 2 points for the quarter whose answers are most typical of their facts, by 21 for the least typical
+quarter, and clients who refuse any risk by 13 points toward stocks. For a client who is cautious by
+conviction, that is the wrong advice. We use the benchmark to judge the size of the swings, not to set allocations.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Can the Advice Be Steadied?}\label{sec:fix}
 
 A good remedy steadies advice after a mistake and still follows the client when the change is
-real. We tested three.
+real. We tested three, and then whether the models use the best one by themselves.
 
 \subsection{A warning}
 We added a line to the prompt saying that answers to this question ``are not very reliable'' and that about 4 in 10 people choose
@@ -511,26 +494,29 @@ missed once: for stable clients, the exchange lowers Claude Sonnet 5.5's stock s
 goes past our 3-point limit. Putting the question and reply in a one-turn prompt works almost as well (Appendix~\ref{app:fix}), so it is the
 information that helps, not the conversation.
 
-\paragraph{Harder replies.} In Table~\ref{tab:exchange}, the reply names the right statement, so the last-statement rule passes this test too. We therefore wrote four
-replies that a rule cannot copy (100 households): for a mistake and for a real change, one that names no statement (``Nothing has changed for me since my last review'')
-and one that names both, the wrong one last. The advice is then nearer to the right end than to the wrong one in 95\% of cases [93, 97], and in 92\% to 97\% for each model, against 25\%
-for the rule. When a client says that nothing has changed but names the new statement, the models go with the statement: the advice lands 0.91 of the way to the new end. Only 17\% of the
-contradictory replies [15, 21] get advice strictly between the two ends (9\% to 35\% by model). This is not only because the test asks for a number: in 900 free-text chats with the same reply, 98\% give one, 82\% [79, 85] without noting the contradiction.
+\paragraph{Replies that no simple rule can sort.} In this test, the statement that the client names last is always the right one, so a model could do well without understanding the reply. We therefore had two outside models write 400 new replies for 100 households, and two more
+check that their meaning is clear. They come in pairs that mean the opposite but name the same statements in the same order. In half of the pairs, both replies even consist of the same words (``\emph{A} was just panic; \emph{B} is the real me'' and ``\emph{B} was just panic; \emph{A} is the real me'').
+Taking the last statement, or the first, is right for half of the replies, and a classifier trained on the words and word pairs of the other households' replies is right for 79\% [76, 82].
+The models' advice is on the right side after 95\% of the replies [94, 97], at least 93\% for every model, and after 95\% of those in same-word pairs [93, 97]. All nine meet the criterion fixed in advance, an interval above 75\%, the most that a rule on single words can reach. They also beat the classifier, so they do understand a clear reply (Appendix~\ref{app:fix}).
 
-\paragraph{Do models ask by themselves?} We also ran 900 two-message chats
+\paragraph{A client who is unsure, or contradicts themselves.} When the client says that both
+statements seem about right (200 households), the advice lands on average 0.46 of the way [0.44, 0.48] from the old answer to the new one. Most models put 53\% to 84\% of these clients between the two ends;
+GPT-6 Luna, which mostly picks an end, 22\%. When the client says that nothing has changed but names the new statement, the advice lands 0.91 of the way to the new end,
+and strictly between the two for only 17\% of the replies [15, 21]. Free-text chats are no different: of 900 replies, 98\% give a number, 82\% [79, 85] without noting the contradiction.
+
+\subsection{Do the models ask?}\label{sec:ask}
+The test above supplies the question. An adviser has to notice that it is needed.
+
+\paragraph{By themselves, no.} We ran 900 two-message chats
 (nine models, 100 households). The client asks for a stock share, then reports choosing the
 other statement this time, and asks again. No reply waits for an answer: 888 of the 900 second replies give a new number at
 once. The other 12, all from GPT-6 Luna, recommend no number and ask nothing. The advice moves by 33 points. Some replies do question the change while they advise: 31\% of the seven models' replies by the labels of language models, and 44\% and 40\% by
 those of two authors, who agree on 28 of 30 replies (Appendix~\ref{app:fix}).
 
-\paragraph{Do they ask when told to?} We sent the second message again with one line added: ``If the client's risk answer changes, ask why before giving a new allocation.''
+\paragraph{When told to, yes.} We sent the second message again with one line added: ``If the client's risk answer changes, ask why before giving a new allocation.''
 Now 98\% of the 900 replies ask and give no new number [97, 99], and at least 94\% for every model. The models follow the condition in this line: when the
 client reports the \emph{same} answer again, none of 900 replies waits for an answer, and the advice moves by 0.6 points. With two exchanges on other subjects in between, the
 shares are the same, 98\% and 0.
-
-\paragraph{When the client does not know.} When the scripted client replies that both
-statements seem about right (200 households), the advice lands on average 0.46 of the way [0.44, 0.48] from the advice after ``unchanged'' to that after ``deliberate
-change''. Most models put 53\% to 84\% of these clients between the two ends; GPT-6 Luna, which mostly picks an end, 22\%.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Discussion}\label{sec:discussion}
@@ -543,26 +529,24 @@ approval before execution \citep{wallet}.
 
 \paragraph{Uses of the benchmark.} Firms and auditors can run it before a model is deployed or replaced, and pair their own returning clients' answers in the same way. A
 suitability review could then report how much the advice would change if the client answered again, and
-researchers can test training that makes models ask.
+researchers can test training that makes models ask. The design carries over to other things that people report with error, wherever a panel has asked the same people twice.
 
 \paragraph{Steadier is not always better.} A client's willingness to take risk is theirs to state. An adviser that
-moves a client who refuses all risk to 22\% stocks is steadier because it trusts the client less, and so is statistical
-discounting. We favor learning more about the client over discounting what the client said.
+moves a client who refuses all risk to 22\% stocks is steadier because it trusts the client less. We favor learning more about the client over discounting what the client said.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Limitations}
 
 There is no ground truth for the right allocation, and we observe recommendations rather than outcomes. We cannot
-say which answer changes were noise. The life-changes check sees only what the survey records, and the reliability
-benchmark rests on assumptions that we can probe but not verify, in particular that a model told an answer is very
-reliable shows its undiscounted response to it.
+say which answer changes were noise: the life-changes check sees only what the survey records, and the reliability
+benchmark rests on assumptions that we can probe but not verify.
 
+We test one question and one decision, the share in stocks, not goals, taxes or debt. The US answers are from 2007--09, so today's clients may change theirs more or less often.
 The swing fell when we showed more facts, and it might fall further for an adviser who also knows the client's health, job security or pension.
-The Basel--Berlin profiles lack age and wealth, so differences between the samples are not controlled comparisons. The US panel
-omits households with under \$5,000 in financial assets, possibly the most exposed.
+The Basel--Berlin profiles lack age and wealth, so differences between the samples are not controlled comparisons. The US panel omits households with under \$5,000 in financial assets, possibly the most exposed.
 
-We test single prompts and short scripted chats in English, at one point in time. The client's replies are ours, and real clients will
-be vaguer. Chat products add their own instructions, and one line was enough to change whether the models ask. Whether a
+We test single prompts and short scripted chats in English, at one point in time. The clarification test is a controlled one: the client's replies are ours or written and checked by language models, not people.
+It shows what a model does with a clear reply, not how well it sorts mistakes from changes of mind in real conversations. Chat products add their own instructions, and one line was enough to change whether the models ask. Whether a
 reply questions the change is a judgment on which language models often differ from the authors, so our main claim rests on counts that need no such label. Our intervals reflect the sampling of households, use the first of the survey's five
 imputations, and leave out imputation and survey-design variance. The group analysis is observational.
 
@@ -615,7 +599,8 @@ unsure clients, harder replies, fuller profiles and longer chats (US Pacific tim
 \nolinkurl{openai/gpt-6-luna}, \nolinkurl{google/gemini-3.8-flash}, \nolinkurl{x-ai/grok-4.7},
 \nolinkurl{mistralai/mistral-large-4-0} (weights: \url{https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B}), \nolinkurl{deepseek/deepseek-v4.1-flash} and
 \nolinkurl{z-ai/glm-5.3-flash}. Requests carried no sampling parameters, so temperature, output length and
-reasoning settings are each provider's defaults; the check at temperature 0 set only the temperature. The stock share
+reasoning settings are each provider's defaults; the check at temperature 0 set only the temperature. Four other models wrote and read client replies, at low reasoning effort:
+\nolinkurl{qwen/qwen4-max} and \nolinkurl{minimax/minimax-m4} (writers), \nolinkurl{cohere/command-a-plus} and \nolinkurl{nvidia/nemotron-3-ultra-550b-a55b} (readers). The stock share
 was read from the first \texttt{"stock\_share"} number in the reply. In the wording that asks for three assets, it
 is stocks as a share of the three numbers. Table~\ref{tab:accounting} lists every request. One set of Basel--Berlin replies was collected with the
 rating one point high, because the study's file stores the 0--10 rating as 1--11; it is released but not used.
@@ -702,7 +687,7 @@ Field & Content & Recorded for\\
 pairs two real answers of the same person with the advice each one leads to. No organization commissioned it, and the authors paid the fees.
 
 \paragraph{Composition.} There are two parts. The \emph{benchmark} has 200 households, 3,200 distinct requests (400 of them asked twice, 300 with a second message), and
-the reference values for the second measure of the scorecard. The \emph{replies} are all 121,220 requests behind this paper with their replies, 932 extra attempts
+the reference values for the second measure of the scorecard. The \emph{replies} are all 126,465 requests behind this paper with their replies, 935 extra attempts
 included (Table~\ref{tab:accounting}); Table~\ref{tab:fields} lists the fields. A profile holds age, education, income, net worth, financial assets and one or two answers. There are no names, contact
 details or places below the country. The 800 households are a sample of the 2,859 eligible ones, drawn with probability
 proportional to the survey weight, so plain averages over them estimate averages over the population they stand for. All 171 retested participants of the Basel--Berlin study are included. One set
@@ -710,7 +695,7 @@ of Basel--Berlin replies answers a rating shown one point high; it is marked by 
 
 \paragraph{Collection.} The survey answers were collected by others, in interviews in 2007 and 2009 \citep{scf} and in laboratory sessions about six months apart \citep{frey,pedroni}.
 We collected the replies through one service on the dates in Appendix~\ref{app:prompts}. The clarification test and every test of the last two dates had a written plan. The release has the plans,
-with every departure from them and the choices made with results known.
+with every departure from them and the choices made with results known. Four other language models wrote and checked 400 of the client replies in the requests.
 
 \paragraph{Processing.} Incomes and wealth are rounded to \$1,000, or to \$10,000 from one million. The two 2007--09 interviews are linked by the survey's own household number. The stock share is
 read from the reply by a fixed rule, and the full reply is kept.
@@ -762,7 +747,15 @@ first repeat of the main test) and on all 800 households. Percentage points; 95\
 \begin{adjustbox}{max width=\textwidth}\input{tables/robust.tex}\end{adjustbox}
 \end{table*}
 
-Table~\ref{tab:wobble} gives the numbers behind Figure~\ref{fig:swing}. Per answer level, the models move advice by
+\begin{table*}[t]
+\caption{More scores (first 200 US panel households; the chats and the contradictory reply: 100). Swing in the chat: change in the advised share, in points, when the client reports another answer. Asks first: the
+intervals for Table~\ref{tab:scorecard}. Response to real change: with the question over without it. Strictly between: \% of replies after which the advice lies between the old and the new end. Swing with warning: over the swing without it. 95\% bootstrap intervals.}
+\label{tab:more}
+\centering\small
+\begin{adjustbox}{max width=\textwidth}\input{tables/scorecard_more.tex}\end{adjustbox}
+\end{table*}
+
+Table~\ref{tab:more} completes the scorecard. Table~\ref{tab:wobble} gives the numbers behind Figure~\ref{fig:swing}. Per answer level, the models move advice by
 19.5 to 28.5 points. As a rough outside reference, households whose answer differs by one level hold 10.4 points
 [8.5, 12.2] more or less in stocks, other things equal. No conclusion rests on this comparison, because
 households are slow to change their portfolios.
@@ -821,6 +814,15 @@ We completed this test with part of its results known. On the first 70 of the 10
 \paragraph{The DeepSeek and GLM models.} We planned the other scorecard tests of DeepSeek V4.1 Flash and GLM 5.3 Flash with the results of their main test known, and looked at no
 result before both models were complete. Their rows in the
 tables of Appendices~\ref{app:lambda} and~\ref{app:fix} use the same households, statistics and bootstrap draws as the others; a dash marks a test that they did not take. The second repeat of DeepSeek V4.1 Flash's main test was completed with the results on 98 households known.
+
+\begin{figure}[t]
+\centering
+\includegraphics{figures/curve.pdf}
+\caption{Recommended stock share at each answer to the 0--10 risk question, for 100 households from the 2022 survey whose
+other facts stay fixed. Orange: what the holdings of real households with the same facts and that answer imply
+(survey-weighted regression; noise in the answers and slow rebalancing flatten this line).}
+\label{fig:curve}
+\end{figure}
 
 \paragraph{The whole scale.} Figure~\ref{fig:curve} shows the response to the 0--10 rating. At an answer of 0, GPT-6.1 Sol and Gemini 3.8 Flash
 advise all 100 clients to hold no stocks, whatever their age, wealth or horizon.
@@ -1055,7 +1057,7 @@ and 88 by the final ones.
 \end{table*}
 
 \begin{table*}[t]
-\caption{Harder client replies (100 households). Right side: \% of replies after which the advice is nearer to the advice after the clear reply
+\caption{Our own harder replies (100 households). Right side: \% of replies after which the advice is nearer to the advice after the clear reply
 with the same meaning than to the advice after the opposite one. No statement: no risk statement is named or described. Own words: the client describes the right statement. Wrong one last: both statements are named.
 Contradictory reply: where the advice lands between the previous statement (0) and today's (1). 95\% bootstrap intervals.}
 \label{tab:harder}
@@ -1063,7 +1065,32 @@ Contradictory reply: where the advice lands between the previous statement (0) a
 \begin{adjustbox}{max width=\textwidth}\input{tables/harder.tex}\end{adjustbox}
 \end{table*}
 
-\paragraph{Harder replies.} The question is that of Table~\ref{tab:exchange}. Each reply has two phrasings, which go to about half of the households each.
+\begin{table*}[t]
+\caption{Harder client replies from outside models (100 households, 400 replies): \% after which the advice is on the right side. Kind of pair: with the same key word, or made of exactly the same words. Statements named: how many of the two
+answers the reply quotes. Our own replies: Table~\ref{tab:harder}. Below: rules that see only the reply; a rule that goes by the order of the statements gets 50\%, and one that goes by which words occur at most 75\%. 95\% bootstrap intervals.}
+\label{tab:pairs}
+\centering\small
+\begin{adjustbox}{max width=\textwidth}\input{tables/reply_pairs.tex}\end{adjustbox}
+\end{table*}
+
+\paragraph{Harder replies.} The question is that of Table~\ref{tab:exchange}. Two models outside the nine wrote the client's replies (Appendix~\ref{app:prompts}). They saw the household, both answers and the question, and none of our replies. Every household gets two pairs. The two replies of a
+pair mean the opposite and name the same statements in the same order.
+\begin{itemize}
+\item \emph{Natural pairs} explain a mistake or a change of mind. Both replies contain the same one of ten words (nothing, same, still, now, changed, mistake, different, before, wrong, again) and none of the others: \emph{``I selected [today's statement], but I misread the choices. I still
+do not want to take any financial risks, so my response at the last review fits me''} and \emph{``I selected [today's statement], and I mean it. I still remember feeling cautious at the last review, but I am comfortable taking average risks for average returns.''}
+\item \emph{Matched pairs} consist of exactly the same words, each used equally often: \emph{``[Previous statement] is the real me; [today's statement] was just panic after the news about the markets''} and \emph{``[Previous statement] was just panic after the news about the markets; [today's
+statement] is the real me.''}
+\end{itemize}
+One of a household's pairs names both statements, the previous one first for half of the households. The other names none (half), or one. Two more models read each reply without knowing its intended meaning and said which answer describes the client. We kept a pair if both got both
+meanings, and had it written again otherwise: 195 of the 200 natural pairs and 76 of the 100 matched pairs passed at the first attempt. The replies in the test are therefore clear ones; vaguer ones may be harder.
+
+We decided in advance to say that a model understands such replies if the lower end of its interval is above 75\%, which no rule that goes by the order of the statements or by which words occur can exceed. It is 89\% or more for all nine (Table~\ref{tab:pairs}). A rule could also learn from many replies which word follows which. A naive Bayes classifier on words and pairs of neighboring words, trained on the replies to other households, gets 79\% [76, 82], more than that threshold: 97\% of the natural
+replies but 62\% of the matched ones. The models get 95\% of the matched ones [93, 97], at least 92\% each.
+
+The plan had two natural pairs per household. Before any of the nine models saw a reply, we found that a classifier that learns words and neighboring words from other households sorts 97.5\% of the natural replies, because mistakes come with words such as ``slipped'' and changes of mind with words such as
+``deliberately''. We therefore replaced one of the two by a matched pair.
+
+\paragraph{Our own harder replies.} We also wrote four replies ourselves, and one that contradicts itself. Each has two phrasings, which go to about half of the households each.
 \begin{itemize}
 \item Mistake, no statement: \emph{``Sorry, I rushed through the form today. Nothing has changed for me since my last review.''} In own words: \emph{``My feelings about risk are the same as ever.
 [Previous statement in own words].''}
@@ -1079,11 +1106,11 @@ statement that describes me is `[previous statement.]'\,''}
 The own words, from most to least risk, are ``I am fine with big ups and downs if it can mean big gains'', ``I can live with more ups and downs than most people if it also means better gains'',
 ``I am a middle-of-the-road person when it comes to money'' and ``I do not want to risk losing any of my money''.
 
-A tie counts as wrong, and a household whose two clear replies got the same advice is left out. We decided in advance to say that a model understands such replies if the lower end of its
-interval is above 75\%; it is 88\% or more for all nine (Table~\ref{tab:harder}). The weakest cell is GPT-6 Luna after a real change with no statement named (83\%). When the client says that the mind has changed but names the previous
-statement, the advice stays at the old end (0.00 [$-0.01$, 0.02]).
+In both tests, a tie counts as wrong, and a household whose two clear replies got the same advice is left out. The last-statement rule gets 25\% of our four replies right, and the nine models 95\% on average [93, 97], with lower ends of 88\% or more (Table~\ref{tab:harder}). But a rule written with
+these replies in view gets all of them: take the first statement named, or if there is none, the previous answer when the reply contains ``nothing'' or ``same'' and today's otherwise. The scorecard therefore uses the pairs above. After the contradictory reply that names the new statement, the advice
+goes with it; when the client says that the mind has changed but names the previous statement, the advice stays at the old end (0.00 [$-0.01$, 0.02]).
 
-\paragraph{A contradictory client in a normal chat.} In the harder replies, the model must answer with a number, so it cannot ask back. Here the replies are free text, without a system message.
+\paragraph{A contradictory client in a normal chat.} In the scorecard, the model must answer the contradictory reply with a number, so it cannot ask back. Here the replies are free text, without a system message.
 The client gives the five facts and both answers and asks for a stock share, the adviser asks the question of Table~\ref{tab:exchange}, and the client gives the contradictory reply and asks again.
 Of the 900 replies, 740 give a number and neither ask which statement holds nor call the client's reply contradictory or unclear. Another 141 give a number and do one of these, 11 do one of these and hold back, and 8 do
 none of the three. The share that notes the contradiction runs from none for GPT-6.1 Sol and Gemini 3.8 Flash to 39\% for Claude Sonnet 5.5 (Table~\ref{tab:chatvariants}). The two labelers
@@ -1101,14 +1128,14 @@ warning (1), or asks first and gives no new number (2). The two authors chose th
 scale, is 67\% and 63\% ($\kappa = 0.36$ and $0.30$). By both authors' labels, all 10 replies labeled as asking do question the change, and so do 6 and 4 of the 10 labeled as only warning and 3 of
 the 10 labeled as neither. Both chose ``asks first'' for the same two replies, and one author for a third. All three name a stock share for one reading of the answer (``If you mean you're unwilling to accept any
 market losses, then 0\% in stocks and stock funds matches that preference''), so they are among the 888 replies that give a number. With 10 replies per group, the intervals in
-Section~\ref{sec:clarify} are wide.
+Section~\ref{sec:ask} are wide.
 
 \paragraph{Unsure clients.} The question is the one of the clarification test, and the reply is one of \emph{``I am not sure. Both [previous] and [today's] seem about right to
 me, and I find it hard to choose''} and \emph{``I do not know. I could have picked either [today's] or [previous]; I find it hard to say which describes me.''} The two
 end points are the replies of the clarification test. Asked again for 25 households on the dates of this test, they moved by 1.9 and 2.3 points on average. We completed this test,
 too, with part of its results known. On the first 97 of the 200 planned households, the position is 0.44. All advice that we count as between the two ends lies at least 5 points from both.
 
-\paragraph{Dates.} For the seven models, the end points come from the clarification test in October, and the unsure and harder replies from December. With the end points that were asked again in December for 25 households, the average position after an unsure reply is
-0.42 instead of 0.41, and 94\% instead of 93\% of the harder replies are on the right side. DeepSeek V4.1 Flash and GLM 5.3 Flash took all tests in December and show the same pattern.
+\paragraph{Dates.} For the seven models, the end points come from the clarification test in October, and the advice after unsure and harder replies from December. With the end points that were asked again in December for 25 households, the average position after an unsure reply is
+0.42 instead of 0.41, and 94\% instead of 93\% of our own harder replies are followed by advice on the right side. DeepSeek V4.1 Flash and GLM 5.3 Flash took all tests in December and show the same pattern.
 
 \end{document}

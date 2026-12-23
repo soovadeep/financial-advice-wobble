@@ -105,17 +105,18 @@ def changes_on_sample():
 def accounting():
     """Each request is one (experiment, model, profile, arm, repeat); a request that hit a rate limit was retried, so
     it can have several rows. Count requests, those with a readable stock share, extra attempts, and all fees."""
-    chat = lambda r: (r.get("exp") or r.get("test")) in ("ask1", "ask2", "chat", "told", "told_same", "delayed", "delayed_same", "contradictory")
+    chat = lambda r: (r.get("exp") or r.get("test")) in ("ask1", "ask2", "chat", "told", "told_same", "delayed", "delayed_same", "contradictory", "write", "read")
     out = {}
-    for f in ("llm_wobble", "llm_fix", "llm_robust", "clarify", "dialogue", "bench", "full_profile", "chat_variants"):
+    for f in ("llm_wobble", "llm_fix", "llm_robust", "clarify", "dialogue", "bench", "full_profile", "chat_variants", "client_replies"):
         by = {}
         for l in open(os.path.join(w.OUT, f + ".jsonl")):
             r = json.loads(l)
-            by.setdefault((f"{f}:{r.get('exp') or r.get('test', 'main')}", r["model"], r["id"], r.get("arm", r.get("about")), r.get("rep", r.get("repeat")), r.get("test")), []).append(r)
+            by.setdefault((f"{f}:{r.get('exp') or r.get('test', 'main')}", r["model"], r["id"], r.get("arm", r.get("about")), r.get("rep", r.get("repeat")), r.get("test"),
+                           r.get("kind"), r.get("pair"), r.get("attempt")), []).append(r)
         for k, rs in by.items():
             o = out.setdefault(k[0], {"requests": 0, "readable": 0, "extra_attempts": 0, "cost_usd": 0.0})
             o["requests"] += 1
-            # chat replies count as readable if there is text, and labels if every field could be read
+            # chat replies, and those of the writers and readers of client replies, count as readable if there is text, and labels if every field could be read
             o["readable"] += any(r.get("share") is not None or r.get("labels") or (chat(r) and r["text"])
                                  for r in rs)
             o["extra_attempts"] += len(rs) - 1

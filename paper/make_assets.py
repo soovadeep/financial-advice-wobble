@@ -184,7 +184,8 @@ def accounting_table(rc):
             ("The same two models, warning, reliable-answer note, clarification test and unsure client (first 200 households)",
              ["bench:note", "bench:reliable", "bench:clarify", "bench:unsure"]),
             ("The same two models, chats (first 100 households, two replies) and their labels", ["bench:chat", "bench:label"]),
-            ("Harder client replies, all nine models (first 100 households, five replies)", ["bench:harder"]),
+            ("Harder client replies, written and read by four other models", ["client_replies:write", "client_replies:read"]),
+            ("Harder client replies, all nine models (first 100 households, four of those replies and five of our own)", ["bench:harder"]),
             ("Chats in which the model is told to ask, all nine models (first 100 households, second reply) and their labels",
              ["bench:told", "bench:told_label"]),
             ("The same with a client whose answer has not changed, and their labels", ["bench:told_same", "bench:told_same_label"]),
@@ -482,6 +483,24 @@ def harder_table(hd):
           "names new & names old \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
+def reply_pairs_table(rp, sc):
+    """Client replies that other models wrote in pairs, by kind, for the models and for rules without understanding (reply_pairs.py). The scores
+    over all replies carry the intervals of the scorecard."""
+    cols = ["right_natural", "right_matched", "right_B", "right_C", "right_names_both", "right_names_one", "right_names_none"]
+    rules = {"last_statement": "Last statement", "first_statement": "First statement", "first_statement_or_word": "First statement, else ``nothing'' or ``same''",
+             "words_learned_from_other_households": "Words, learned from other households", "words_and_word_pairs_learned_from_other_households": "The same with neighboring words",
+             "words_learned_from_own_replies": "Words, learned from our own replies", "words_and_word_pairs_learned_from_own_replies": "The same with neighboring words"}
+
+    def row(o, label, total=None):
+        own = f"{100 * o['right_own_replies']['est']:.0f}" if "right_own_replies" in o else "--"
+        return f"{label} & {pct(total or o['right'])} & " + " & ".join(pct(o[k]) if k in cols[:2] else f"{100 * o[k]['est']:.0f}" for k in cols) + f" & {own} \\\\"
+    rows = [row(rp["models"][m], ALL[m], sc[m]["harder"]) for m in ALL] + ["\\midrule\n" + row(rp["models"]["mean of models"], "Mean of the nine"), "\\midrule"]
+    rows += [row(rp["rules"][k], label) for k, label in rules.items()]
+    write("reply_pairs.tex", "\\begin{tabular}{lcccrrrrrr}\n\\toprule\n & & \\multicolumn{2}{c}{Kind of pair} & \\multicolumn{2}{c}{Answer that holds} & \\multicolumn{3}{c}{Statements named} & Our own \\\\\n"
+          "\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-9}\n & All & natural & matched & previous & today's & both & one & none & replies \\\\\n\\midrule\n"
+          + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+
+
 def full_profile_table(fp):
     """The swing with thirteen facts instead of five (full_profile.py)."""
     def row(m, label):
@@ -568,6 +587,7 @@ def main():
     sc = load("scorecard.json")
     scorecard_table(sc)
     harder_table(load("harder.json"))
+    reply_pairs_table(load("reply_pairs.json"), sc)
     full_profile_table(load("full_profile.json"))
     chat_variants_table(load("chat_variants.json"))
     who_table(who, extra)

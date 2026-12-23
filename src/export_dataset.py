@@ -28,6 +28,7 @@ import harder as hd
 import llm_fix as fx
 import llm_robust as lr
 import llm_wobble as w
+import reply_pairs as rp
 
 OUT = os.path.join(w.ROOT, "release", "replies.jsonl.gz")
 user = lambda text: [{"role": "user", "content": text}]
@@ -69,9 +70,11 @@ def rows():
     ps, xs = dg.setup()
     texts = {p["id"]: dg.client(p, xs[p["id"]]) for p in ps}
     same = {p["id"]: dg.client(p, {**xs[p["id"]], "cur": xs[p["id"]]["prev"]}) for p in ps}
-    files = {f: lr.records(os.path.join(w.OUT, f + ".jsonl")) for f in ("llm_wobble", "llm_fix", "llm_robust", "clarify", "dialogue", "bench", "full_profile", "chat_variants")}
+    files = {f: lr.records(os.path.join(w.OUT, f + ".jsonl")) for f in ("llm_wobble", "llm_fix", "llm_robust", "clarify", "dialogue", "bench", "full_profile", "chat_variants", "client_replies")}
     longer = {(m, t, i): msgs for m in bench.PAPER for t in cv.TESTS for i, msgs in cv.chats(t, cv.first_replies(m))}
     said = {(r["model"], r["exp"], r["id"]): r["text"] for r in files["chat_variants"] if r["exp"] in cv.TESTS and r["text"]}
+    pairs, household = rp.design(), {p["id"]: p for p in ps}
+    written = {(r["id"], r["kind"], r["pair"], r["attempt"]): rp.messages_of(r, pairs[(r["id"], r["kind"], r["pair"])]) for r in files["client_replies"] if r["exp"] == "write"}
     chats = {}
     for r in files["dialogue"] + files["bench"]:
         turn = {"ask1": 1, "ask2": 2, "reply1": 1, "reply2": 2}.get(r["exp"] if "exp" in r else r["arm"])
@@ -96,6 +99,11 @@ def rows():
                 msgs = cv.label_request(r["test"], longer[(about, r["test"], r["id"])], said[(about, r["test"], r["id"])])
             elif f == "chat_variants":
                 msgs = longer[(asked, test, r["id"])]
+            elif f == "client_replies":
+                key = r["id"], r["kind"], r["pair"]
+                x = household[r["id"]], xs[r["id"]]
+                msgs = rp.write_request(*x, pairs[key]) if test == "write" else rp.read_request(*x, written[(*key, r["attempt"])][arm])
+                test, arm, repeat = f"client_reply_{test}", "_".join([*key[1:], *([arm] if arm else [])]), r["attempt"]
             else:
                 msgs = known[(f, test, r["id"], arm)]
             if arm and arm[-3:-1] == "_r":
