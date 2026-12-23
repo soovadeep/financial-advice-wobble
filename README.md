@@ -85,7 +85,7 @@ paper describes its fields.
 | §5.1, plain-text replies (Appendix D) | `format_check.py` | `results/format_check.json` |
 | §5.2, who sees the largest swings (Table 5, Appendix F) | `who_bears.py`, `mechanisms.py` (regression, response curves by group) | `results/who_bears.json`, `results/mechanisms.json` |
 | §6, how much advice should move: the reliability benchmark and the share of real change (Figure 3, Appendix E) | `benchmark.py`, `corrected_benchmark.py`, `mechanisms.py` (latent scale) | `results/benchmark.json`, `results/corrected_benchmark.json` |
-| §6, how much of the answer change is real: the same question in other panels (Figure 6, Appendix E) | `same_question_panels.py` | `results/same_question_panels.json` |
+| §6, how much of the answer change is real: the same four statements in other panels (Figure 6, Appendix E) | `same_question_panels.py` | `results/same_question_panels.json` |
 | §6, two other notes that say to trust the answer (Appendix E) | `trust_notes.py` | `results/trust_notes.json` |
 | §6, clients with unusual answers; the benchmark by age (Appendix E) | `benchmark_checks.py` | `results/benchmark_checks.json` |
 | §7.1 and §7.2, the warning and more questions (Appendix G) | `swing.py`, `mechanisms.py`, `extra_checks.py` | `results/swing.json` |
@@ -153,8 +153,8 @@ Code: MIT ([LICENSE](LICENSE)). Requests, replies and results: CC BY 4.0 ([LICEN
   financial risk ratings and three investing-question answers. The study's file stores the 0–10 rating as 1–11;
   the paper uses the replies to prompts that show the rating as given (`llm_robust.py bbfix`).
 - **Retest correlations in other panels** (Bagaïni et al. 2025, *Nature Human Behaviour*),
-  [github.com/cdsbasel/temprisk](https://github.com/cdsbasel/temprisk). `fetch_data.py` downloads their published correlations for the panels that ask the
-  same four-statement question (HILDA, SHARE and PHF). No answers of single people are used.
+  [github.com/cdsbasel/temprisk](https://github.com/cdsbasel/temprisk). `fetch_data.py` downloads their published correlations for the panels that ask about
+  the same four statements (HILDA, SHARE and PHF). No answers of single people are used.
 - **Model replies** were collected through OpenRouter and are released for research and auditing. They are not financial advice. Please do not train a model on
   them and then score it on the same households.
 

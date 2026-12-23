@@ -11,7 +11,8 @@ For each model, on the households with every reply readable (plain prompt, first
   slope_*       slope of the fitted advice rule on the answer (benchmark.fit_rule)
   ratio_*       that slope over the slope with the first note
   excess_*      the swing over the benchmark swing if all answer changes are noise
-  excess29_*    the same if 29% of the variance of the changes is real (same_question_panels.py)
+  excess29_*    the same if 29% of the variance of the changes is real, the share that would follow if the US answers were as reliable as the
+                Australian ones (same_question_panels.py)
   real_share_*  the real share at which the swing equals the benchmark swing
   mean_*        mean advice
 Intervals: 2,000 bootstrap draws of households, each with the draw of rho and R2 that bench.py uses; the same draws for all notes and models.
@@ -62,7 +63,7 @@ def main():
     with open(os.path.join(bench.BENCH, "reference.json")) as f:
         ref = json.load(f)
     with open(os.path.join(w.ROOT, "results", "same_question_panels.json")) as f:
-        panel_share = json.load(f)["us"]["real_share_at_most"]
+        panel_share = json.load(f)["us"]["real_share_if_as_reliable"]["est"]
     ids, Z = [h["id"] for h in hh], np.array([h["rule_facts"] for h in hh])
     x1, x2 = (np.array([h[k] for h in hh], float) for k in ("answer_2007", "answer_2009"))
     draws = np.random.default_rng(2083).integers(0, N, (B, N))

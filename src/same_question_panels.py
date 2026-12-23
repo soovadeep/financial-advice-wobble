@@ -1,4 +1,4 @@
-"""How much of the change in answers is real? The same four-statement question in panels that ask it again and again.
+"""How much of the change in answers is real? A question with the same four statements in panels that ask it again and again.
 
 Response error does not grow with the time between two interviews; real change does. So the correlation of a person's
 answers, followed back to a gap of zero, is the reliability of the answer without real change, and what the correlation
@@ -11,11 +11,18 @@ a year looks like response error here.
 
 Data: retest correlations by pair of waves that Bagaini et al. (2025, Nature Human Behaviour) computed and published
 (github.com/cdsbasel/temprisk, commit in fetch_data.py):
-  HILDA   Australia, 18 waves between 2001 and 2021, all adults: 153 pairs of waves, 1 to 20 years apart (the main estimate)
+  HILDA   Australia, 18 waves between 2001 and 2021: 153 pairs of waves, 1 to 20 years apart (the main estimate). Each correlation
+          uses everyone aged 18 to 90 who answered in both waves, unweighted; people who never have spare cash are left out
   SHARE   Europe, people aged 50 and over: countries with at least 100 people about two and about six years apart
   PHF     Germany, three waves, 3 and 6 years apart
 The curve is theirs too: r(t) = rel (change (stab^t - 1) + 1), here fitted by least squares weighted by the number of
-people. Intervals: jackknife over waves, because the pairs share people and waves.
+people. Intervals: jackknife over waves, because the pairs share people and waves; the whole fit is repeated without each wave.
+`other_choices` repeats the estimate with rank correlations, intraclass correlations, shorter gaps, and a term for the calendar year or
+for the share of people who did not answer again.
+
+The US share is not estimated. The script gives the share that would follow if the US answers were as reliable as the Australian ones and
+all of the remaining difference were real change. Its interval combines the draws of the US retest correlation (benchmark/reference.json)
+with a normal draw of r(0).
 
 Run: python3 src/same_question_panels.py   (writes results/same_question_panels.json)
 """
@@ -29,7 +36,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOLDER = os.path.join(ROOT, "data", "temprisk")
 OUT = os.path.join(ROOT, "results", "same_question_panels.json")
-QUESTION = "RISK_FIN_ORD4A"  # which statement comes closest to the financial risk you are willing to take: none, average, above average, substantial
+QUESTION = "RISK_FIN_ORD4A"  # which statement comes closest to the financial risk you are willing to take with your spare cash: none, average, above average, substantial
 MIN_N = 100
 
 
@@ -37,22 +44,25 @@ def pairs(name):
     """One row per pair of waves for one panel and country: all ages and genders together."""
     with open(os.path.join(FOLDER, f"{name}_retest_data.csv"), newline="") as f:
         rows = {(r["wave_id_t1"], r["wave_id_t2"]): dict(waves=(r["wave_id_t1"], r["wave_id_t2"]), years=(int(r["wave_year_t1"]), int(r["wave_year_t2"])),
-                                                         gap=float(r["time_diff_mean"]), r=float(r["cor_pearson"]), n=int(r["n"]))
+                                                         gap=float(r["time_diff_mean"]), r=float(r["cor_pearson"]), n=int(r["n"]), rank=float(r["cor_spearman"]), icc=float(r["icc2_1"]),
+                                                         missing=float(r["attrition_rate"]))
                 for r in csv.DictReader(f) if r["varcode"] == QUESTION and r["gender_group"] == "all" and r["age_group"] == "10-90"}
     return [p for p in rows.values() if p["n"] >= MIN_N]
 
 
-def curve(rows):
-    """r(t) = a + b s^t with the smallest weighted squared error, over a grid of s; returns r(0), r(2) and (a, b, s)."""
-    t, r, n = (np.array([p[k] for p in rows], float) for k in ("gap", "r", "n"))
+def curve(rows, key="r", term=None):
+    """r(t) = a + b s^t with the smallest weighted squared error, over a grid of s; returns r(0), r(2) and (a, b, s). `term` adds one
+    more variable, a function of the pair, held at its mean."""
+    t, r, n = (np.array([p[k] for p in rows], float) for k in ("gap", key, "n"))
+    more = [] if term is None else [np.array([term(p) for p in rows], float)]
     best = None
     for s in np.linspace(0.3, 0.995, 140):
-        X = np.column_stack([np.ones_like(t), s ** t]) * np.sqrt(n)[:, None]
+        X = np.column_stack([np.ones_like(t), s ** t, *(x - x.mean() for x in more)]) * np.sqrt(n)[:, None]
         c = np.linalg.lstsq(X, r * np.sqrt(n), rcond=None)[0]
         loss = float(((X @ c - r * np.sqrt(n)) ** 2).sum())
         if best is None or loss < best[0]:
             best = loss, s, *c
-    _, s, a, b = best
+    _, s, a, b, *_ = best
     return a + b, a + b * s ** 2, (a, b, s)
 
 
@@ -87,6 +97,12 @@ def main():
         "real_share_from_line": {str(m): float(real_share(*line(H, m))) for m in (3.5, 5.5)},
         "two_years_by_start": {f"{a}-{b}": p["r"] for p in H for a, b in [p["years"]] if b - a == 2}}}
 
+    A = out["australia"]
+    A["other_choices"] = {k: float(real_share(*v[:2])) for k, v in {
+        "rank correlation": curve(H, "rank"), "intraclass correlation": curve(H, "icc"), "gaps up to 10 years": curve([p for p in H if p["gap"] < 10.5]),
+        "with the calendar year": curve(H, term=lambda p: sum(p["years"]) / 2), "with the share not answering again": curve(H, term=lambda p: p["missing"])}.items()}
+    A["not_answering_again"] = {str(g): [f(p["missing"] for p in H if round(p["gap"]) == g) for f in (min, max)] for g in (1, 2, 10, 20)}
+
     # the US panel: all of the difference from the Australian correlation counted as real change
     with open(os.path.join(ROOT, "benchmark", "reference.json")) as f:
         us = json.load(f)
@@ -95,8 +111,9 @@ def main():
     rho, R2 = us["rho"], us["R2"]
     models = [m for m in score if "real_share" in score[m] and "/" in m]
     ratio = lambda m, s: score[m]["excess"]["est"] * (rho - R2) / (1 - (1 - s) * (1 - rho) - R2)
-    out["us"] = {"rho": rho, "real_share_at_most": float(real_share(r0, rho))}
-    for k, s in (("at_australian_share", share), ("at_us_share", out["us"]["real_share_at_most"])):
+    draws = real_share(np.random.default_rng(2084).normal(r0, se[0], len(us["rho_draws"])), np.array(us["rho_draws"]))
+    out["us"] = {"rho": rho, "real_share_if_as_reliable": {"est": float(real_share(r0, rho)), "ci95": [float(q) for q in np.percentile(draws, (2.5, 97.5))]}}
+    for k, s in (("at_australian_share", share), ("at_us_share", out["us"]["real_share_if_as_reliable"]["est"])):
         v = [ratio(m, s) for m in models]
         out["us"]["observed_over_benchmark_" + k] = {"min": min(v), "max": max(v), "n_models": len(v)}
     # the reliability at which each model's swing equals the benchmark's
@@ -116,7 +133,7 @@ def main():
     at = lambda t: two + slope * (t - g2)
     out["europe_50_plus"] = {"countries": europe, "two": two, "six": six, "real_share_from_line": float(real_share(at(0), at(2)))}
     G = pairs("PHF")
-    out["germany"] = {"pairs": [{**p, "waves": list(p["waves"]), "years": list(p["years"])} for p in G], "real_share_from_line": float(real_share(*line(G, 99)))}
+    out["germany"] = {"pairs": [{"years": list(p["years"]), "gap": p["gap"], "r": p["r"], "n": p["n"]} for p in G], "real_share_from_line": float(real_share(*line(G, 99)))}
     with open(OUT, "w") as f:
         json.dump(out, f, indent=1)
     print(json.dumps(out, indent=1))

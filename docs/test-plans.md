@@ -299,7 +299,7 @@ and 0.97 in the end, and P2 holds for all nine models with both notes at both po
 ## Decided with results known
 
 - `life_changes.py` (life changes and answer changes, retest correlation by age) and `benchmark_checks.py` (the benchmark by age, clients with unusual answers).
-- `same_question_panels.py` (how much of the change in answers is real, from the same question in other panels): the choice of the panels, of the curve and of the comparison with the US panel.
+- `same_question_panels.py` (how much of the change in answers is real, from the same question in other panels): the choice of the panels, of the curve, of the comparison with the US panel and of the other ways to estimate the share (`other_choices`). The plan of the two other notes calls 29% the most that the Australian panel suggests for the US. It is that only if the US answers are as reliable as the Australian ones; the US share itself is unknown.
 - *Retention by direction of the change* in the clarification test, toward more risk and toward less.
 - *Changed answers only.* The reliability-adjusted excess counts only the movement that comes with a changed answer, because a household that repeats its answer gets the same prompt twice and moves only by sampling noise. The figures with all movement are next to it.
 - *Two entries of the scorecard:* the share of unsure clients whose advice lies between the two ends, and the row of the rule that copies the last statement.

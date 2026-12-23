@@ -7,7 +7,7 @@
   Basel-Berlin Risk Study (Frey et al. 2017, OSF osf.io/rce7g, CC-BY 4.0): questionnaire scores and raw
     answers of the main session and of the Berlin and Basel retests.
   Retest correlations of risk questions in other panels (Bagaini et al. 2025, github.com/cdsbasel/temprisk): the files of
-    the panels that ask the same four-statement question (HILDA, PHF, SHARE), for same_question_panels.py.
+    the panels that ask about the same four statements (HILDA, PHF, SHARE), for same_question_panels.py.
 
 All Federal Reserve files are public domain. Files already present are skipped. The Federal Reserve
 site refuses Python's default user agent, so downloads here send a plain browser one.
