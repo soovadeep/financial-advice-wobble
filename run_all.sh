@@ -11,6 +11,8 @@ for s in scf_panel_retest rating_retest life_changes swing benchmark who_bears m
 done
 echo "== src/bench.py score"
 python3 src/bench.py score > /dev/null
+echo "== src/harder.py"
+python3 src/harder.py > /dev/null
 echo "== src/llm_robust.py analyze"
 python3 src/llm_robust.py analyze > /dev/null
 echo "== paper/make_assets.py"

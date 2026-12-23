@@ -150,15 +150,17 @@ def run(model, out, cap, workers, tests):
         key = dict(test=r["test"], id=r["id"], repeat=k)
         if r["test"] not in CHATS:
             return to.send(model, r["messages"], arm=r["arm"], **key)
-        first = got.get(("chat", r["id"], "reply1", 1)) or {}  # `told` continues the same chat, so it needs the first reply of `chat`
+        first = got.get(("chat", r["id"], "reply1", 1)) or {}
         if r["test"] == "chat" and not first:
             first = to.send(model, r["messages"], arm="reply1", **key)
+            got[("chat", r["id"], "reply1", 1)] = first
         first = first.get("text")
         if first:
             to.send(model, r["messages"] + [{"role": "assistant", "content": first}, {"role": "user", "content": r["second_message"]}],
                     arm="reply2", **key)
 
-    to.map(one, todo, workers)
+    to.map(one, [j for j in todo if j[0]["test"] != "told"], workers)
+    to.map(one, [j for j in todo if j[0]["test"] == "told"], workers)  # these continue the chats, so they need the first replies of `chat`
 
 
 def label(model, out, cap, workers):

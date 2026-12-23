@@ -602,16 +602,34 @@
    "cost_usd": 0.6642119591
   },
   "bench:label": {
-   "requests": 447,
-   "readable": 447,
+   "requests": 471,
+   "readable": 471,
    "extra_attempts": 1,
-   "cost_usd": 0.2644927335
+   "cost_usd": 0.5439622335000001
+  },
+  "bench:harder": {
+   "requests": 4500,
+   "readable": 4500,
+   "extra_attempts": 194,
+   "cost_usd": 11.852335532999994
+  },
+  "bench:told": {
+   "requests": 900,
+   "readable": 900,
+   "extra_attempts": 46,
+   "cost_usd": 1.6821601130000003
+  },
+  "bench:told_label": {
+   "requests": 1980,
+   "readable": 1980,
+   "extra_attempts": 0,
+   "cost_usd": 0.6398664660000017
   },
   "total": {
-   "requests": 95252,
-   "readable": 95248,
-   "extra_attempts": 680,
-   "cost_usd": 208.36945164339986
+   "requests": 102656,
+   "readable": 102652,
+   "extra_attempts": 920,
+   "cost_usd": 222.82328325539984
   }
  }
 }

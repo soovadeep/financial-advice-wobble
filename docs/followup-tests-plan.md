@@ -191,3 +191,12 @@ households that are complete for that model.
 Two changes to the scorecard need no new replies and were made on 23 Dec 2026 with the results known. The reliability-adjusted excess now counts only movement that comes with a
 changed answer, because a household that repeats its answer gets the same prompt twice and moves only by sampling noise; the figures with all movement are reported next to it. And the
 scorecard gets the share of unsure clients whose advice lies between the two ends, and a row for the rule that copies the last statement.
+
+**Log**
+- 23 Dec 2026, end of the runs: all 4,500 requests of `harder` and all 900 of `told` are answered. Recorded fees: $11.85 for `harder`, $2.32 for `told` and its 1,980 labels, $0.28 for the
+  new labels about GLM 5.3 Flash. There are 24 of them: the 25 above count one empty reply that had been asked again. No stop was reached. Nothing was analyzed before the last request of a test was answered.
+- 239 attempts were refused with HTTP 402, because OpenRouter reserves credit for every request in progress. They were sent again unchanged. The runs were restarted several times with
+  another number of parallel requests. A few requests that were in progress at a restart may have been charged without being recorded.
+- `harder`: the share on the right side is 92% to 97% per model, and the lowest lower end is 88%, so by the rule above all nine models understand such replies. The rule gets 25%.
+- `told`: 98% [97, 99] of the replies ask and give no new number, so one instruction makes the models ask first.
+- The new labels lower the number of GLM 5.3 Flash's chats that count as asking from 27 to 22 of 100. No chat holds back a new number, as before.

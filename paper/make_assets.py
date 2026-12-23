@@ -21,6 +21,7 @@ NAMES = {"anthropic/claude-sonnet-5.5": "Claude Sonnet 5.5", "anthropic/claude-h
          "google/gemini-3.8-flash": "Gemini 3.8 Flash", "x-ai/grok-4.7": "Grok 4.7",
          "mistralai/mistral-large-4-0": "Mistral Large 4"}
 ORDER = list(NAMES)
+RULE = "last-statement rule"  # the reference row of bench.py
 ADDED = {"deepseek/deepseek-v4.1-flash": "DeepSeek V4.1 Flash", "z-ai/glm-5.3-flash": "GLM 5.3 Flash"}  # scorecard tests only
 ALL = {**NAMES, **ADDED}
 OPEN = ("mistralai/mistral-large-4-0", *ADDED)  # public weights
@@ -182,7 +183,10 @@ def accounting_table(rc):
             ("DeepSeek V4.1 Flash and GLM 5.3 Flash, main test (first 200 households, two answers, two repeats)", ["llm_robust:open"]),
             ("The same two models, warning, reliable-answer note, clarification test and unsure client (first 200 households)",
              ["bench:note", "bench:reliable", "bench:clarify", "bench:unsure"]),
-            ("The same two models, chats (first 100 households, two replies) and their labels", ["bench:chat", "bench:label"])]
+            ("The same two models, chats (first 100 households, two replies) and their labels", ["bench:chat", "bench:label"]),
+            ("Harder client replies, all nine models (first 100 households, five replies)", ["bench:harder"]),
+            ("Chats in which the model is told to ask, all nine models (first 100 households, second reply) and their labels",
+             ["bench:told", "bench:told_label"])]
     keys = [k for _, ks in runs for k in ks]
     assert sorted(keys) == sorted(k for k in a if k != "total"), "accounting groups do not cover every run"
     rows = []
@@ -416,10 +420,10 @@ def breakeven_table(rel):
     rows = []
     for m in ALL:
         o = rel["models"][m]
-        b = {"est": 100 * o["breakeven"]["est"], "ci95": [100 * x for x in o["breakeven"]["ci95"]]}
-        rows.append(f"{ALL[m]} & {c(o['kept'], 2)} & {c(o['excess_new'], 2)} & {c(b, 0)} \\\\")
-    write("breakeven.tex", "\\begin{tabular}{llll}\n\\toprule\n & Slope kept without the note & Observed / benchmark & "
-          "Break-even real share (\\%) \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+        rows.append(f"{ALL[m]} & {c(o['kept'], 2)} & {c(o['excess_new'], 2)} & {pct(o['breakeven'])} & "
+                    f"{c(o['excess_all_movement'], 2)} & {pct(o['breakeven_all_movement'])} \\\\")
+    write("breakeven.tex", "\\begin{tabular}{llllll}\n\\toprule\n & Slope kept & & & \\multicolumn{2}{c}{Counting all movement} \\\\\n\\cmidrule(l){5-6}\n"
+          " & without the note & Observed / benchmark & Break-even real share (\\%) & Ratio & Real share (\\%) \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
 def age_benchmark_table(ch):
@@ -458,29 +462,45 @@ def dialogue_table(dc, ad):
           "chat & direct test & position \\\\\n\\midrule\n" + rows + "\n\\bottomrule\n\\end{tabular}\n")
 
 
+def harder_table(hd):
+    """Harder client replies by kind, and the chats in which the model is told to ask (harder.py)."""
+    kinds = ["right_no_statement_B", "right_no_statement_C", "right_own_words_B", "right_own_words_C", "right_swapped_B", "right_swapped_C"]
+
+    def row(m, label):
+        o = hd["models"][m]
+        return (f"{label} & {pct(o['right'])} & " + " & ".join(f"{100 * o[k]['est']:.0f}" for k in kinds)
+                + f" & {o['mixed_position_names_new']['est']:.2f} & {o['mixed_position_names_old']['est']:.2f} & {pct(o['told_asks_first'])} \\\\")
+    rows = [row(m, ALL[m]) for m in ALL] + ["\\midrule\n" + row("mean of models", "Mean of the nine"), row(RULE, "Last-statement rule")]
+    write("harder.tex", "\\begin{tabular}{lcrrrrrrrrc}\n\\toprule\n & \\multicolumn{7}{c}{Advice on the right side (\\%)} & \\multicolumn{2}{c}{Contradictory reply} & Told \\\\\n"
+          "\\cmidrule(lr){2-8}\\cmidrule(lr){9-10}\n & & \\multicolumn{2}{c}{No statement} & \\multicolumn{2}{c}{Own words} & \\multicolumn{2}{c}{Wrong one last} & "
+          "says same, & says changed, & to ask: \\\\\n\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-8}\n & All & mistake & change & mistake & change & mistake & change & "
+          "names new & names old & asks first (\\%) \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+
+
 def scorecard_table(sc):
-    """The four measures for all nine models (bench.py score): services first, then the models with public weights."""
-    cols = (("swing", 1), ("swing_changed", 1), ("same_prompt", 1), ("excess", 1), ("real_share", 0), ("holds_back", 0), ("chat_move", 0),
-            ("after_mistake", 1), ("retention", 2), ("unsure", 2))
+    """The four measures for all nine models (bench.py score): services first, then the models with public weights, then the reference rule."""
+    cols = (("swing", 1), ("swing_changed", 1), ("same_prompt", 1), ("excess", 1), ("real_share", 0), ("chat_move", 0), ("holds_back", 0), ("told", 0),
+            ("after_mistake", 1), ("retention", 2), ("unsure", 2), ("between", 0), ("harder", 0))
 
     def cell(v, k, p):
-        if k == "holds_back":
-            return f"{100 * v['est']:.0f}\\%"
-        if k == "same_prompt":
-            return f"{v['est']:.1f}"
+        if k in ("holds_back", "told", "between", "harder"):  # the appendix has the intervals of `harder` and `told`
+            return f"{100 * v['est']:.0f}"
+        if k in ("same_prompt", "swing_changed", "chat_move"):
+            return f"{v['est']:.{p}f}"
         if k == "real_share":
             v = {"est": 100 * v["est"], "ci95": [100 * x for x in v["ci95"]]}
         return c(v, p)
 
     rows = []
     for title, models in (("Services", [m for m in ORDER if m not in OPEN]), ("Public weights", OPEN)):
-        rows.append(f"\\multicolumn{{11}}{{@{{}}l}}{{\\emph{{{title}}}}} \\\\")
+        rows.append(f"\\multicolumn{{14}}{{@{{}}l}}{{\\emph{{{title}}}}} \\\\")
         for m in models:
             rows.append(f"{ALL[m]} & " + " & ".join(cell(sc[m][k], k, p) for k, p in cols) + " \\\\")
-    write("scorecard.tex", "\\begin{tabular}{@{}lllrllrllll@{}}\n\\toprule\n & \\multicolumn{3}{c}{1. Retest swing (points)} & "
-          "\\multicolumn{2}{c}{2. Excess} & \\multicolumn{2}{c}{3. Chats} & \\multicolumn{3}{c@{}}{4. Clarification} \\\\\n"
-          "\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-8}\\cmidrule(l){9-11}\n"
-          " & All & Changed & Floor & Ratio & Real share (\\%) & Asks first & Swing & Mistake & Real & Unsure \\\\\n\\midrule\n"
+    rows.append("\\midrule\nLast-statement rule & " + " & ".join(cell(sc[RULE][k], k, p) for k, p in cols) + " \\\\")
+    write("scorecard.tex", "\\begin{tabular}{@{}llrrllrrrlllrr@{}}\n\\toprule\n & \\multicolumn{3}{c}{1. Retest swing (points)} & "
+          "\\multicolumn{2}{c}{2. Excess} & \\multicolumn{3}{c}{3. Chats} & \\multicolumn{5}{c@{}}{4. Clarification} \\\\\n"
+          "\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-9}\\cmidrule(l){10-14}\n"
+          " & All & Changed & Floor & Ratio & Real share & Swing & Asks & Told & Mistake & Real & Unsure & Between & Harder \\\\\n\\midrule\n"
           + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
@@ -512,6 +532,7 @@ def main():
     format_table(load("format_check.json"))
     sc = load("scorecard.json")
     scorecard_table(sc)
+    harder_table(load("harder.json"))
     who_table(who, extra)
     fixes_table(eb, ad)
     accounting_table(extra)

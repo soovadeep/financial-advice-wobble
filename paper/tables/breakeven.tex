@@ -1,15 +1,17 @@
-\begin{tabular}{llll}
+\begin{tabular}{llllll}
 \toprule
- & Slope kept without the note & Observed / benchmark & Break-even real share (\%) \\
+ & Slope kept & & & \multicolumn{2}{c}{Counting all movement} \\
+\cmidrule(l){5-6}
+ & without the note & Observed / benchmark & Break-even real share (\%) & Ratio & Real share (\%) \\
 \midrule
-Claude Sonnet 5.5 & 0.77 {\scriptsize [0.74, 0.79]} & 2.44 {\scriptsize [2.08, 3.04]} & 72 {\scriptsize [61, 84]} \\
-Claude Haiku 5.5 & 0.89 {\scriptsize [0.86, 0.93]} & 3.04 {\scriptsize [2.54, 3.85]} & 102 {\scriptsize [84, 119]} \\
-GPT-6.1 Sol & 0.98 {\scriptsize [0.97, 1.00]} & 3.07 {\scriptsize [2.58, 3.86]} & 103 {\scriptsize [88, 120]} \\
-GPT-6 Luna & 0.99 {\scriptsize [0.97, 1.01]} & 3.17 {\scriptsize [2.66, 4.00]} & 108 {\scriptsize [92, 127]} \\
-Gemini 3.8 Flash & 1.00 {\scriptsize [0.99, 1.01]} & 3.08 {\scriptsize [2.56, 3.92]} & 104 {\scriptsize [85, 122]} \\
-Grok 4.7 & 0.98 {\scriptsize [0.94, 1.02]} & 3.16 {\scriptsize [2.65, 4.01]} & 108 {\scriptsize [91, 126]} \\
-Mistral Large 4 & 0.96 {\scriptsize [0.92, 1.00]} & 3.29 {\scriptsize [2.77, 4.15]} & 114 {\scriptsize [97, 133]} \\
-DeepSeek V4.1 Flash & 0.94 {\scriptsize [0.89, 0.98]} & 3.40 {\scriptsize [2.81, 4.33]} & 119 {\scriptsize [97, 143]} \\
-GLM 5.3 Flash & 0.93 {\scriptsize [0.89, 0.97]} & 3.41 {\scriptsize [2.86, 4.33]} & 120 {\scriptsize [103, 140]} \\
+Claude Sonnet 5.5 & 0.77 {\scriptsize [0.74, 0.79]} & 2.31 {\scriptsize [1.96, 2.89]} & 65 {\scriptsize [54, 77]} & 2.44 {\scriptsize [2.08, 3.04]} & 72 {\scriptsize [61, 84]} \\
+Claude Haiku 5.5 & 0.89 {\scriptsize [0.86, 0.93]} & 2.72 {\scriptsize [2.26, 3.46]} & 86 {\scriptsize [69, 103]} & 3.04 {\scriptsize [2.54, 3.85]} & 102 {\scriptsize [84, 119]} \\
+GPT-6.1 Sol & 0.98 {\scriptsize [0.97, 1.00]} & 2.98 {\scriptsize [2.50, 3.75]} & 99 {\scriptsize [83, 115]} & 3.07 {\scriptsize [2.58, 3.86]} & 103 {\scriptsize [88, 120]} \\
+GPT-6 Luna & 0.99 {\scriptsize [0.97, 1.01]} & 3.02 {\scriptsize [2.52, 3.81]} & 100 {\scriptsize [84, 117]} & 3.17 {\scriptsize [2.66, 4.00]} & 108 {\scriptsize [92, 127]} \\
+Gemini 3.8 Flash & 1.00 {\scriptsize [0.99, 1.01]} & 3.05 {\scriptsize [2.53, 3.88]} & 102 {\scriptsize [84, 120]} & 3.08 {\scriptsize [2.56, 3.92]} & 104 {\scriptsize [85, 122]} \\
+Grok 4.7 & 0.98 {\scriptsize [0.94, 1.02]} & 3.02 {\scriptsize [2.52, 3.83]} & 101 {\scriptsize [83, 119]} & 3.16 {\scriptsize [2.65, 4.01]} & 108 {\scriptsize [91, 126]} \\
+Mistral Large 4 & 0.96 {\scriptsize [0.92, 1.00]} & 2.87 {\scriptsize [2.39, 3.62]} & 93 {\scriptsize [77, 109]} & 3.29 {\scriptsize [2.77, 4.15]} & 114 {\scriptsize [97, 133]} \\
+DeepSeek V4.1 Flash & 0.94 {\scriptsize [0.89, 0.98]} & 2.87 {\scriptsize [2.36, 3.67]} & 93 {\scriptsize [74, 113]} & 3.40 {\scriptsize [2.81, 4.33]} & 119 {\scriptsize [97, 143]} \\
+GLM 5.3 Flash & 0.93 {\scriptsize [0.89, 0.97]} & 2.89 {\scriptsize [2.40, 3.66]} & 94 {\scriptsize [78, 111]} & 3.41 {\scriptsize [2.86, 4.33]} & 120 {\scriptsize [103, 140]} \\
 \bottomrule
 \end{tabular}

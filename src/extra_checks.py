@@ -115,7 +115,7 @@ def accounting():
             o = out.setdefault(k[0], {"requests": 0, "readable": 0, "extra_attempts": 0, "cost_usd": 0.0})
             o["requests"] += 1
             # chat replies count as readable if there is text, and labels if every field could be read
-            o["readable"] += any(r.get("share") is not None or r.get("labels") or ((r.get("exp", "").startswith("ask") or r.get("test") == "chat") and r["text"])
+            o["readable"] += any(r.get("share") is not None or r.get("labels") or ((r.get("exp", "").startswith("ask") or r.get("test") in ("chat", "told")) and r["text"])
                                  for r in rs)
             o["extra_attempts"] += len(rs) - 1
             o["cost_usd"] += sum(r.get("cost") or 0.0 for r in rs)
