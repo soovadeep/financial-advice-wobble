@@ -117,3 +117,19 @@ All made from fees and error counts alone, before any answer was analyzed.
   reports both and no longer says that models rarely ask. Its claim now rests on counts that need no such label and were added at this point: replies
   that give a new number (688 of 700), that contain a question mark (116) and that end with one (7). None of the 12 replies without a number has one.
   Also added: agreement when "only warns" counts as asking (84%).
+
+## Completing the two open-weights models, and the scorecard
+
+Written on 22 Dec 2026 before any of these requests. DeepSeek V4.1 Flash and GLM 5.3 Flash were asked only the main audit's prompt. They now
+get the other tests of the scorecard, on the same households and with the same prompts as the seven models: the note that the answer is not reliable
+(200 households), the note that it is very reliable (200), the clarification test in the conditions "direct" and "clarify" (200), the client who is unsure
+(200) and the unprompted chats (100, with labels by the same two models and the same third for disagreements; for GLM's own chats the third is
+GLM itself). 2,200 requests per model through `bench.py`, about $12, with a stop at $14. DeepSeek costs 15 times GLM, so its clarification test comes last
+and waits for more prepaid credit. No result is looked at before both models are complete.
+
+The scorecard has the same four measures for all nine models, on the 200 households and with the first repeat of every request, because the two new
+models are asked once: (1) retest swing, over all households and over those whose answer changed; (2) the swing over the benchmark corrected with the
+"very reliable" note, and the share of the answer changes that would have to be real; (3) the share of unprompted chats where the second reply asks and gives
+no new number, and the change in the advised share; (4) the change left after a corrected mistake, the response to a confirmed change over that without a
+question, and the position of the advice when the client is unsure. Definitions are those of the earlier analyses. Results are reported whichever way they come
+out. The seven models' results with all repeats and households stay as they are.
