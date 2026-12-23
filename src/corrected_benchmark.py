@@ -13,7 +13,8 @@ For each model, on the households with both answers under both prompts:
             it is not told anything about reliability (1 = no discounting of its own; lambda = 0.33 would be
             the classical discount)
   benchmark the reliable-prompt rule fed m(Z) + lambda (x - m(Z)), as in benchmark.py but without the
-            double discount; excess = plain swing / this benchmark swing (about kept / lambda)
+            double discount; excess = the plain swing that comes with a changed answer (benchmark.answer_swing)
+            / this benchmark swing (about kept / lambda)
   also      the plain and reliable swings, the mean advice under each, and the original benchmark's excess.
   ratios    swing/spread of the plain prompt, the corrected and the original benchmark (the paper's Appendix D).
   by_rho    the corrected and original excess at assumed reliabilities 0.57, 0.6, 0.68 and 0.8 (R2 and m(Z) as
@@ -22,6 +23,7 @@ For each model, on the households with both answers under both prompts:
             corrected benchmark. The benchmark swing is proportional to lambda, so they are equal at
             lambda = excess x lambda(estimated), that is at rho* = R2 + lambda (1 - R2); with a share s of the change
             real, rho* = 1 - (1 - s)(1 - rho). Values of 1 or more mean that no share is enough.
+  *_all_movement  excess and break-even share if the movement of households that repeat their answer counted too
   latent    the same correction on the latent scale of mechanisms.py's ordinal benchmark: each rule refitted on
             the truncated-normal score, the corrected benchmark fed m* + lambda* (s - m*).
 Intervals: 2,000 household bootstrap draws (seed 2042), each with its own resample of the 2,859 panel households
@@ -98,7 +100,7 @@ def analyze(plain, rel, cost):
              "excess_new_minus_old"]
     for r in RHOS:
         names += [f"excess_new_rho{r}", f"excess_old_rho{r}", f"excess_new_minus_old_rho{r}"]
-    names += ["latent_kept", "latent_excess_new", "latent_excess_old", "latent_excess_new_minus_old", "breakeven"]
+    names += ["latent_kept", "latent_excess_new", "latent_excess_old", "latent_excess_new_minus_old", "breakeven", "excess_all_movement", "breakeven_all_movement"]
     for mdl in sorted(rel.model.unique()):
         t0 = plain[plain.model == mdl].pivot_table(index="id", columns="arm", values="share").reindex(ids)
         t1 = rel[rel.model == mdl].pivot_table(index="id", columns="arm", values="share").reindex(ids)
@@ -112,22 +114,23 @@ def analyze(plain, rel, cost):
             c1, b1, g1 = bmk.fit_rule(R[0][i], R[1][i], x1[i], x2[i], Z[i])
             sp = bmk.obs_stats(P[0][i], P[1][i])
             sr = bmk.obs_stats(R[0][i], R[1][i])
+            moved = bmk.answer_swing(P[0][i], P[1][i], x1[i], x2[i])
             new = bmk.bench_stats(c1, b1, g1, Z[i], x1[i], x2[i], m_i[i], lam_i)
             old = bmk.bench_stats(c0, b0, g0, Z[i], x1[i], x2[i], m_i[i], lam_i)
-            row = [b0, b1, b0 / b1, sp[0], sr[0], sr[0] - sp[0], new[0], sp[0] / new[0], sp[0] / old[0],
-                   sp[3], sr[3], sr[3] - sp[3], sp[2], new[2], old[2], sp[0] / new[0] - sp[0] / old[0]]
+            row = [b0, b1, b0 / b1, sp[0], sr[0], sr[0] - sp[0], new[0], moved / new[0], moved / old[0],
+                   sp[3], sr[3], sr[3] - sp[3], sp[2], new[2], old[2], moved / new[0] - moved / old[0]]
             for r in RHOS:
                 l = (r - R2_i) / (1 - R2_i)
-                en = sp[0] / bmk.bench_stats(c1, b1, g1, Z[i], x1[i], x2[i], m_i[i], l)[0]
-                eo = sp[0] / bmk.bench_stats(c0, b0, g0, Z[i], x1[i], x2[i], m_i[i], l)[0]
+                en = moved / bmk.bench_stats(c1, b1, g1, Z[i], x1[i], x2[i], m_i[i], l)[0]
+                eo = moved / bmk.bench_stats(c0, b0, g0, Z[i], x1[i], x2[i], m_i[i], l)[0]
                 row += [en, eo, en - eo]
             lam_l, (mm, s1, s2) = L
             _, l0, _ = bmk.fit_rule(P[0][i], P[1][i], s1[i], s2[i], Z[i])
             _, l1, _ = bmk.fit_rule(R[0][i], R[1][i], s1[i], s2[i], Z[i])
-            en = sp[0] / np.mean(np.abs(lam_l * l1 * (s2[i] - s1[i])))
-            eo = sp[0] / np.mean(np.abs(lam_l * l0 * (s2[i] - s1[i])))
-            real = 1 - (1 - R2_i) * (1 - sp[0] / new[0] * lam_i) / (1 - rho_i)
-            return np.array(row + [l0 / l1, en, eo, en - eo, real])
+            en = moved / np.mean(np.abs(lam_l * l1 * (s2[i] - s1[i])))
+            eo = moved / np.mean(np.abs(lam_l * l0 * (s2[i] - s1[i])))
+            real = lambda swing: 1 - (1 - R2_i) * (1 - swing / new[0] * lam_i) / (1 - rho_i)
+            return np.array(row + [l0 / l1, en, eo, en - eo, real(moved), sp[0] / new[0], real(sp[0])])
 
         est = one(keep, rho, R2, lam, m, (P0["lam"], L0))
         boot = []

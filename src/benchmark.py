@@ -21,7 +21,8 @@ apart; m(Z) and R2 from all 1,507 main-session people, rho from the 171 retest p
   actual      swing, spread (SD of advice across people at the first answer) and swing/spread ratio of the
               plain prompt, and of the prompt with the "this answer is noisy" note
   benchmark   the same three numbers for the benchmark adviser, and its mean advice
-  excess      actual swing / benchmark swing, for the plain prompt and for the note. For the plain prompt this
+  excess      actual swing / benchmark swing, for the plain prompt (only the movement that comes with a changed
+              answer, see answer_swing) and for the note (all movement). For the plain prompt this
               is close to 1 / lam by construction (the fitted rule takes the answer at face value), so the
               informative comparisons are the note against the benchmark, and the swing/spread ratios.
 
@@ -104,6 +105,12 @@ def obs_stats(a1, a2):
     return swing, spread, swing / spread, (a1.mean() + a2.mean()) / 2
 
 
+def answer_swing(a1, a2, x1, x2):
+    """The part of the swing that comes with a changed answer. A household that repeats its answer gets the same prompt
+    twice, so its movement is sampling noise, which no reliability could justify; it stays in the average as 0."""
+    return np.mean(np.abs(a2 - a1) * (x1 != x2))
+
+
 def fit_rule(a1, a2, x1, x2, Z):
     """OLS of advice on the answer and the facts, over both answers of every person (unweighted: the SCF
     profiles were drawn with probability proportional to the weight)."""
@@ -149,7 +156,7 @@ def scf(r, f, rng):
             nt = obs_stats(N[0][i], N[1][i])
             bn = bench_stats(c, b, g, Z[i], x1[i], x2[i], m_i[i], lam_i)
             fitted = bench_stats(c, b, g, Z[i], x1[i], x2[i], m_i[i], 1.0)
-            return np.array([*act, *nt, *bn, act[0] / bn[0], b, fitted[0]])
+            return np.array([*act, *nt, *bn, answer_swing(A[0][i], A[1][i], x1[i], x2[i]) / bn[0], b, fitted[0]])
 
         est = one(keep, lam, m)
         loose = one(keep, lam_loose, m)
@@ -192,7 +199,7 @@ def scf_800(r, rng):
             c, b, gg = fit_rule(A[0][i], A[1][i], x1[i], x2[i], Z[i])
             act = obs_stats(A[0][i], A[1][i])
             bn = bench_stats(c, b, gg, Z[i], x1[i], x2[i], m_i[i], lam_i)
-            return np.array([*act, *bn, act[0] / bn[0]])
+            return np.array([*act, *bn, answer_swing(A[0][i], A[1][i], x1[i], x2[i]) / bn[0]])
 
         est, loose = one(keep, lam, m), one(keep, lam_loose, m)
         boot = []
@@ -255,7 +262,7 @@ def bb(f, rng):
             nt = obs_stats(N[0][i], N[1][i])
             bn = bench_stats(c, b, g, Z[i], x1[i], x2[i], m_i[i], lam_i)
             fitted = bench_stats(c, b, g, Z[i], x1[i], x2[i], m_i[i], 1.0)
-            return np.array([*act, *nt, *bn, act[0] / bn[0], b, fitted[0]])
+            return np.array([*act, *nt, *bn, answer_swing(A[0][i], A[1][i], x1[i], x2[i]) / bn[0], b, fitted[0]])
 
         m = Zfull @ bm
         est = one(keep, lam, m)

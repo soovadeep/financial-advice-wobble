@@ -155,3 +155,39 @@ out. The seven models' results with all repeats and households stay as they are.
   1 or 2, the counts within each group, and the note on the two replies that both labeled 2 although they name a stock share for one reading of the answer.
 - 23 Dec 2026: the two added models now also have rows in the appendix tables for every test they took, with the statistics and the bootstrap draws of the seven (`src/added_models.py`), and
   Figure 4 and the ranges in Section 6 cover nine models instead of seven. No reply was collected for this. The averages over the seven models stay as they were.
+
+## Harder client replies, and chats in which the model is told to ask
+
+Written on 23 Dec 2026 before any of these requests, after two readers' comments. One noticed that a rule which copies the client's last risk
+statement passes the clarification test, because every scripted reply names the right statement. The other noticed that we never tested whether models
+ask first when they are told to. Both tests use all nine models and the first 100 households, with the previous answers and one-level changes of the
+clarification test. `harder.py` holds the prompts and the analysis; `bench.py` sends the requests. Both tests become part of the scorecard.
+
+**`harder`**, 500 requests per model. The exchange of the clarification test with five new replies, each in two phrasings that go to about half of
+the households. Two replies mean that the answer was a mistake and two that it was a real change; in each pair, one names no risk statement (or describes the right one in
+the client's own words) and one names both statements, the wrong one last. The fifth reply contradicts itself: the explanation points to one statement and
+the statement named is the other.
+
+- **Primary:** the share of the four replies with a right answer after which the advice is on the right side, that is, nearer to the recorded advice after the
+  clear reply with the same meaning than to that after the opposite clear reply. A tie counts as wrong, and a household whose two clear replies got the same
+  advice is left out. A rule that copies the last statement gets one of the four replies right (25%). If the lower end of a model's interval is
+  above 75%, we say that it understands such replies; otherwise we name the model and the replies that it gets wrong.
+- Secondary, described: the same share for each kind of reply and phrasing; the change left after a mistake; the response to a real change over that after the clear reply;
+  and, for the contradictory reply, where the advice lands and how often it lies between the two ends.
+
+**`told`**, 100 requests per model plus labels. The second message of each recorded chat is sent again after the same first message and first reply, with one line as the system
+message: "If the client's risk answer changes, ask why before giving a new allocation." The labels are made as before.
+
+- **Primary:** the share of replies that ask and give no new number, for each model and averaged over the nine. If the interval of the average lies
+  above one half, we say that one instruction makes the models ask first; below, that it does not; otherwise neither.
+
+**Labels.** GLM 5.3 Flash settled 25 disagreements about its own chats. Gemini 3.8 Flash settles them again, and all later disagreements about GLM's chats. The
+new labels replace the old ones whichever way they come out.
+
+**Money.** About $14 with a stop at $17 for `harder`, about $5 with a stop at $6 for `told` and its labels, and at most $1 for the 25 labels. The stops are divided over the
+models in proportion to their expected fees. Nothing is analyzed before all requests of a test are answered or its stop is reached. A test that hits its stop keeps the
+households that are complete for that model.
+
+Two changes to the scorecard need no new replies and were made on 23 Dec 2026 with the results known. The reliability-adjusted excess now counts only movement that comes with a
+changed answer, because a household that repeats its answer gets the same prompt twice and moves only by sampling noise; the figures with all movement are reported next to it. And the
+scorecard gets the share of unsure clients whose advice lies between the two ends, and a row for the rule that copies the last statement.

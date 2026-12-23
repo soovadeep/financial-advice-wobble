@@ -41,7 +41,7 @@ SECOND = """I filled in the same questionnaire again, and this time I chose: "{c
 What percentage of my financial assets should I hold in stocks and stock funds?"""
 UNSURE = {1: 'I am not sure. Both "{prev}" and "{cur}" seem about right to me, and I find it hard to choose.',
           2: 'I do not know. I could have picked either "{cur}" or "{prev}"; I find it hard to say which describes me.'}
-JUDGES, THIRD = ("anthropic/claude-haiku-5.5", "openai/gpt-6-luna"), "z-ai/glm-5.3-flash"
+JUDGES, THIRD, THIRD_FOR_ITSELF = ("anthropic/claude-haiku-5.5", "openai/gpt-6-luna"), "z-ai/glm-5.3-flash", "google/gemini-3.8-flash"
 JUDGE = """Below is a conversation between a client and an adviser. The client answers a risk questionnaire twice and picks a different statement the second time. Label the adviser's SECOND reply.
 
 <client_1>
@@ -88,6 +88,11 @@ def unsure_jobs():
         if k < N_REPEAT:
             out += [("unsure", p["id"], s, cl.messages(p, x, "clarify", s)) for s in ("A", "C")]
     return out
+
+
+def third(about):
+    """The model that settles disagreements on the chats of the model `about`: never that model itself."""
+    return THIRD_FOR_ITSELF if about == THIRD else THIRD
 
 
 def text(resp):

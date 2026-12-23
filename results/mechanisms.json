@@ -1,43 +1,43 @@
 {
  "implied_reliability": {
   "implied_lam": {
-   "anthropic/claude-haiku-5.5": 1.1315181500217824,
-   "anthropic/claude-sonnet-5.5": 1.0611208794160938,
-   "google/gemini-3.8-flash": 1.0311428256709922,
-   "mistralai/mistral-large-4-0": 1.1334294238121208,
-   "openai/gpt-6-luna": 1.073083269447369,
-   "openai/gpt-6.1-sol": 1.0126723717736787,
-   "x-ai/grok-4.7": 1.0722616409131918
+   "anthropic/claude-haiku-5.5": 0.9937015362926912,
+   "anthropic/claude-sonnet-5.5": 1.0068984221197275,
+   "google/gemini-3.8-flash": 1.006077325298437,
+   "mistralai/mistral-large-4-0": 0.9891351394729622,
+   "openai/gpt-6-luna": 1.008750789590614,
+   "openai/gpt-6.1-sol": 0.9823610898974598,
+   "x-ai/grok-4.7": 1.0127887277140915
   },
   "by_rho": {
    "0.47": {
     "lam": 0.33337892279707787,
-    "excess_low": 3.0376016674277735,
-    "excess_high": 3.3998232830754573,
+    "excess_low": 2.9466802569741533,
+    "excess_high": 3.037950687514096,
     "noise_share_of_change": 0.9987584639327934
    },
    "0.57": {
     "lam": 0.45915648453347824,
-    "excess_low": 2.205505978648206,
-    "excess_high": 2.4685035755592812,
+    "excess_low": 2.139490833709076,
+    "excess_high": 2.2057593910344666,
     "noise_share_of_change": 0.8103134707379268
    },
    "0.6": {
     "lam": 0.4968897530543984,
-    "excess_low": 2.038022248494252,
-    "excess_high": 2.2810480933544937,
+    "excess_low": 1.97702022200871,
+    "excess_high": 2.038256417018955,
     "noise_share_of_change": 0.7537799727794667
    },
    "0.68": {
     "lam": 0.5975118024435188,
-    "excess_low": 1.6948156800122858,
-    "excess_high": 1.89691554070894,
+    "excess_low": 1.6440865031955916,
+    "excess_high": 1.69501041414128,
     "noise_share_of_change": 0.6030239782235732
    },
    "0.8": {
     "lam": 0.7484448765271993,
-    "excess_low": 1.3530353450644232,
-    "excess_high": 1.514379294132199,
+    "excess_low": 1.3125363279332434,
+    "excess_high": 1.35319080867178,
     "noise_share_of_change": 0.37688998638973326
    }
   }
@@ -437,72 +437,72 @@
    ]
   },
   "excess_range": [
-   2.4874142783499624,
-   2.7714895836696933
+   2.412961061855134,
+   2.4738683688296756
   ],
   "models": {
    "anthropic/claude-haiku-5.5": {
     "n": 800,
-    "swing": 12.93125,
+    "answer_swing": 11.35625,
     "rule_slope_latent": -19.497109470775076,
     "swing_rule_face_value": 11.625164538198955,
     "swing_benchmark": 4.6786591778612365,
-    "implied_lam": 1.1123498473943658,
-    "excess": 2.7638794595658673
+    "implied_lam": 0.9768678940142882,
+    "excess": 2.427244551972538
    },
    "anthropic/claude-sonnet-5.5": {
     "n": 800,
-    "swing": 10.51875,
+    "answer_swing": 9.98125,
     "rule_slope_latent": -16.998716149003325,
     "swing_rule_face_value": 10.135495852167853,
     "swing_benchmark": 4.079127700524255,
-    "implied_lam": 1.0378130634575884,
-    "excess": 2.5786763181373598
+    "implied_lam": 0.9847816175530413,
+    "excess": 2.446907950127964
    },
    "google/gemini-3.8-flash": {
     "n": 800,
-    "swing": 14.9125,
+    "answer_swing": 14.55,
     "rule_slope_latent": -24.683140035664273,
     "swing_rule_face_value": 14.717338724702568,
     "swing_benchmark": 5.9231343927877065,
-    "implied_lam": 1.0132606362432808,
-    "excess": 2.5176703770487086
+    "implied_lam": 0.9886298244653637,
+    "excess": 2.4564696721581702
    },
    "mistralai/mistral-large-4-0": {
     "n": 798,
-    "swing": 16.290726817042607,
+    "answer_swing": 14.216791979949875,
     "rule_slope_latent": -24.505518194060524,
     "swing_rule_face_value": 14.60511258204965,
     "swing_benchmark": 5.877967903264593,
-    "implied_lam": 1.115412614967765,
-    "excess": 2.7714895836696933
+    "implied_lam": 0.9734120089853303,
+    "excess": 2.418657640517898
    },
    "openai/gpt-6-luna": {
     "n": 800,
-    "swing": 15.325,
+    "answer_swing": 14.40625,
     "rule_slope_latent": -24.363345535760168,
     "swing_rule_face_value": 14.52666104064028,
     "swing_benchmark": 5.84639432656155,
-    "implied_lam": 1.0549568105930371,
-    "excess": 2.621273753358528
+    "implied_lam": 0.9917110311651512,
+    "excess": 2.464125612353755
    },
    "openai/gpt-6.1-sol": {
     "n": 800,
-    "swing": 13.78125,
+    "answer_swing": 13.36875,
     "rule_slope_latent": -23.08815921573026,
     "swing_rule_face_value": 13.76633034600943,
     "swing_benchmark": 5.540391932276699,
-    "implied_lam": 1.0010837785826412,
-    "excess": 2.4874142783499624
+    "implied_lam": 0.9711193661624806,
+    "excess": 2.412961061855134
    },
    "x-ai/grok-4.7": {
     "n": 800,
-    "swing": 15.325,
+    "answer_swing": 14.475,
     "rule_slope_latent": -24.38320585285899,
     "swing_rule_face_value": 14.538502767969176,
     "swing_benchmark": 5.85116014351554,
-    "implied_lam": 1.0540975397936858,
-    "excess": 2.619138704823128
+    "implied_lam": 0.995632097129762,
+    "excess": 2.4738683688296756
    }
   }
  }

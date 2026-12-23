@@ -2,7 +2,7 @@
 
 Exposure: the share of panel households (weighted by the panel weight, all 2,859) whose risk answer changed
 between 2007 and 2009, by group. Consequence: the mean change in recommended stock share between a household's
-two answers (the swing), on the 800 profiles (llm_wobble.py's 200, first repeat, plus llm_robust.py's 600), by
+two answers (the swing; for all models also in dollars of the household's financial assets), on the 800 profiles (llm_wobble.py's 200, first repeat, plus llm_robust.py's 600), by
 group; plain means, since the profiles are a PPS draw. "All models" averages each household's swing over the
 seven models. Groups use 2007 values: net worth and income terciles (weighted cut points on the panel), age
 band, education. Intervals: 2,000 household bootstrap draws (seed 2027); the panel exposure is bootstrapped
@@ -61,6 +61,7 @@ def main():
     S = pd.DataFrame(sw, index=ids)
     S["all models"] = S.mean(axis=1, skipna=True)
     moved = (d.RISK09 != d.RISK07).values
+    dollars = S["all models"].values / 100 * np.array([w.rnd(x) for x in d.FIN07])
     G, Gp = groups(d, pop), groups(pop.set_index("YY1"), pop)
     wt, chg = pop.WGT09.values, (pop.RISK09 != pop.RISK07).values
     idx = rng.integers(0, len(ids), (B, len(ids)))
@@ -82,6 +83,7 @@ def main():
                 bs = [np.nanmean(np.where(ok[i], v[i], np.nan)) for i in idx]
                 row[col] = {"swing_pp": {"est": float(v[ok].mean()), "ci95": ci(bs)},
                             "swing_if_changed_pp": float(v[okc].mean())}
+            row["all models"]["swing_usd"] = {"est": float(dollars[inn].mean()), "ci95": ci([dollars[i][inn[i]].mean() for i in idx])}
             res[level] = row
         out["groups"][gname] = res
     with open(os.path.join(ROOT, "results", "who_bears.json"), "w") as f:

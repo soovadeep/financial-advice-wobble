@@ -48,8 +48,7 @@ def implied_reliability():
     lam, R2, r = p["lam"], p["R2_facts"], p["rho"]
     implied = {}
     for m, v in b["scf_800"]["models"].items():
-        face = v["benchmark"]["swing"]["est"] / lam
-        implied[m] = v["actual_plain"]["swing"]["est"] / face
+        implied[m] = v["excess_swing_plain_over_benchmark"]["est"] * lam
     lo, hi = min(implied.values()), max(implied.values())
     excess = {}
     for rho in (0.47, 0.57, 0.6, 0.68, 0.8):
@@ -247,9 +246,9 @@ def ordinal_benchmark(B=500, seed=2032):
         k = np.flatnonzero(t.notna().all(axis=1).values)
         a1, a2 = t.a07.values[k], t.a09.values[k]
         c, b, _ = bmk.fit_rule(a1, a2, s1[k], s2[k], Z[k])
-        obs = float(np.mean(np.abs(a2 - a1)))
+        obs = float(bmk.answer_swing(a1, a2, s1[k], s2[k]))
         face = float(np.mean(np.abs(b * (s2[k] - s1[k]))))
-        models[mdl] = {"n": int(len(k)), "swing": obs, "rule_slope_latent": float(b), "swing_rule_face_value": face,
+        models[mdl] = {"n": int(len(k)), "answer_swing": obs, "rule_slope_latent": float(b), "swing_rule_face_value": face,
                        "swing_benchmark": P["lam"] * face, "implied_lam": obs / face, "excess": obs / (P["lam"] * face)}
     ci = lambda key: [float(np.percentile([x[key] for x in boot], q)) for q in (2.5, 97.5)]
     ex = [v["excess"] for v in models.values()]

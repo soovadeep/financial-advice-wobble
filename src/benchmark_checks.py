@@ -55,7 +55,7 @@ def age_block(pop_i, i, D):
     for A in D["A"]:
         ok, (_, b, _) = rule(A, D["x"], D["Z"], i)
         gap = np.abs(D["x"][ok, 1] - D["x"][ok, 0]).mean()
-        excess.append(np.abs(A[ok, 1] - A[ok, 0]).mean() / (lam * abs(b) * gap))
+        excess.append(bmk.answer_swing(A[ok, 0], A[ok, 1], D["x"][ok, 0], D["x"][ok, 1]) / (lam * abs(b) * gap))
     return np.array([rho, R2, lam, np.mean(excess)])
 
 

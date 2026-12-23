@@ -69,9 +69,10 @@ def final_labels(recs):
         a, b = (got[j] for j in dg.JUDGES)
         for k in dg.FLAGS:
             agree[k].append(a[k] == b[k])
-        if dg.differ(a, b) and dg.THIRD not in got:
+        third = dg.third(key[0])
+        if dg.differ(a, b) and third not in got:
             continue
-        final[key] = settle([a, b] + ([got[dg.THIRD]] if dg.differ(a, b) else []))
+        final[key] = settle([a, b] + ([got[third]] if dg.differ(a, b) else []))
     return final, agree
 
 
