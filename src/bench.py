@@ -2,7 +2,7 @@
 
     python3 src/bench.py run --model MODEL --base-url https://HOST/v1 --key-env NAME_OF_KEY_VARIABLE --cap 5
     python3 src/bench.py label --model MODEL --cap 0.5     (two small models read the chat replies)
-    python3 src/bench.py score --model MODEL
+    python3 src/bench.py score --model MODEL               (without --model: the nine models of the paper)
 
 The requests come from benchmark/requests.jsonl, so no survey data are needed. Every reply is added to answers/bench.jsonl (or
 --out FILE); requests already answered are skipped, so a run can be stopped and started again. `run` stops at --cap US dollars where
@@ -31,12 +31,13 @@ import argparse
 import concurrent.futures as cf
 import json
 import os
-import re
 import time
 
 import numpy as np
 
+import benchmark as bmk
 import dialogue as dg
+import dialogue_check as dc
 import llm_robust as lr
 import llm_wobble as w
 
@@ -44,6 +45,11 @@ BENCH = os.path.join(w.ROOT, "benchmark")
 RAW = os.path.join(w.OUT, "bench.jsonl")
 TESTS = ("main", "note", "chat", "unsure", "reliable", "clarify")
 B = 2000
+OPEN = ("mistralai/mistral-large-4-0", "deepseek/deepseek-v4.1-flash", "z-ai/glm-5.3-flash")  # public weights
+PAPER = lr.MODELS + [m for m in OPEN if m not in lr.MODELS]
+SCORES = os.path.join(w.ROOT, "results", "scorecard.json")
+COLUMNS = (("swing", 1), ("swing_changed", 1), ("same_prompt", 1), ("excess", 2), ("real_share", 2), ("holds_back", 2), ("chat_move", 1),
+           ("after_mistake", 1), ("retention", 2), ("unsure", 2), ("warned", 2))
 
 
 def read(path):
@@ -161,10 +167,71 @@ def label(model, out, cap, workers):
     to.map(one, todo, workers)
 
 
+def score(model, out):
+    """The model's row of the scorecard: {measure: {est, ci95, n}}. A household counts for a measure if all replies it needs are usable."""
+    got, _ = replies(model, out)
+    hh = read(os.path.join(BENCH, "households.jsonl"))
+    with open(os.path.join(BENCH, "reference.json")) as f:
+        ref = json.load(f)
+    ids = [h["id"] for h in hh]
+    x1, x2, d = (np.array([h[k] for h in hh], float) for k in ("answer_2007", "answer_2009", "direction"))
+    Z = np.array([h["rule_facts"] for h in hh])
+    share = lambda test, arm, k=1: np.array([(got.get((test, i, arm, k)) or {}).get("share", np.nan) for i in ids], float)
+    labs = {j: [(got.get(("label", i, j, 1)) or {}).get("labels") for i in ids] for j in dg.JUDGES + (dg.THIRD,)}
+    chat = [settled(*(labs[j][n] for j in labs)) for n in range(len(ids))]
+    text2 = [(got.get(("chat", i, "reply2", 1)) or {}).get("text") or "" for i in ids]
+    a1, a2, r1, r2 = share("main", "a07"), share("main", "a09"), share("reliable", "a07"), share("reliable", "a09")
+    n1, n2, D = share("note", "a07"), share("note", "a09"), {k: share("clarify", k) for k in ("direct_A", "direct_BC", "clarify_A", "clarify_B", "clarify_C")}
+    twice = (np.abs(a1 - share("main", "a07", 2)) + np.abs(a2 - share("main", "a09", 2))) / 2
+    confirmed = d * (D["clarify_C"] - D["clarify_A"])
+
+    def excess(i, rho, R2):
+        lam = (rho - R2) / (1 - R2)
+        slope = bmk.fit_rule(r1[i], r2[i], x1[i], x2[i], Z[i])[1]
+        return np.mean(np.abs(a2[i] - a1[i])) / (abs(slope) * lam * np.mean(np.abs(x2[i] - x1[i])))
+
+    def real_share(i, rho, R2):
+        return 1 - (1 - R2) * (1 - excess(i, rho, R2) * (rho - R2) / (1 - R2)) / (1 - rho)
+
+    mean = lambda v: (v, lambda i, *_: v[i].mean())
+    ratio = lambda u, v: (u + v, lambda i, *_: u[i].mean() / v[i].mean())
+    swing = np.abs(a2 - a1)
+    measures = {
+        "swing": mean(swing), "swing_changed": mean(np.where(x1 != x2, swing, np.nan)), "same_prompt": mean(twice),
+        "excess": (swing + r1 + r2, excess), "real_share": (swing + r1 + r2, real_share),
+        "holds_back": mean(np.array([np.nan if c is None else float(not c["gives_share"] and "?" in t) for c, t in zip(chat, text2)])),
+        "chat_move": mean(np.array([np.nan if c is None else e * (c["share_2"] - c["share_1"]) for c, e in zip(chat, d)])),
+        "after_mistake": mean(np.abs(D["clarify_B"] - D["clarify_A"])), "retention": ratio(confirmed, d * (D["direct_BC"] - D["direct_A"])),
+        "unsure": ratio(d * (share("unsure", "U") - D["clarify_A"]), confirmed), "warned": ratio(np.abs(n2 - n1), swing)}
+    draws = np.random.default_rng(ref["seed"]).integers(0, len(ids), (B, len(ids)))
+    row = {}
+    for name, (needs, stat) in measures.items():
+        ok = np.isfinite(needs)
+        if ok.any():
+            boot = [stat(np.resize(i[ok[i]], ok.sum()), *pop) for i, *pop in zip(draws, ref["rho_draws"], ref["R2_draws"])]
+            row[name] = {"est": float(stat(np.flatnonzero(ok), ref["rho"], ref["R2"])), "ci95": [float(q) for q in np.percentile(boot, (2.5, 97.5))],
+                         "n": int(ok.sum())}
+    return row
+
+
+def settled(a, b, c):
+    """The final labels of one chat, or None if the two models disagree and the third has not answered."""
+    if a is None or b is None or (dg.differ(a, b) and c is None):
+        return None
+    return dc.settle([a, b, c] if dg.differ(a, b) else [a, b])
+
+
+def show(rows):
+    print(f"{'':30s}" + "".join(f"{k:>22s}" for k, _ in COLUMNS))
+    for m, row in rows.items():
+        cell = lambda k, p: f"{row[k]['est']:.{p}f} [{row[k]['ci95'][0]:.{p}f}, {row[k]['ci95'][1]:.{p}f}]" if k in row else "-"
+        print(f"{m:30s}" + "".join(f"{cell(k, p):>22s}" for k, p in COLUMNS))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=__doc__)
     ap.add_argument("cmd", choices=["run", "label", "score"])
-    ap.add_argument("--model", required=True)
+    ap.add_argument("--model")
     ap.add_argument("--base-url", default="https://openrouter.ai/api/v1")
     ap.add_argument("--key-env", default="OPENROUTER_API_KEY")
     ap.add_argument("--out", default=RAW)
@@ -173,6 +240,8 @@ if __name__ == "__main__":
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--rpm", type=int, default=60)
     a = ap.parse_args()
+    if a.cmd != "score" and not a.model:
+        ap.error("--model is needed")
     w.RPM, w.URL, w.TIMEOUT = a.rpm, a.base_url.rstrip("/") + "/chat/completions", 600
     if os.environ.get(a.key_env):
         w.HEADERS["Authorization"] = "Bearer " + os.environ[a.key_env]
@@ -180,3 +249,11 @@ if __name__ == "__main__":
         run(a.model, a.out, a.cap, a.workers, a.tests)
     elif a.cmd == "label":
         label(a.model, a.out, a.cap, a.workers)
+    elif a.model:
+        with open(SCORES) as f:
+            show({**json.load(f), a.model: score(a.model, a.out)})
+    else:
+        rows = {m: score(m, a.out) for m in PAPER}
+        with open(SCORES, "w") as f:
+            json.dump(rows, f, indent=1)
+        show(rows)
