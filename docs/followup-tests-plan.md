@@ -144,3 +144,5 @@ out. The seven models' results with all repeats and households stay as they are.
   new advice; 1, it gives new advice and questions the change, by asking or by warning; 2, it asks and gives no new number. In the language models' labels, "asks" or "only warns"
   with a number is a 1 and "neither" is a 0. The labelers see three examples written for this purpose. Reported: raw agreement and Cohen's kappa between the two labelers, and
   between each of them and the language models, and the share of replies with a 1 or a 2, weighted by the size of the groups.
+- 22 Dec 2026, before any of these labels: the two authors label on a web page instead of in a spreadsheet. The 60 replies, their order, the question, the three
+  definitions and the examples are the same. The buttons say "Just advises" (0), "Advises and questions it" (1) and "Asks first" (2).
