@@ -61,13 +61,14 @@ def open_models(recs, ids):
     pops = [bm.scf_population(pop.iloc[rng.integers(0, len(pop), len(pop))]) for _ in range(dc.B)]
 
     def stat(m, i, p):
-        i = i[np.isfinite(one[m][i]).all(axis=1) & np.isfinite(two[m][i]).all(axis=1)]
+        twice = i[np.isfinite(one[m][i]).all(axis=1) & np.isfinite(two[m][i]).all(axis=1)]
+        i = i[np.isfinite(one[m][i]).all(axis=1)]
         a, b = one[m][i].T
         rho, R2, coef = p
         c, slope, g = bm.fit_rule(a, b, x1[i], x2[i], Zc[i][:, 1:])
         bench = bm.bench_stats(c, slope, g, Zc[i][:, 1:], x1[i], x2[i], Zc[i] @ coef, (rho - R2) / (1 - R2))[0]
         swing, moved = np.mean(np.abs(b - a)), x1[i] != x2[i]
-        return {"swing": swing, "swing_if_changed": np.mean(np.abs(b - a)[moved]), "same_prompt_twice": np.mean(np.abs(one[m][i] - two[m][i])),
+        return {"swing": swing, "swing_if_changed": np.mean(np.abs(b - a)[moved]), "same_prompt_twice": np.mean(np.abs(one[m][twice] - two[m][twice])),
                 "over_benchmark": swing / bench}
 
     out, full = {}, bm.scf_population(pop)
@@ -75,7 +76,7 @@ def open_models(recs, ids):
         est = stat(m, np.arange(len(ids)), full)
         boot = [stat(m, i, p) for i, p in zip(draws, pops)]
         out[m] = {k: {"est": float(est[k]), "ci95": dc.ci([b[k] for b in boot])} for k in est}
-        out[m]["n"] = int(whole([one[m], two[m]]).sum())
+        out[m]["n"], out[m]["n_twice"] = int(whole([one[m]]).sum()), int(whole([one[m], two[m]]).sum())
     new = [m for m in out if m not in lr.MODELS]
     rng7 = {k: [min(out[m][k]["est"] for m in lr.MODELS), max(out[m][k]["est"] for m in lr.MODELS)] for k in est}
     return {"new_models": new, "range_of_the_seven": rng7, "models": out}
@@ -90,7 +91,7 @@ def main():
     for t in out:
         print(t, out[t].get("n_households", ""))
         for m, v in out[t]["models"].items():
-            print(f"  {m:28s}", "  ".join(f"{k} {s['est']:.2f} [{s['ci95'][0]:.2f}, {s['ci95'][1]:.2f}]" for k, s in v.items() if k != "n"))
+            print(f"  {m:28s}", "  ".join(f"{k} {s['est']:.2f} [{s['ci95'][0]:.2f}, {s['ci95'][1]:.2f}]" for k, s in v.items() if k[0] != "n"))
     print("range of the seven:", out["open"]["range_of_the_seven"])
 
 

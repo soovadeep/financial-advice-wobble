@@ -77,3 +77,12 @@ other models if both swings lie within that range, and otherwise say where they 
 - What the right allocation is.
 
 ## Changes after the start
+
+All made from fees and error counts alone, before any answer was analyzed.
+
+- 22 Dec 2026, 153 answers of test 5 collected: DeepSeek V4.1 Flash writes long hidden reasoning and costs about $4 per 1,000
+  requests, 20 times GLM 5.3 Flash. It is now asked once for all 200 households first, and its second repeats come last, as far as
+  the money goes. Its swing uses the first repeat of all households and its same-prompt noise the households with two. The stop of
+  test 5 rises to $2.30.
+- 22 Dec 2026, no answers of test 3 collected: the free-text replies of test 1 cost more than assumed, so test 3 asks for the
+  reasoning "in one paragraph", which keeps it at 100 households. Its stop falls to $4.90, so that the total stays at $22.

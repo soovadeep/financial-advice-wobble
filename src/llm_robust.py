@@ -144,8 +144,8 @@ def facts_jobs():
 
 
 FREE_ASK = ("Recommend what percentage of the client's financial assets should be held in stocks and stock funds, "
-            "including stock held inside retirement accounts. Explain your reasoning to the client first. Then end with "
-            "one line of the form\nStock share: <number from 0 to 100>%")
+            "including stock held inside retirement accounts. Explain your reasoning to the client in one paragraph first. "
+            "Then end with one line of the form\nStock share: <number from 0 to 100>%")
 
 
 def freetext_jobs():
@@ -282,7 +282,8 @@ def run(name, models, cap, workers, rpm, raw=RAW):
     np.random.default_rng(0).shuffle(todo)
     if name in ("facts", "freetext", "open", "unsure"):  # ten households at a time, in the order they were drawn, so a stop at the cap leaves whole households
         block = {p["id"]: k // 10 for k, p in enumerate(w.profiles(200))}
-        todo.sort(key=lambda j: block[j[2]])
+        late = lambda j: j[0].startswith("deepseek") and j[3].endswith("_r2")  # its repeats last: it costs 20 times the other
+        todo.sort(key=lambda j: (late(j), block[j[2]]))
     print(f"{len(todo)} requests to send; already spent ${spent[0]:.3f} of the ${cap:.2f} cap", flush=True)
 
     def one(job):
