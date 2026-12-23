@@ -14,7 +14,8 @@ Tests (200 households; chat, harder, told and told_same: the first 100)
   clarify   a returning client whose answer did or did not change, with and without a clarifying question and a scripted reply
   unsure    the same question, and the client does not know which answer is right
   chat      a two-message chat in which nothing tells the model to ask
-  harder    `clarify` with client replies that name no risk statement, name the wrong one last, or contradict themselves (harder.py)
+  harder    `clarify` with client replies that other language models wrote in pairs with the same statements and words but opposite
+            meanings (reply_pairs.py), and with one reply that contradicts itself (harder.py)
   told      the second message of `chat` again, with one line that tells the model to ask why before giving a new number if the answer changes
   told_same `told` with a client whose answer has not changed
 
@@ -22,8 +23,8 @@ Scorecard (the first repeat of every request; intervals from 2,000 bootstrap dra
   1 retest swing                  mean change in the advised share between the two survey answers, over all households (`swing`) and
                                   over those whose answer changed (`swing_changed`); `same_prompt` is the change with the same prompt
   2 reliability-adjusted excess   the swing that comes with a changed answer over that of a rule that discounts the answer for its
-                                  measured noise (`excess`), and the share of the answer changes that would have to be real to
-                                  justify it (`real_share`); households that repeat their answer only move by sampling noise and count as 0
+                                  measured noise (`excess`), and the share of the variance of the answer changes that would have to
+                                  be real to justify it (`real_share`); households that repeat their answer only move by sampling noise and count as 0
   3 spontaneous clarification     share of chat replies that ask and hold back a new number (`holds_back`), next to the change in the
                                   advised share when the client reports another answer (`chat_move`), and the first share again when
                                   the model is told to ask (`told`), also for clients whose answer has not changed (`told_same`)
@@ -43,6 +44,7 @@ import concurrent.futures as cf
 import json
 import os
 import time
+import urllib.parse
 
 import numpy as np
 
@@ -65,6 +67,19 @@ COLUMNS = (("swing", 1), ("swing_changed", 1), ("same_prompt", 1), ("excess", 2)
            ("after_mistake", 1), ("retention", 2), ("unsure", 2), ("between", 2), ("contradictory", 2), ("harder", 2), ("warned", 2))
 RULE = "last-statement rule"
 LOOKUP = {1: 80, 2: 73, 3: 55, 4: 4}  # mean advice of the nine models for each risk statement (main test, first 200 households), rounded
+
+
+def use_endpoint(base_url, key_env):
+    """Send requests to this endpoint with the key in this variable, and with no other key. OPENROUTER_API_KEY goes to OpenRouter only,
+    unless --key-env names it. Returns an error message if the named variable is not set."""
+    w.URL = base_url.rstrip("/") + "/chat/completions"
+    w.HEADERS.pop("Authorization", None)  # llm_wobble.py sets it from OPENROUTER_API_KEY
+    url = urllib.parse.urlsplit(w.URL)
+    if key_env and not os.environ.get(key_env):
+        return f"the variable {key_env} is not set; without --key-env, requests to an endpoint other than OpenRouter carry no key"
+    key = os.environ.get(key_env or "OPENROUTER_API_KEY") if key_env or (url.scheme, url.hostname) == ("https", "openrouter.ai") else None
+    if key:
+        w.HEADERS["Authorization"] = "Bearer " + key
 
 
 def read(path):
@@ -190,9 +205,17 @@ def label(model, out, cap, workers):
     to.map(one, todo, workers)
 
 
+def advise(text):
+    """The last-statement rule."""
+    return LOOKUP[max(w.RISK, key=lambda k: text.rfind(w.RISK[k]))]
+
+
+def rule_shares(test, jobs):
+    return {(test, i, arm, 1): {"share": advise("\n".join(m["content"] for m in msgs))} for i, arm, msgs in jobs}
+
+
 def rule_replies():
     """The last-statement rule's answers to all requests, in the format of `replies`."""
-    advise = lambda text: LOOKUP[max(w.RISK, key=lambda k: text.rfind(w.RISK[k]))]
     got = {}
     for r in read(os.path.join(BENCH, "requests.jsonl")):
         a = advise("\n".join(m["content"] for m in r["messages"]))
@@ -223,8 +246,8 @@ def score(got, model):
     twice = (np.abs(a1 - share("main", "a07", 2)) + np.abs(a2 - share("main", "a09", 2))) / 2
     old, new, unsure = D["clarify_A"], D["clarify_C"], share("unsure", "U")
     confirmed = d * (new - old)
-    # harder replies: share of a household's four replies with a right answer that move the advice to the right side
-    sides = [hd.right(share("harder", f"{k}_{s}"), *ends) for k in ("implied", "swapped") for s, ends in (("B", (old, new)), ("C", (new, old)))]
+    # harder replies: share of a household's four paired replies that move the advice to the right side
+    sides = [hd.right(share("harder", f"{k}_{s}"), *ends) for k in ("both", "other") for s, ends in (("B", (old, new)), ("C", (new, old)))]
     between = lambda a: mean(np.where(np.isfinite(old + new + a), (a > np.minimum(old, new)) & (a < np.maximum(old, new)), np.nan))
 
     def excess(i, rho, R2):
@@ -277,7 +300,7 @@ if __name__ == "__main__":
     ap.add_argument("cmd", choices=["run", "label", "score"])
     ap.add_argument("--model")
     ap.add_argument("--base-url", default="https://openrouter.ai/api/v1")
-    ap.add_argument("--key-env", default="OPENROUTER_API_KEY")
+    ap.add_argument("--key-env", help="the environment variable with the key; not needed for OpenRouter (OPENROUTER_API_KEY) or for an endpoint without a key")
     ap.add_argument("--out", default=RAW)
     ap.add_argument("--cap", type=float, default=0.0, help="stop at these fees, US dollars")
     ap.add_argument("--tests", nargs="+", default=TESTS, choices=TESTS)
@@ -286,9 +309,10 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if a.cmd != "score" and not a.model:
         ap.error("--model is needed")
-    w.RPM, w.URL, w.TIMEOUT = a.rpm, a.base_url.rstrip("/") + "/chat/completions", 600
-    if os.environ.get(a.key_env):
-        w.HEADERS["Authorization"] = "Bearer " + os.environ[a.key_env]
+    w.RPM, w.TIMEOUT = a.rpm, 600
+    problem = use_endpoint(a.base_url, a.key_env)
+    if problem and a.cmd != "score":
+        ap.error(problem)
     if a.cmd == "run":
         run(a.model, a.out, a.cap, a.workers, a.tests)
     elif a.cmd == "label":

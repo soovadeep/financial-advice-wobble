@@ -11,8 +11,9 @@ told    The second message of dialogue.py's chats again, with one line of instru
         reply is the one recorded without the line. 100 households.
 told_same  The same, except that the client's second message reports the same statement as the first, so there is nothing to ask about.
 
-Each phrasing goes to about half of the households, as in clarify.py. The requests are in benchmark/requests.jsonl
-and bench.py sends them, so the replies are in answers/bench.jsonl.
+Each phrasing goes to about half of the households, as in clarify.py. The replies are in answers/bench.jsonl. bench.py sends `mixed`,
+told and told_same. A few words and the order of the statements are enough to sort the other four client replies, so the benchmark takes
+the pairs of reply_pairs.py in their place.
 
 Run: python3 src/harder.py show   (prints one household's client replies; no API calls)
      python3 src/harder.py        (writes results/harder.json; no API calls)
@@ -147,7 +148,7 @@ def main():
     draws = np.random.default_rng(SEED).integers(0, N, (B, N))
     rows, replies, out = {}, {}, {"n_households": N, "models": {}}
     for m in (*bench.PAPER, bench.RULE):
-        got = replies[m] = bench.rule_replies() if m == bench.RULE else bench.replies(m, bench.RAW)[0]
+        got = replies[m] = {**bench.rule_replies(), **bench.rule_shares("harder", harder_jobs())} if m == bench.RULE else bench.replies(m, bench.RAW)[0]
         share = lambda test, arm: np.array([(got.get((test, i, arm, 1)) or {}).get("share", np.nan) for i in ids], float)
         old, new, a = share("clarify", "clarify_A"), share("clarify", "clarify_C"), {k: share("harder", k) for k in ARMS}
         ok = {k: right(a[k], *((old, new) if k.endswith("B") else (new, old))) for k in ARMS if k != "mixed"}

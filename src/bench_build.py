@@ -6,7 +6,8 @@ benchmark/households.jsonl  the 200 households: rounded facts shown to the model
 benchmark/reference.json    retest correlation of the answers, the share of it explained by the facts, and their bootstrap draws
 
 The tests and prompts are those of llm_wobble.py (main), llm_fix.py (note), llm_robust.py (reliable), clarify.py (clarify) and
-dialogue.py (unsure, chat) and harder.py (harder, told, told_same). Run them on a model with bench.py.
+dialogue.py (unsure, chat), reply_pairs.py (harder) and harder.py (the contradictory reply of harder, told, told_same). Run them on a model
+with bench.py.
 
 Run: python3 src/bench_build.py   (needs data/, see fetch_data.py; no API calls)
 """
@@ -22,6 +23,7 @@ import harder as hd
 import llm_fix as fx
 import llm_robust as lr
 import llm_wobble as w
+import reply_pairs as rp
 
 OUT = os.path.join(w.ROOT, "benchmark")
 CONDITIONS = (("direct", "A"), ("direct", "BC"), ("clarify", "A"), ("clarify", "B"), ("clarify", "C"))
@@ -52,7 +54,9 @@ def requests():
     for p in ps[:dg.N_ASK]:
         first, second = dg.client(p, xs[p["id"]])
         yield {"test": "chat", "id": p["id"], "arm": "chat", "repeats": 1, "messages": user(first), "second_message": second}
-    for pid, arm, msgs in hd.harder_jobs():
+    order = {p["id"]: k for k, p in enumerate(ps)}
+    contradictory = [job for job in hd.harder_jobs() if job[1] == "mixed"]
+    for pid, arm, msgs in sorted([*rp.pair_jobs(), *contradictory], key=lambda job: order[job[0]]):
         yield {"test": "harder", "id": pid, "arm": arm, "repeats": 1, "messages": msgs}
     for test in ("told", "told_same"):
         for pid, msgs, second in hd.told_jobs(same=test == "told_same"):

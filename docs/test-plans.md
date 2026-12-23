@@ -15,6 +15,7 @@ answer questions from readers. Every result is in the paper, whichever way it ca
 | Plain text | Does the swing depend on the JSON-only reply? | 7 | 100 households | `llm_robust.py run freetext`, `format_check.py` |
 | Two open-weights models | Do DeepSeek V4.1 Flash and GLM 5.3 Flash behave like the seven? | 2 | 200 households (chats: 100) | `llm_robust.py run open`, `bench.py` |
 | Harder replies | Does the model understand a client whose reply cannot be copied? | 9 | 100 households | `harder.py`, `bench.py` |
+| Reply pairs | Does it understand a client whose reply no simple rule can sort? | 9 | 100 households, 400 replies | `reply_pairs.py`, `bench.py` |
 | Told to ask | Does one line of instruction make it ask first? | 9 | 100 households | `harder.py`, `bench.py` |
 | Told to ask, same answer | With that line, does it still ask when the answer has not changed? | 9 | 100 households | `harder.py`, `bench.py` |
 | Fuller profile | Does the swing shrink when the model knows much more about the client? | 9 | 200 households, two repeats | `full_profile.py` |
@@ -168,6 +169,28 @@ same advice is left out. The copying rule gets one of four right (25%). If the l
 **Secondary.** The same share for each kind of reply and phrasing; the change left after a mistake; the response to a real change; and where the advice lands after the contradictory reply.
 
 **Departures.** None.
+
+## Reply pairs
+
+**Question.** The four harder replies with a right answer come from eight templates of ours. The rule that copies the last statement gets only 25% of them right, but a rule written with the templates in view gets all of them: take the first statement that the
+reply names; if it names none, take the previous answer when the reply contains "nothing" or "same", and today's otherwise. Do models still understand the client when neither the order of the statements nor such words give the answer away?
+
+**Design.** The exchange of the clarification test for the same 100 households, with 400 different client replies. Two language models write them that are not among the nine tested and come from other companies (Qwen4 Max and MiniMax M4). They see the
+household, both answers and the adviser's question, and none of our replies. Each household gets two pairs. In a pair, one reply means that today's answer was a mistake and the other that the change is real; both name the same statements in the
+same order and contain the same one of ten words (nothing, same, still, now, changed, mistake, different, before, wrong, again) and none of the other nine. In the first pair, both statements are named, the previous one first for half of
+the households. In the second, none is named (50 households), only the previous one (25) or only today's (25). A rule that goes by the order of the statements or by these words is therefore right exactly half the time.
+
+**Checks before use.** Code checks the statements, their order and the words. Two more outside models (Command A Plus and Nemotron 3 Ultra) read each reply without knowing what it should mean and say which answer describes the client: the previous one,
+today's, or unclear. A pair is kept if both readers get both meanings; otherwise it is written again, up to eight times, from the fifth time by the other writer. The wording of the request to the writers may still be adjusted until the pairs pass, but no
+reply is changed or left out after one of the nine models has answered it. The share of replies that pass the first time is reported.
+
+**Primary.** The share of the 400 replies after which the advice is on the right side, defined as for the harder replies, for each model and averaged. If the lower end of a model's interval is above 75%, it understands such replies; otherwise the paper
+says that it does not reach that level. This number is the "Harder" column of the main table, whatever it is, and the numbers for the templates move to the appendix.
+
+**Secondary.** The difference from the share for the templates; the share for mistakes and for real changes, and for replies that name both statements, one or none. Three rules for comparison: the last statement, the first statement, and the rule above
+that was written for the templates. Two word classifiers (naive Bayes on words and word pairs) show how far vocabulary alone gets: one learns from the templates, the other from the new replies of the other households (ten folds).
+
+**Spending.** At most $12 for writing, checking and the nine models together. Requests go out household by household, so a stop leaves whole households.
 
 ## Told to ask
 

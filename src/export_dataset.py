@@ -43,6 +43,7 @@ def prompts():
         out.update({("clarify", exp, pid, arm): msgs for exp, pid, arm, msgs in cl.jobs(which)})
     out.update({("dialogue", exp, pid, arm): msgs for exp, pid, arm, msgs in dg.unsure_jobs()})
     out.update({("full_profile", exp, pid, arm): msgs for k in (1, 2) for exp, pid, arm, msgs in fp.jobs(k)})
+    out.update({("bench", "harder", pid, arm): msgs for pid, arm, msgs in hd.harder_jobs()})
     for r in bench.read(os.path.join(bench.BENCH, "requests.jsonl")):
         if r["test"] not in bench.CHATS:
             out[("bench", r["test"], r["id"], r["arm"])] = r["messages"]
