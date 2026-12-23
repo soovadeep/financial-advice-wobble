@@ -75,3 +75,7 @@ statistics only if all four cells are readable; the number dropped is reported.
   complete. To make those whole households, the remaining cells are now asked ten households at a time, in the
   order the households were drawn, instead of in random order over all 200. The first households of the draw are
   themselves a random sample. The analysis uses the households with all four cells from all seven models.
+- 22 Dec 2026, end of the run: 4,744 of 5,600 cells answered for $11.78. Eight requests were refused for lack of
+  prepaid credit; those cells were asked again near the end of the run. The first 160 households of the draw have all 28 cells and
+  are the ones analyzed. The analysis code is as committed before the run, except that it now keeps only whole
+  households.

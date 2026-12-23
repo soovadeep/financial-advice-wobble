@@ -71,6 +71,10 @@ the consistency of LLMs usually holds the user's information fixed and varies th
 \citep{sclar,mizrahi,elazar,atil}. We hold the prompt fixed and vary the information in the way real users varied it.
 The test needs no view on what the right advice is.
 
+The question reaches beyond finance. Assistants increasingly adapt to what users say about themselves, and what people
+say about themselves is a measurement with error. Risk tolerance is a useful case, because the same people have been
+asked twice in public surveys and because the output, a percentage, is easy to compare.
+
 We use two public datasets in which people answered a risk question twice, and seven LLMs from five providers. We
 first measure how often answers change and whether changes in people's lives explain it (Section~\ref{sec:noise}). We
 then give each model the same household with its first and its second answer
@@ -82,7 +86,8 @@ the client whether a changed answer is a mistake or a real change. We find:
 \begin{itemize}
 \setlength{\itemsep}{1pt}
 \item \textbf{Advice follows the answer.} Changing only the answer moves the recommended stock share by 10 to 16
-  percentage points on average, and most for clients under 40.
+  percentage points on average, and most for clients under 40. Updating the household's finances by the
+  same two years, with the answer fixed, moves it by 4.
 \item \textbf{We find little sign of real change.} Observed life changes explain about 2\% of the changes in
   answers, and six models react in proportion only if nearly all changes are real.
 \item \textbf{A warning is the wrong fix.} It steadies the advice by moving everyone toward the middle: clients who
@@ -91,7 +96,7 @@ the client whether a changed answer is a mistake or a real change. We find:
   from about 33 points to 2 and keeps the response to a real change.
 \end{itemize}
 
-We release the code and all 77,014 model replies.\footnote{\url{https://anonymous.4open.science/r/financial-advice-wobble-B279/}}
+We release the code and all 81,758 model replies.\footnote{\url{https://anonymous.4open.science/r/financial-advice-wobble-B279/}}
 We do not claim that LLMs advise worse than people, or that steadier advice is better for every client. We measure
 recommendations, not harm.
 
@@ -195,6 +200,13 @@ so the swing comes from the answer and not from the model's sampling.
 
 \paragraph{Not the crisis.} In the Basel--Berlin retest, with six months and no crisis between the answers, the swing is
 11.2 to 17.7 points, about as large as in the US panel.
+
+\paragraph{Not the frozen finances.} In the main audit, everything but the answer stays at its 2007 value, while a
+returning client's finances would have changed too. We therefore gave the models 160 of the households with their 2007 or 2009
+facts and their 2007 or 2009 answer, in all four combinations. We committed the plan for this test before collecting any of its answers. When
+everything changes, the advice moves by 18.0 points on average [14.7, 21.4]; when only the answer changes, by 17.0 [13.6, 20.5];
+and when only the facts change, by 4.0 [3.3, 4.8]. The answer accounts for 93\% of the squared change [89, 95]
+(Appendix~\ref{app:results}). Changing finances add a little to the swing and do not offset it.
 
 \paragraph{Not the wording or the settings.} We repeated the audit on 100 households with a system prompt that makes
 the model a fiduciary, with the client describing themselves in the first person, and with a request for a split
@@ -417,7 +429,8 @@ say which answer changes were noise. The life-changes check sees only what the s
 benchmark rests on assumptions that we can probe but not verify, in particular that a model told an answer is very
 reliable shows its undiscounted response to it.
 
-In the main audit only the answer changes. Over two years a household's finances change too, and we do not measure how the two combine.
+In the main audit only the answer changes. The test in which the finances change too covers 160 households and the five facts in the
+profile, not changes such as health or job security.
 The Basel--Berlin profiles lack age and wealth, so differences between the two samples are not controlled comparisons. The US panel
 excludes households with less than \$5,000 in financial assets, who may be the most exposed.
 
@@ -435,11 +448,13 @@ none of the providers' terms prohibits benchmarking. The replies are released fo
 financial advice and no person received them as such. Someone could tune an adviser to pass this audit on our
 households without improving its behavior for real clients, so we recommend auditing with a firm's own returning clients.
 
-\paragraph{Use of generative AI.} Generative AI (Claude, Anthropic; Opus 5.5) was used as a coding assistant for the
+\section*{Acknowledgments}
+
+Generative AI (Claude, Anthropic; Opus 5.5) was used as a coding assistant for the
 analysis scripts and to draft and edit text. The authors directed the work, made every design decision, and reviewed
 every analysis and every sentence; all numbers in the paper are produced by the released scripts from the saved model
 answers. Claude models are among the systems audited. The main audit's protocol, prompts and sample were fixed before any
-results were seen, the clarification test's plan and analysis code were committed before any of its answers were
+results were seen, the plans and analysis code of the clarification test and of the test with updated finances were committed before any of their answers were
 collected, and every prompt applies identically to every model.
 
 \bibliography{references}
@@ -457,7 +472,7 @@ twice. Fees are those reported for every recorded attempt. Two answers: the 2007
 \end{table*}
 
 \paragraph{Models and settings.} All requests went through OpenRouter's chat-completions API with its default
-provider routing (the serving provider was not recorded for the main audit), between 9 and 11 October 2026 (US Pacific time). Identifiers:
+provider routing (the serving provider was not recorded for the main audit), between 9 and 11 October 2026, and on 22 December 2026 for the test with updated finances (US Pacific time). Identifiers:
 \nolinkurl{anthropic/claude-sonnet-5.5}, \nolinkurl{anthropic/claude-haiku-5.5}, \nolinkurl{openai/gpt-6.1-sol},
 \nolinkurl{openai/gpt-6-luna}, \nolinkurl{google/gemini-3.8-flash}, \nolinkurl{x-ai/grok-4.7} and
 \nolinkurl{mistralai/mistral-large-4-0}. Requests carried no sampling parameters, so temperature, output length and
@@ -548,7 +563,26 @@ largest is Mistral Large 4 in the client's voice ($+2.5$ [0.5, 4.7]). At tempera
 households is 12.1 to 17.6 points, against 11.8 to 18.2 at the default; no model's paired difference is distinguishable
 from zero. The first 200 households alone give a swing of 11.2 to 18.1 points, and the 600 added later in the same way give 10.3 to 15.7.
 
-Figure~\ref{fig:curve} shows the response to the 0--10 rating. At an answer of 0, GPT-6.1 Sol and Gemini 3.8 Flash
+\begin{table*}[t]
+\centering\small
+\begin{adjustbox}{max width=\textwidth}\input{tables/facts.tex}\end{adjustbox}
+\caption{When the finances change too (160 US panel households). First three columns: average change in the recommended stock share,
+in percentage points, from the 2007 facts and answer. Answer's share: see text. Last column: how much larger the swing is with the
+2009 facts than with the 2007 facts. 95\% bootstrap intervals.}
+\label{tab:facts}
+\end{table*}
+
+\paragraph{When the finances change too.} The facts are age, education, income, net worth and financial assets, as the survey recorded
+them in 2007 and in 2009. For each household, the total change in advice, $D$, is the sum of an answer part, $A$, and a facts part:
+$A$ is the effect of the answer averaged over the two sets of facts. The answer's share in Table~\ref{tab:facts} is $\sum A D / \sum D^2$
+over households. It is at least 88\% for every model. Across households, the two parts are uncorrelated ($-0.03$ [$-0.11$, 0.06]). For
+the 69 households whose answer changed, advice moves as much when everything changes as when only the answer does
+(difference $-0.4$ points [$-1.4$, 0.4]). For the other 91, updating the facts moves it by 3.6 points [2.7, 4.6]. Without the
+15 households whose assets had fallen below \$5,000 by 2009, the answer's share is 95\% [93, 97].
+We planned 200 households and set a spending limit in advance. The replies cost more than expected, so early in the run, before any analysis, we
+switched to asking the households in the order in which they had been drawn, and 160 were complete when the limit was reached.
+
+\paragraph{The whole scale.} Figure~\ref{fig:curve} shows the response to the 0--10 rating. At an answer of 0, GPT-6.1 Sol and Gemini 3.8 Flash
 advise all 100 clients to hold no stocks, whatever their age, wealth or horizon.
 
 \section{The Benchmark}\label{app:lambda}

@@ -155,6 +155,7 @@ def accounting_table(rc):
             ("Response curve, 100 households from the 2022 survey (answers 0--10)", ["llm_robust:curve"]),
             ("Temperature 0, first 100 households", ["llm_robust:temp0"]),
             ("Reliable-answer note, first 200 households (two answers)", ["llm_robust:reliable"]),
+            ("Changing finances, first 200 households in order (two answers, two years' facts)", ["llm_robust:facts"]),
             ("Clarification test, pilot, 25 other households", ["clarify:clarifypilot"]),
             ("Clarification test, first 200 households (four conditions, two repeats)", ["clarify:clarify"])]
     keys = [k for _, ks in runs for k in ks]
@@ -398,6 +399,18 @@ def age_benchmark_table(ch):
           "Observed / benchmark \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
+def facts_table(fa):
+    rows = []
+    for m in ORDER + ["mean of models"]:
+        v = fa["all"][m]
+        rows.append(("\\midrule\n" if m == "mean of models" else "") + f"{NAMES.get(m, 'Mean of models')} & {c(v['total'])} & "
+                    f"{c(v['answer_only_07'])} & {c(v['finances_only_07'])} & {c(v['answer_share'], 2)} & "
+                    f"{c(v['total_minus_answer_only'])} & {c(v['swing_09_minus_07'])} \\\\")
+    write("facts.tex", "\\begin{tabular}{lllllll}\n\\toprule\n & \\multicolumn{3}{c}{Change in advice when} & Answer's share & "
+          "Everything $-$ & Answer only, \\\\\n\\cmidrule(lr){2-4}\n & everything changes & only the answer & only the finances & "
+          "of the change & answer only & 2009 $-$ 2007 facts \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+
+
 def main():
     setup_style()
     eb, bm, rel = load("swing.json"), load("benchmark.json"), load("corrected_benchmark.json")
@@ -410,6 +423,7 @@ def main():
     by_rho_table(rel)
     breakeven_table(rel)
     age_benchmark_table(ch)
+    facts_table(load("facts_change.json"))
     who_table(who, extra)
     fixes_table(eb)
     accounting_table(extra)

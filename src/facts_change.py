@@ -7,7 +7,8 @@ Follows docs/changing-finances-plan.md. The first 200 audited US panel household
 P1 the answer's share of the squared total change, sum(A D) / sum(D^2)
 P2 mean |D| minus the swing of the main audit's design (only the answer changes, 2007 facts)
 P3 the swing at the 2009 facts minus the swing at the 2007 facts
-Households with all four cells from all seven models are used. Intervals: 2,000 bootstrap draws of households (seed 2045), shared by all models.
+Uses the households with all four cells from all seven models. Intervals: 2,000 bootstrap draws of households
+(seed 2045), shared by all models.
 
 Run: python3 src/facts_change.py   (writes results/facts_change.json)
 """
