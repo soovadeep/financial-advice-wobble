@@ -30,7 +30,7 @@ later. We present a benchmark for what language models do with such answers. It 
 answers, keeps all other facts fixed, and measures how far a model's advice moves between the two, how that compares with what the
 answer's reliability can justify, whether the model asks about a changed answer, and whether one question lets it tell a mistake from a real change.
 We release the requests, a one-command test for new models and more than 100,000 replies of nine models from seven providers.
-Every model follows whichever answer it gets: where the answer changed, the recommended stock share moves by 26 to 40 percentage points. Telling the model 13 facts
+Every model follows whichever answer it gets: on the 200 households that all nine models saw, the recommended stock share moves by 26 to 40 percentage points where the answer changed. Telling the model 13 facts
 about the client instead of 5 lowers this swing by a fifth. Whether the swing is too large depends on assumptions about how reliable the answers are: under ours, eight of the nine models react in proportion only if most of the
 variation in the answer changes is real, and an Australian panel asked nearly the same question suggests that little of it is. The other results need no such assumption. In 900 chats, no model held back a new
 number to ask about the change first. One line that tells them to ask was enough for 98\% of the replies. When the question is supplied, the change in advice after a mistaken
@@ -99,7 +99,7 @@ We turn this into a benchmark and contribute:
   answers of the same person, the requests built from them, and more than 100,000 model replies.
 \item \textbf{A scorecard of four measures} that need no view on the right advice. Three are measured directly; the reliability-adjusted one rests on assumptions. One command adds a new model in 3,700
   requests (Section~\ref{sec:design}).
-\item \textbf{Results for nine models} from seven providers (Sections~\ref{sec:results}--\ref{sec:fix}).
+\item \textbf{Results for nine models} from seven providers: seven models on all 800 households, two on 200 (Sections~\ref{sec:results}--\ref{sec:fix}).
 \end{itemize}
 
 \noindent We find:
@@ -112,8 +112,7 @@ We turn this into a benchmark and contribute:
   answers. In an Australian panel asked nearly the same question, real change is about 11\% of the variance of two-year changes; the US share is unknown. Under the assumptions of Section~\ref{sec:bench} and with the basic profile, eight of the nine models react in proportion only if it makes up 86\% to 102\% (lower interval bounds 69\% to 84\%).
 \item \textbf{A warning is the wrong fix.} It steadies the advice by moving everyone toward the middle: clients who
   refuse any risk are advised 22\% stocks instead of 4\%. It also halves the response to a real change.
-\item \textbf{Asking works.} One clarifying question lets every model separate
-  a mistake from a real change: the change in advice after a mistaken answer falls from about 33 points to 2, and the response
+\item \textbf{Asking works.} When the client's reply is clear, one clarifying question lets every model separate a mistake from a real change: the change in advice after a mistaken answer falls from about 33 points to 2, and the response
   to a real change is kept.
 \item \textbf{By themselves, models do not wait to ask.} In 900 chats in which a client reports a new answer, no reply holds back a new
   number to ask about the change first. With one added line that tells the model to ask if the answer changes, 98\% do, and none do when the answer is the same.
