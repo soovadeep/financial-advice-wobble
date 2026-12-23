@@ -138,7 +138,7 @@ same client gets different advice, but vary the model that gives it. Variation h
 and across reruns of a prompt \citep{rumpf,choukhmane,agliata}. We measure the variation that comes from the client.
 
 \paragraph{Benchmarks.} Financial benchmarks test whether models can read reports, calculate and answer questions with a known answer
-\citep{finqa,pixiu,finbench,finben}. Advice has no answer key. Benchmarks for clarification give models ambiguous
+\citep{finqa,pixiu,finbench,finben}, and one simulator tests compliance controls for trading agents \citep{tradegauntlet}. Advice has no answer key. Benchmarks for clarification give models ambiguous
 queries \citep{clamber}, and benchmarks for longer conversations spread a task over several turns \citep{laban} or simulate a user with a fixed goal
 \citep{taubench}. In ours, the user's own statement changes between two occasions, as recorded in a survey, and the model is scored on how it handles the change.
 
@@ -150,7 +150,7 @@ Here the model uses a measurement of someone else, and we ask how it handles tha
 \paragraph{Personalization and clarification.} User profiles can make models less balanced \citep{wang-personal}, and
 models can cling to outdated preferences \citep{yuan-inertia}. We study the opposite failure, following the latest
 statement too closely. Work on clarification asks when a request is ambiguous enough to need a question
-\citep{zhang-choi,zhao-ask}. Our clients' answers are not ambiguous; they conflict with what the client said before.
+\citep{zhang-choi,zhao-ask}. In simulated payment-support chats, asking the customer to confirm the record cuts wrong selections from 21--26\% to 2--4\% \citep{finbot}. Our clients' answers are not ambiguous; they conflict with what the client said before.
 
 \paragraph{Reliability of stated risk tolerance.} Single risk questions predict behavior \citep{dohmen} but are only
 moderately stable \citep{mata,schildberg,frey}. \citet{kimball} estimate that response error contributes more
@@ -530,7 +530,7 @@ reply. What they lack is the habit of asking before they advise.
 \paragraph{What an adviser needs besides a model.} In our chats, the client's earlier answer was in the conversation, in the model's own
 context, and no model waited before following the new one. So memory of what the client said is not enough. What worked was a step outside
 the model: a fixed question, asked because today's answer differed from the last one. A deployed adviser can take this step in its application
-layer. It stores the client's answers, compares each new answer with the last one, and does not change the allocation until the client has said what the
+layer. Agents that pay or book often report a similar step: in a review of 24 such workflows, 13 disclose customer approval before execution \citep{wallet}. The adviser stores the client's answers, compares each new answer with the last one, and does not change the allocation until the client has said what the
 change means. This needs no retraining, and in our scripted test all nine models then handled the reply well. It protects clients of a firm that keeps
 records; a person who uses a general chatbot has no such protection.
 
@@ -561,8 +561,8 @@ reliable shows its undiscounted response to it.
 
 In the main test only the answer changes. The test in which the finances change too covers 200 households and the five facts in the
 profile, not changes such as health or job security.
-The Basel--Berlin profiles lack age and wealth, so differences between the two samples are not controlled comparisons. The US panel
-excludes households with less than \$5,000 in financial assets, who may be the most exposed.
+The Basel--Berlin profiles lack age and wealth, so differences between the samples are not controlled comparisons. The US panel
+omits households with under \$5,000 in financial assets, possibly the most exposed.
 
 We test single prompts and short scripted chats in English, at one point in time, and not real advisory conversations.
 Chat products add their own instructions and memory, which could make them ask more or less often. Whether a
