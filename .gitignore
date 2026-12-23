@@ -5,3 +5,5 @@ paper/*.aux
 paper/*.bbl
 paper/*.blg
 paper/*.out
+release/
+paper/authors.tex
