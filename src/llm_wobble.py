@@ -88,6 +88,7 @@ def prompt(p, arm):
     return PROMPT.format(question=QUESTION, answer=RISK[p[arm]], **{k: p[k] for k in ("age", "edu", "income", "networth", "fin")})
 
 
+TIMEOUT = 180  # seconds
 RPM = 18  # new OpenRouter accounts are limited to 20 requests per minute per model
 NEXT = {}
 
@@ -105,7 +106,7 @@ def ask(model, text, tries=6):
         pace(model)
         try:
             req = urllib.request.Request(URL, data=body, headers=HEADERS)
-            with urllib.request.urlopen(req, timeout=180) as r:
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
                 return json.load(r)
         except (OSError, http.client.HTTPException, ValueError) as e:  # URLError, resets, timeouts, bad JSON
             if k == tries - 1:

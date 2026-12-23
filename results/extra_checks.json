@@ -571,11 +571,47 @@
    "extra_attempts": 45,
    "cost_usd": 1.232154025999999
   },
+  "bench:note": {
+   "requests": 800,
+   "readable": 800,
+   "extra_attempts": 0,
+   "cost_usd": 2.0719525686999987
+  },
+  "bench:clarify": {
+   "requests": 2000,
+   "readable": 2000,
+   "extra_attempts": 0,
+   "cost_usd": 3.650609318200002
+  },
+  "bench:chat": {
+   "requests": 400,
+   "readable": 400,
+   "extra_attempts": 0,
+   "cost_usd": 0.8439786009000002
+  },
+  "bench:reliable": {
+   "requests": 800,
+   "readable": 800,
+   "extra_attempts": 2,
+   "cost_usd": 1.3701318884999998
+  },
+  "bench:unsure": {
+   "requests": 400,
+   "readable": 400,
+   "extra_attempts": 0,
+   "cost_usd": 0.6642119591
+  },
+  "bench:label": {
+   "requests": 447,
+   "readable": 447,
+   "extra_attempts": 1,
+   "cost_usd": 0.2644927335
+  },
   "total": {
-   "requests": 90405,
-   "readable": 90401,
-   "extra_attempts": 677,
-   "cost_usd": 199.50407457449984
+   "requests": 95252,
+   "readable": 95248,
+   "extra_attempts": 680,
+   "cost_usd": 208.36945164339986
   }
  }
 }

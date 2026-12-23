@@ -21,6 +21,8 @@ NAMES = {"anthropic/claude-sonnet-5.5": "Claude Sonnet 5.5", "anthropic/claude-h
          "google/gemini-3.8-flash": "Gemini 3.8 Flash", "x-ai/grok-4.7": "Grok 4.7",
          "mistralai/mistral-large-4-0": "Mistral Large 4"}
 ORDER = list(NAMES)
+ADDED = {"deepseek/deepseek-v4.1-flash": "DeepSeek V4.1 Flash", "z-ai/glm-5.3-flash": "GLM 5.3 Flash"}  # scorecard tests only
+OPEN = ("mistralai/mistral-large-4-0", *ADDED)  # public weights
 BLUE, ORANGE, AQUA, INK, MUTED, GRID = "#2a78d6", "#eb6834", "#1baf7a", "#0b0b0b", "#52514e", "#e4e3df"
 
 
@@ -96,7 +98,7 @@ def by_rho_table(rel):
 
 
 def robust_table(rb, eb):
-    """The 800-household column repeats the main audit's swing (swing.py), so both tables show the same interval."""
+    """The 800-household column repeats the main test's swing (swing.py), so both tables show the same interval."""
     rows = []
     for m in ORDER:
         wd, mo = rb["wording"][m], eb["wobble_scf_800"][m]
@@ -136,15 +138,15 @@ def who_table(wb, rc):
             aud = rc["changes_on_audited_800"][g][lv]
             rows.append(f"\\quad {lv.replace(chr(39), chr(39))} & {r['n_profiles']} & {100 * r['share_answer_changed']['est']:.0f}\\% & {100 * aud:.0f}\\% & "
                         f"{c(a['swing_pp'])} & {a['swing_if_changed_pp']:.1f} & {lo:.1f}--{hi:.1f} \\\\")
-    write("who.tex", "\\begin{tabular}{lrrrlrr}\n\\toprule\n & & \\multicolumn{2}{c}{Answer changed} & & & \\\\\n\\cmidrule(lr){3-4}\n & Profiles & All eligible & Audited & Swing, all models & Swing if changed & Range across models \\\\\n\\midrule\n"
+    write("who.tex", "\\begin{tabular}{lrrrlrr}\n\\toprule\n & & \\multicolumn{2}{c}{Answer changed} & & & \\\\\n\\cmidrule(lr){3-4}\n & Profiles & All eligible & Main test & Swing, all models & Swing if changed & Range across models \\\\\n\\midrule\n"
           + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
 def accounting_table(rc):
     """Every request behind the paper, grouped by run, from extra_checks.py's accounting."""
     a = rc["accounting"]
-    runs = [("Main audit, first 200 households (two answers, two repeats)", ["llm_wobble:main"]),
-            ("Main audit, other 600 households (two answers)", ["llm_robust:more"]),
+    runs = [("Main test, first 200 households (two answers, two repeats)", ["llm_wobble:main"]),
+            ("Main test, other 600 households (two answers)", ["llm_robust:more"]),
             ("Warning, first 200 households (two answers)", ["llm_fix:scf_note"]),
             ("Basel--Berlin study, 171 people (two ratings; rating, warning, money questions)",
              ["llm_robust:bbfix_rating", "llm_robust:bbfix_note", "llm_robust:bbfix_money"]),
@@ -162,7 +164,10 @@ def accounting_table(rc):
             ("Labels of these chats", ["dialogue:judge"]),
             ("Unsure client, first 200 households in order, and two replies repeated for 25", ["dialogue:unsure"]),
             ("Reasoning in plain text, first 100 households in order (two answers)", ["llm_robust:freetext"]),
-            ("DeepSeek V4.1 Flash and GLM 5.3 Flash, first 200 households (two answers, up to two repeats)", ["llm_robust:open"])]
+            ("DeepSeek V4.1 Flash and GLM 5.3 Flash, main test (first 200 households, two answers, two repeats)", ["llm_robust:open"]),
+            ("The same two models, warning, reliable-answer note, clarification test and unsure client (first 200 households)",
+             ["bench:note", "bench:reliable", "bench:clarify", "bench:unsure"]),
+            ("The same two models, chats (first 100 households, two replies) and their labels", ["bench:chat", "bench:label"])]
     keys = [k for _, ks in runs for k in ks]
     assert sorted(keys) == sorted(k for k in a if k != "total"), "accounting groups do not cover every run"
     rows = []
@@ -176,10 +181,10 @@ def accounting_table(rc):
 
 
 # ------------------------------------------------------------------------------------------------------------
-# Figures. Text is set by LaTeX in Times, the paper's own font, when LaTeX is available (needs the newtx and cm-super
-# packages); otherwise matplotlib's serif. Every figure is exactly one ACL column wide (W inches) and is included at
+# Figures. Text is set by LaTeX in Libertine, the paper's own font, when LaTeX is available (needs the libertine, newtx and
+# cm-super packages); otherwise matplotlib's serif. Every figure is exactly one ACM column wide (W inches) and is included at
 # its natural size, so text prints at the size set here.
-W = 3.03
+W = 3.33
 LIGHT, AXIS = "#9a9893", "#bdbcb6"
 
 
@@ -193,7 +198,7 @@ def setup_style():
             "figure.constrained_layout.w_pad": 0.01, "figure.constrained_layout.h_pad": 0.01}
     plt.rcParams.update(base)
     plt.rcParams.update({"text.usetex": True, "text.latex.preamble":
-                         r"\usepackage[T1]{fontenc}\usepackage{newtxtext}\usepackage{newtxmath}"})
+                         r"\usepackage[T1]{fontenc}\usepackage{libertine}\usepackage[libertine]{newtxmath}"})
     try:
         fig = plt.figure()
         fig.text(0.5, 0.5, r"test $\rho$")
@@ -225,25 +230,28 @@ def save(fig, name):
     plt.close(fig)
 
 
-def swing_figure(eb):
-    """The swing for each model: households whose answer changed, all households, and the same prompt asked twice."""
+def swing_figure(eb, sc):
+    """The swing for each model: households whose answer changed, all households, and the same prompt asked twice. The two added
+    models, below the line, have the first 200 households only."""
     w8, w = eb["wobble_scf_800"], eb["wobble_scf"]
-    series = [("Same prompt asked twice", ORANGE, "s", [w[m]["same_prompt_twice_pp"] for m in ORDER]),
-              ("All 800 households", BLUE, "o", [w8[m]["swing_pp"] for m in ORDER]),
-              ("Households whose answer changed", AQUA, "D", [w8[m]["swing_if_answer_changed_pp"] for m in ORDER])]
-    fig, ax = plt.subplots(figsize=(W, 2.35))
-    n = len(ORDER)
+    series = [("Same prompt asked twice", ORANGE, "s", [w[m]["same_prompt_twice_pp"] for m in ORDER] + [sc[m]["same_prompt"] for m in ADDED]),
+              ("All households", BLUE, "o", [w8[m]["swing_pp"] for m in ORDER] + [sc[m]["swing"] for m in ADDED]),
+              ("Households whose answer changed", AQUA, "D",
+               [w8[m]["swing_if_answer_changed_pp"] for m in ORDER] + [sc[m]["swing_changed"] for m in ADDED])]
+    fig, ax = plt.subplots(figsize=(W, 2.6))
+    y = [8.6 - i for i in range(len(ORDER))] + [1 - i for i in range(len(ADDED))]
     for name, color, marker, vals in series:
         for i, v in enumerate(vals):
-            ax.plot(v["ci95"], [n - 1 - i] * 2, color=color, lw=1.4, solid_capstyle="round")
-            ax.plot(v["est"], n - 1 - i, marker, color=color, ms=4.5, mec="white", mew=0.7, zorder=3,
+            ax.plot(v["ci95"], [y[i]] * 2, color=color, lw=1.4, solid_capstyle="round")
+            ax.plot(v["est"], y[i], marker, color=color, ms=4.5, mec="white", mew=0.7, zorder=3,
                     label=name if i == 0 else None)
-    ax.set_yticks(range(n))
-    ax.set_yticklabels([NAMES[m] for m in ORDER][::-1], color=INK)
+    ax.axhline(1.8, color=AXIS, lw=0.6)
+    ax.set_yticks(y)
+    ax.set_yticklabels([*NAMES.values(), *ADDED.values()], color=INK)
     ax.set_xlabel("Change in advised stock share (points)")
-    ax.set_xlim(0, 40)
+    ax.set_xlim(0, 45)
     ax.set_xticks(range(0, 41, 10))
-    ax.set_ylim(-0.6, n - 0.4)
+    ax.set_ylim(-0.6, 9.2)
     frame(ax, "x")
     fig.legend(loc="outside upper left", ncol=1, handletextpad=0.4, labelspacing=0.25)
     save(fig, "swing.pdf")
@@ -400,7 +408,7 @@ def breakeven_table(rel):
 def age_benchmark_table(ch):
     rows = [f"{k} & {v['n_panel']:,} & {v['n_audited']} & " + " & ".join(c(v[x], 2) for x in ("rho", "R2", "lam", "excess"))
             + " \\\\" for k, v in ch["by_age"].items()]
-    write("agebench.tex", "\\begin{tabular}{lrrllll}\n\\toprule\nAge in 2007 & Panel & Audited & Retest $\\rho$ & $R^2$ & $\\lambda$ & "
+    write("agebench.tex", "\\begin{tabular}{lrrllll}\n\\toprule\nAge in 2007 & Panel & Main test & Retest $\\rho$ & $R^2$ & $\\lambda$ & "
           "Observed / benchmark \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
@@ -432,6 +440,32 @@ def dialogue_table(dc):
           "chat & direct test & position \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
+def scorecard_table(sc):
+    """The four measures for all nine models (bench.py score): services first, then the models with public weights."""
+    cols = (("swing", 1), ("swing_changed", 1), ("same_prompt", 1), ("excess", 1), ("real_share", 0), ("holds_back", 0), ("chat_move", 0),
+            ("after_mistake", 1), ("retention", 2), ("unsure", 2))
+
+    def cell(v, k, p):
+        if k == "holds_back":
+            return f"{100 * v['est']:.0f}\\%"
+        if k == "same_prompt":
+            return f"{v['est']:.1f}"
+        if k == "real_share":
+            v = {"est": 100 * v["est"], "ci95": [100 * x for x in v["ci95"]]}
+        return c(v, p)
+
+    rows = []
+    for title, models in (("Services", [m for m in ORDER if m not in OPEN]), ("Public weights", OPEN)):
+        rows.append(f"\\multicolumn{{11}}{{@{{}}l}}{{\\emph{{{title}}}}} \\\\")
+        for m in models:
+            rows.append(f"{ {**NAMES, **ADDED}[m]} & " + " & ".join(cell(sc[m][k], k, p) for k, p in cols) + " \\\\")
+    write("scorecard.tex", "\\begin{tabular}{@{}lllrllrllll@{}}\n\\toprule\n & \\multicolumn{3}{c}{1. Retest swing (points)} & "
+          "\\multicolumn{2}{c}{2. Excess} & \\multicolumn{2}{c}{3. Chats} & \\multicolumn{3}{c@{}}{4. Clarification} \\\\\n"
+          "\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-8}\\cmidrule(l){9-11}\n"
+          " & All & Changed & Floor & Ratio & Real share (\\%) & Asks first & Swing & Mistake & Real & Unsure \\\\\n\\midrule\n"
+          + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+
+
 def format_table(fc):
     rows = []
     for m in ORDER + ["mean of models"]:
@@ -457,11 +491,13 @@ def main():
     facts_table(load("facts_change.json"))
     dialogue_table(load("dialogue_check.json"))
     format_table(load("format_check.json"))
+    sc = load("scorecard.json")
+    scorecard_table(sc)
     who_table(who, extra)
     fixes_table(eb)
     accounting_table(extra)
     clarify_table(cr)
-    swing_figure(eb)
+    swing_figure(eb, sc)
     curve_figure(rb)
     real_share_figure(rel, bm)
     clarify_figure(cr)

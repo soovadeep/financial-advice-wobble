@@ -329,7 +329,7 @@ def ask(model, msgs, tries=6, temperature=None):
         w.pace(model)
         try:
             req = urllib.request.Request(w.URL, data=body, headers=w.HEADERS)
-            with urllib.request.urlopen(req, timeout=180) as r:
+            with urllib.request.urlopen(req, timeout=w.TIMEOUT) as r:
                 out = json.load(r)
             if out.get("error") and not out.get("choices") and k < tries - 1:
                 time.sleep(30)  # provider at capacity etc., reported in the body: wait and retry
