@@ -86,3 +86,7 @@ All made from fees and error counts alone, before any answer was analyzed.
   test 5 rises to $2.30.
 - 22 Dec 2026, no answers of test 3 collected: the free-text replies of test 1 cost more than assumed, so test 3 asks for the
   reasoning "in one paragraph", which keeps it at 100 households. Its stop falls to $4.90, so that the total stays at $22.
+- 22 Dec 2026, 179 of 700 conversations labeled, none of the labels analyzed: Gemini 3.8 Flash, which settles disagreements, costs about one cent
+  per label, 30 times the other two. GLM 5.3 Flash takes its place for all conversations. The 45 labels by Gemini stay in the
+  file and are not used. The stop for labels rises to $1.10. Test 4 ended $0.50 under its stop, so test 3's goes back up to $5.30; the
+  total stays below $22.
