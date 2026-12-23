@@ -1,0 +1,20 @@
+\begin{tabular}{lrrrrrrrr@{\hspace{1.8em}}lll}
+\toprule
+ & \multicolumn{4}{c}{Change after mistake $S$} & \multicolumn{4}{c}{Response to real change $R$} & \multicolumn{2}{c}{Retention of $R$} & Clarify: shift, \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-11}
+ & Direct & Warn & Clarify & One turn & Direct & Warn & Clarify & One turn & Warn & Clarify & stable client \\
+\midrule
+Claude Sonnet 5.5 & 22.9 & 9.1 & 2.6 & 2.6 & 22.9 & 8.8 & 32.4 & 31.4 & 0.38 {\scriptsize [0.35, 0.41]} & 1.42 {\scriptsize [1.37, 1.47]} & $-$2.8 {\scriptsize [$-$3.5, $-$2.1]} \\
+Claude Haiku 5.5 & 30.9 & 11.4 & 2.1 & 2.7 & 30.7 & 11.2 & 35.8 & 33.7 & 0.36 {\scriptsize [0.34, 0.39]} & 1.17 {\scriptsize [1.13, 1.20]} & 0.4 {\scriptsize [$-$0.2, 1.0]} \\
+GPT-6.1 Sol & 33.5 & 29.5 & 1.2 & 0.9 & 33.4 & 29.5 & 35.1 & 35.1 & 0.88 {\scriptsize [0.86, 0.91]} & 1.05 {\scriptsize [1.04, 1.07]} & $-$0.2 {\scriptsize [$-$0.5, 0.1]} \\
+GPT-6 Luna & 36.0 & 20.2 & 1.5 & 1.4 & 35.5 & 20.0 & 36.2 & 36.3 & 0.56 {\scriptsize [0.53, 0.59]} & 1.02 {\scriptsize [1.00, 1.04]} & $-$1.1 {\scriptsize [$-$1.5, $-$0.7]} \\
+Gemini 3.8 Flash & 38.1 & 24.0 & 1.1 & 1.0 & 38.1 & 24.0 & 38.9 & 38.6 & 0.63 {\scriptsize [0.59, 0.66]} & 1.02 {\scriptsize [1.01, 1.04]} & $-$0.5 {\scriptsize [$-$0.7, $-$0.2]} \\
+Grok 4.7 & 37.2 & 16.1 & 1.8 & 1.6 & 36.5 & 15.4 & 37.8 & 38.2 & 0.42 {\scriptsize [0.37, 0.47]} & 1.04 {\scriptsize [1.02, 1.06]} & $-$0.2 {\scriptsize [$-$0.7, 0.2]} \\
+Mistral Large 4 & 36.0 & 14.1 & 2.9 & 4.0 & 35.6 & 13.5 & 41.1 & 40.2 & 0.38 {\scriptsize [0.35, 0.42]} & 1.15 {\scriptsize [1.12, 1.19]} & $-$0.5 {\scriptsize [$-$1.1, 0.1]} \\
+\addlinespace
+DeepSeek V4.1 Flash & 36.3 & -- & 3.1 & -- & 34.6 & -- & 37.4 & -- & -- & 1.08 {\scriptsize [1.04, 1.13]} & 0.3 {\scriptsize [$-$0.6, 1.2]} \\
+GLM 5.3 Flash & 33.3 & -- & 3.4 & -- & 33.0 & -- & 36.1 & -- & -- & 1.09 {\scriptsize [1.06, 1.13]} & $-$0.1 {\scriptsize [$-$0.7, 0.5]} \\
+\midrule
+Mean of the seven & 33.5 & 17.8 & 1.9 & 2.0 & 33.2 & 17.5 & 36.8 & 36.2 & 0.52 {\scriptsize [0.50, 0.54]} & 1.12 {\scriptsize [1.11, 1.14]} & $-$0.7 {\scriptsize [$-$0.9, $-$0.5]} \\
+\bottomrule
+\end{tabular}
