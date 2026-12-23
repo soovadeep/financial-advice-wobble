@@ -79,3 +79,5 @@ statistics only if all four cells are readable; the number dropped is reported.
   prepaid credit; those cells were asked again near the end of the run. The first 160 households of the draw have all 28 cells and
   are the ones analyzed. The analysis code is as committed before the run, except that it now keeps only whole
   households.
+- 22 Dec 2026, after the results on 160 households were known: the remaining 40 households are asked too (856 cells, $2.60 more at
+  most), so that the test covers the 200 households planned. The analysis is unchanged. See `followup-tests-plan.md`, test 4.

@@ -155,9 +155,14 @@ def accounting_table(rc):
             ("Response curve, 100 households from the 2022 survey (answers 0--10)", ["llm_robust:curve"]),
             ("Temperature 0, first 100 households", ["llm_robust:temp0"]),
             ("Reliable-answer note, first 200 households (two answers)", ["llm_robust:reliable"]),
-            ("Changing finances, first 200 households in order (two answers, two years' facts)", ["llm_robust:facts"]),
+            ("Changing finances, first 200 households (two answers, two years' facts)", ["llm_robust:facts"]),
             ("Clarification test, pilot, 25 other households", ["clarify:clarifypilot"]),
-            ("Clarification test, first 200 households (four conditions, two repeats)", ["clarify:clarify"])]
+            ("Clarification test, first 200 households (four conditions, two repeats)", ["clarify:clarify"]),
+            ("Chats without a prompted question, first 100 households (two replies)", ["dialogue:ask1", "dialogue:ask2"]),
+            ("Labels of these chats", ["dialogue:judge"]),
+            ("Unsure client, first 200 households in order, and two replies repeated for 25", ["dialogue:unsure"]),
+            ("Reasoning in plain text, first 100 households in order (two answers)", ["llm_robust:freetext"]),
+            ("DeepSeek V4.1 Flash and GLM 5.3 Flash, first 200 households (two answers, up to two repeats)", ["llm_robust:open"])]
     keys = [k for _, ks in runs for k in ks]
     assert sorted(keys) == sorted(k for k in a if k != "total"), "accounting groups do not cover every run"
     rows = []
@@ -411,6 +416,32 @@ def facts_table(fa):
           "of the change & answer only & 2009 $-$ 2007 facts \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
+def pct(s):
+    return c({"est": 100 * s["est"], "ci95": [100 * x for x in s["ci95"]]}, 0)
+
+
+def dialogue_table(dc):
+    """Chats in which nothing tells the model to ask, and the client who is not sure."""
+    rows = []
+    for m in ORDER + ["mean of models"]:
+        a, u = dc["ask"]["models"][m], dc["unsure"]["models"][m]
+        rows.append(("\\midrule\n" if m == "mean of models" else "") + f"{NAMES.get(m, 'Mean of models')} & {pct(a['asks'])} & "
+                    f"{pct(a['only_warns'])} & {pct(a['neither'])} & {c(a['move'])} & {c(a['move_direct'])} & {c(u['position'], 2)} \\\\")
+    write("dialogue.tex", "\\begin{tabular}{lllllll}\n\\toprule\n & \\multicolumn{3}{c}{Second reply (\\%)} & "
+          "\\multicolumn{2}{c}{Change in advice (points)} & Unsure client: \\\\\n\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}\n & asks the client & only warns & neither & "
+          "chat & direct test & position \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+
+
+def format_table(fc):
+    rows = []
+    for m in ORDER + ["mean of models"]:
+        v = fc["freetext"]["models"][m]
+        rows.append(("\\midrule\n" if m == "mean of models" else "") + f"{NAMES.get(m, 'Mean of models')} & {c(v['swing_json'])} & "
+                    f"{c(v['swing_free'])} & {c(v['difference'])} \\\\")
+    write("format.tex", "\\begin{tabular}{llll}\n\\toprule\n & JSON only & Plain text & Difference \\\\\n\\midrule\n" + "\n".join(rows)
+          + "\n\\bottomrule\n\\end{tabular}\n")
+
+
 def main():
     setup_style()
     eb, bm, rel = load("swing.json"), load("benchmark.json"), load("corrected_benchmark.json")
@@ -424,6 +455,8 @@ def main():
     breakeven_table(rel)
     age_benchmark_table(ch)
     facts_table(load("facts_change.json"))
+    dialogue_table(load("dialogue_check.json"))
+    format_table(load("format_check.json"))
     who_table(who, extra)
     fixes_table(eb)
     accounting_table(extra)

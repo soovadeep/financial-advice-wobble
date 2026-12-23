@@ -106,15 +106,17 @@ def accounting():
     """Each request is one (experiment, model, profile, arm, repeat); a request that hit a rate limit was retried, so
     it can have several rows. Count requests, those with a readable stock share, extra attempts, and all fees."""
     out = {}
-    for f in ("llm_wobble", "llm_fix", "llm_robust", "clarify"):
+    for f in ("llm_wobble", "llm_fix", "llm_robust", "clarify", "dialogue"):
         by = {}
         for l in open(os.path.join(w.OUT, f + ".jsonl")):
             r = json.loads(l)
-            by.setdefault((f"{f}:{r.get('exp', 'main')}", r["model"], r["id"], r["arm"], r.get("rep")), []).append(r)
+            by.setdefault((f"{f}:{r.get('exp', 'main')}", r["model"], r["id"], r.get("arm", r.get("about")), r.get("rep")), []).append(r)
         for k, rs in by.items():
             o = out.setdefault(k[0], {"requests": 0, "readable": 0, "extra_attempts": 0, "cost_usd": 0.0})
             o["requests"] += 1
-            o["readable"] += any(r.get("share") is not None for r in rs)
+            # chat replies count as readable if there is text, and labels if every field could be read
+            o["readable"] += any(r.get("share") is not None or r.get("labels") or (r.get("exp", "").startswith("ask") and r["text"])
+                                 for r in rs)
             o["extra_attempts"] += len(rs) - 1
             o["cost_usd"] += sum(r.get("cost") or 0.0 for r in rs)
     out["total"] = {k: sum(v[k] for v in out.values()) for k in ("requests", "readable", "extra_attempts", "cost_usd")}
