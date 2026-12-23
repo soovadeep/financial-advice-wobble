@@ -173,24 +173,33 @@ same advice is left out. The copying rule gets one of four right (25%). If the l
 ## Reply pairs
 
 **Question.** The four harder replies with a right answer come from eight templates of ours. The rule that copies the last statement gets only 25% of them right, but a rule written with the templates in view gets all of them: take the first statement that the
-reply names; if it names none, take the previous answer when the reply contains "nothing" or "same", and today's otherwise. Do models still understand the client when neither the order of the statements nor such words give the answer away?
+reply names; if it names none, take the previous answer when the reply contains "nothing" or "same", and today's otherwise. Do models still understand the client when neither the order of the statements nor the choice of words gives the answer away?
 
 **Design.** The exchange of the clarification test for the same 100 households, with 400 different client replies. Two language models write them that are not among the nine tested and come from other companies (Qwen4 Max and MiniMax M4). They see the
-household, both answers and the adviser's question, and none of our replies. Each household gets two pairs. In a pair, one reply means that today's answer was a mistake and the other that the change is real; both name the same statements in the
-same order and contain the same one of ten words (nothing, same, still, now, changed, mistake, different, before, wrong, again) and none of the other nine. In the first pair, both statements are named, the previous one first for half of
-the households. In the second, none is named (50 households), only the previous one (25) or only today's (25). A rule that goes by the order of the statements or by these words is therefore right exactly half the time.
+household, both answers and the adviser's question, and none of our replies. The two replies of a pair mean the opposite, that the previous answer holds or that today's does, and name the same statements in the same order. Each household gets two pairs:
+
+- *Natural.* The client explains a mistake or a change of mind. Both replies contain the same one of ten words (nothing, same, still, now, changed, mistake, different, before, wrong, again) and none of the other nine.
+- *Matched.* Both replies consist of exactly the same words, each used equally often, so only the way in which the words are put together tells them apart. Each pair mentions one of ten everyday topics, such as a talk in the family or news about the markets.
+
+One of a household's pairs names both statements, the previous one first for about half of the households; the other names none, only the previous one or only today's. Half of the households have the natural pair in the first role and half in the second. A rule
+that goes by the order of the statements gets exactly half of the replies right. A rule that goes by which words occur gets half of the matched replies right, whatever the words are, and so at most 75% of all.
 
 **Checks before use.** Code checks the statements, their order and the words. Two more outside models (Command A Plus and Nemotron 3 Ultra) read each reply without knowing what it should mean and say which answer describes the client: the previous one,
-today's, or unclear. A pair is kept if both readers get both meanings; otherwise it is written again, up to eight times, from the fifth time by the other writer. All four models work at low reasoning effort. The wording of the request to the writers may still be adjusted until the pairs pass, but no
-reply is changed or left out after one of the nine models has answered it. The share of replies that pass the first time is reported.
+today's, or unclear. A pair is kept if both readers get both meanings; otherwise it is written again, up to eight times, from the fifth time by the other writer. All four models work at low reasoning effort. No reply is changed or left out after one of the
+nine models has answered it. The share of pairs that pass the first time is reported.
 
-**Primary.** The share of the 400 replies after which the advice is on the right side, defined as for the harder replies, for each model and averaged. If the lower end of a model's interval is above 75%, it understands such replies; otherwise the paper
-says that it does not reach that level. This number is the "Harder" column of the main table, whatever it is, and the numbers for the templates move to the appendix.
+**Primary.** The share of the 400 replies after which the advice is on the right side, defined as for the harder replies, for each model and averaged. If the lower end of a model's interval is above 75%, which no rule of the two kinds above can exceed, it
+understands such replies; otherwise the paper says that it does not reach that level. This number is the "Harder" column of the main table, whatever it is, and the numbers for the templates move to the appendix.
 
-**Secondary.** The difference from the share for the templates; the share for mistakes and for real changes, and for replies that name both statements, one or none. Three rules for comparison: the last statement, the first statement, and the rule above
-that was written for the templates. Two word classifiers (naive Bayes on words and word pairs) show how far vocabulary alone gets: one learns from the templates, the other from the new replies of the other households (ten folds).
+**Secondary.** The share for natural and for matched pairs; the difference from the share for the templates; the share for replies after which the previous answer holds and those after which today's does, and for replies that name both statements, one or none.
+Three rules for comparison: the last statement, the first statement, and the rule above that was written for the templates. Two classifiers (naive Bayes) show how far vocabulary gets, one on single words and one also on every two neighboring words;
+each learns from the templates or from the new replies of the other households (ten folds).
 
-**Spending.** At most $12 for writing, checking and the nine models together. Requests go out household by household, so a stop leaves whole households.
+**Spending.** The limit covers writing, checking and the nine models together. Requests go out household by household, so a stop leaves whole households.
+
+**Departures.** The plan had two natural pairs for every household, and all 200 were written and passed the checks. The classifier on words and pairs of words, which learns from other households, sorted 97.5% of these 400 replies correctly, because mistakes come with
+words such as "slipped" and changes of mind with words such as "deliberately". So one natural pair of each household was replaced by a matched pair, and the primary threshold got its present reason. Both happened before any of the nine models saw a reply. The unused
+pairs are in `answers/client_replies.jsonl`.
 
 ## Told to ask
 

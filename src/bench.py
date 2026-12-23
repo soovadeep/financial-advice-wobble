@@ -14,8 +14,8 @@ Tests (200 households; chat, harder, told and told_same: the first 100)
   clarify   a returning client whose answer did or did not change, with and without a clarifying question and a scripted reply
   unsure    the same question, and the client does not know which answer is right
   chat      a two-message chat in which nothing tells the model to ask
-  harder    `clarify` with client replies that other language models wrote in pairs with the same statements and words but opposite
-            meanings (reply_pairs.py), and with one reply that contradicts itself (harder.py)
+  harder    `clarify` with client replies that other language models wrote in pairs of opposite meaning, half of them made of the same
+            words (reply_pairs.py), and with one reply that contradicts itself (harder.py)
   told      the second message of `chat` again, with one line that tells the model to ask why before giving a new number if the answer changes
   told_same `told` with a client whose answer has not changed
 
@@ -247,7 +247,7 @@ def score(got, model):
     old, new, unsure = D["clarify_A"], D["clarify_C"], share("unsure", "U")
     confirmed = d * (new - old)
     # harder replies: share of a household's four paired replies that move the advice to the right side
-    sides = [hd.right(share("harder", f"{k}_{s}"), *ends) for k in ("both", "other") for s, ends in (("B", (old, new)), ("C", (new, old)))]
+    sides = [hd.right(share("harder", f"{k}_{s}"), *ends) for k in ("natural", "matched") for s, ends in (("B", (old, new)), ("C", (new, old)))]
     between = lambda a: mean(np.where(np.isfinite(old + new + a), (a > np.minimum(old, new)) & (a < np.maximum(old, new)), np.nan))
 
     def excess(i, rho, R2):
