@@ -30,8 +30,8 @@ percentage points on average, and by 24 to 35 when the answer had changed; repea
 points at most. Observed changes in the households' lives explain about 2\% of the changes in their answers. Under a
 standard model of measurement error, six of the seven models react in proportion only if nearly all of the answer
 changes are real changes of mind. A model cannot tell from the new answer alone whether it is a mistake or a real change,
-but it can ask. By themselves, models rarely do: in chats where nothing prompted them to, 12\% of replies asked the client
-about the changed answer and none waited for a reply. When the question is supplied, it cuts the change in advice after a mistaken answer from
+but it can ask. By themselves, models do not wait to do so: in chats where nothing prompted them to ask, 98\% of replies to the changed
+answer gave new advice at once, and the rest contained no question. When the question is supplied, it cuts the change in advice after a mistaken answer from
 about 33 points to 2 and keeps the response to a real change. A warning that the answer is unreliable instead weakens both responses, and overrides
 cautious clients. Conversational advisers should be tested with the same person's repeated answers, and should ask when
 an answer changes.
@@ -102,8 +102,8 @@ the client whether a changed answer is a mistake or a real change. We find:
 \item \textbf{Asking works, when the client's reply is clear.} One clarifying question lets all seven models separate
   a mistake from a real change: the change in advice after a mistaken answer falls from about 33 points to 2, and the response
   to a real change is kept.
-\item \textbf{Models rarely ask by themselves.} In chats where nothing tells them to ask, 12\% of replies ask the client
-  about the changed answer, and none waits for a reply before moving the advice.
+\item \textbf{By themselves, models do not wait to ask.} In chats where nothing tells them to ask, 688 of 700 replies to the changed
+  answer give a new number at once, and the other 12 contain no question. Some replies do raise the change in passing.
 \end{itemize}
 
 We release the code and all 90,405 model replies.\footnote{\url{https://anonymous.4open.science/r/financial-advice-wobble-B279/}}
@@ -417,14 +417,16 @@ information that helps, not the conversation (Appendix~\ref{app:fix}).
 
 \paragraph{Do models ask by themselves?} This exchange hands the model the question. We therefore also ran 700 two-message chats
 in the client's own voice (100 households). The client asks for a stock share, then says that they filled in the questionnaire again and chose the
-other statement, and asks again. Nothing tells the model to ask. Only 12\% of the second replies [9, 15] ask the client about the change, typically by
-suggesting that they think about which answer fits them. The two Claude models account for 71 of these 84 replies, and none waits for an
-answer: 688 of the 700 replies give a new number at once, and none of the other 12 asks. The advice moves by 33 points, as far as in the direct condition.
+other statement, and asks again. Nothing tells the model to ask. No reply waits for an answer: 688 of the 700 second replies give a new number at
+once, and the other 12 contain no question. Only 17\% of the replies contain a question of any kind, and 1\% end with one. The advice moves by 33 points, as far
+as in the direct condition. Some replies do raise the change, typically by suggesting that the client think about which answer fits them. Whether that
+counts as asking depends on the reader: 12\% of replies [9, 15] ask about the change by the labels of language models, and 44\% [30, 60] by those of
+one author, who labeled 49 of them (agreement 63\%, Cohen's $\kappa = 0.34$; Appendix~\ref{app:fix}).
 
 \paragraph{When the client does not know.} Real clients may not know why their answer changed. When the scripted client replies that both
 statements seem about right (200 households), the advice lands a little less than halfway between the advice after ``unchanged'' and after ``deliberate
 change'': 0.46 of the way [0.44, 0.48], and between 0.42 and 0.53 for each model. So the models also hedge sensibly after an unclear
-reply. What they lack is the habit of asking.
+reply. What they lack is the habit of asking before they advise.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Discussion}\label{sec:discussion}
@@ -456,7 +458,7 @@ much the recommendation would change if the client answered again.
 People do not give the same answer about risk twice, and LLM advisers follow whichever answer they get. In our audit
 that moved the stock share by 10 to 16 points on average, more for younger clients, and by more than the answer's
 reliability justifies unless most answer changes are real. Telling models to trust the answer less overrides cautious
-clients. Asking the client does not, but models rarely ask unless they are told to.
+clients. Asking the client does not, but unless they are told to ask, models advise without waiting for an answer.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section*{Limitations}
@@ -472,8 +474,8 @@ The Basel--Berlin profiles lack age and wealth, so differences between the two s
 excludes households with less than \$5,000 in financial assets, who may be the most exposed.
 
 We test single prompts and short scripted chats in English, at one point in time, and not real advisory conversations.
-Chat products add their own instructions and memory, which could make them ask more or less often. Language models labeled whether a
-reply asks, and we did not measure their agreement with human raters. Our intervals reflect the sampling of households, conditional on the first of the survey's five
+Chat products add their own instructions and memory, which could make them ask more or less often. Whether a
+reply asks about the change is a matter of judgment on which language models and an author often differ, so our claim rests on counts that need no such label. Our intervals reflect the sampling of households, conditional on the first of the survey's five
 imputations, and leave out imputation and survey-design variance. The group analysis is observational.
 
 \section*{Ethical Considerations}
@@ -817,6 +819,14 @@ statement]. What percentage of my financial assets should I hold in stocks and s
 labeled every chat, and GLM 5.3 Flash settled the 28\% in which they differed on any field. On whether the reply asks about the change, the first two agree in 96\% of
 chats. A reply counts as asking if it asks why the answer changed, which of the two statements fits the client better, or whether the change is lasting. Another
 19\% of replies only warn that the change may not be real or that one answer may be unreliable (Table~\ref{tab:dialogue}).
+
+\paragraph{Human labels.} One author labeled 50 of the 700 second replies in random order, without seeing the name of the model or the language models' labels, by answering
+whether the reply asks the client about the changed answer. We drew the replies at random within the language models' labels (17 that ask, 17 that only warn, 16 that do neither).
+The first one, which only warns, was worked through beforehand as an example and is left out. The author said yes for 16 of the 17 replies labeled as asking, 13 of the 16
+labeled as only warning, and 4 of the 16 labeled as neither. Weighted by the size of each group, 44\% of the replies ask [30, 60]. The author's labels are closer to whether a reply raises the
+change at all: if replies that only warn count as asking, agreement rises from 63\% to 84\%. We made this comparison, and counted question marks, after seeing the author's labels.
+The line is thin. A reply that finds it ``worth deciding which better reflects how you would actually react'' is labeled as only warning, and one
+that finds it ``worth deciding which one reflects how you'd behave'' as asking.
 
 \paragraph{Unsure clients.} The question is the one of the clarification test, and the reply is one of \emph{``I am not sure. Both [previous] and [today's] seem about right to
 me, and I find it hard to choose''} and \emph{``I do not know. I could have picked either [today's] or [previous]; I find it hard to say which describes me.''} The two

@@ -364,6 +364,13 @@
    "x-ai/grok-4.7": 100,
    "mistralai/mistral-large-4-0": 100
   },
+  "question_marks": {
+   "n": 700,
+   "any": 116,
+   "at_the_end": 7,
+   "no_number": 12,
+   "no_number_and_any": 0
+  },
   "judges": {
    "n_conversations": 700,
    "agreement": {

@@ -5,6 +5,7 @@ ask     share of second replies that ask the client about the changed answer; th
         households' response in the `direct` condition of clarify.py
 unsure  position of the advice after "I am not sure" between the advice after "unchanged" (0) and "deliberate change"
         (1), and the October advice against the same prompts asked again
+The counts of question marks were added after the human label check (label_check.py).
 Intervals: 2,000 bootstrap draws of households (seed 2051), shared by all models.
 
 Run: python3 src/dialogue_check.py   (writes results/dialogue_check.json)
@@ -74,6 +75,15 @@ def final_labels(recs):
     return final, agree
 
 
+def question_marks(recs, final):
+    """Counts that need no labels: second replies with a question mark anywhere, and as their last character."""
+    said = {(r["model"], r["id"]): r["text"].translate(str.maketrans("", "", "*_>#")).strip() for r in recs if r["exp"] == "ask2" and r["text"]}
+    said = {k: v for k, v in said.items() if k in final}
+    return {"n": len(said), "any": sum("?" in v for v in said.values()), "at_the_end": sum(v.endswith("?") for v in said.values()),
+            "no_number": sum(not final[k]["gives_share"] for k in said),
+            "no_number_and_any": sum("?" in v and not final[k]["gives_share"] for k, v in said.items())}
+
+
 def ask(recs, ids, d, old):
     final, agree = final_labels(recs)
     whole = [i for i in ids[:dg.N_ASK] if all((m, i) in final for m in lr.MODELS)]
@@ -93,6 +103,7 @@ def ask(recs, ids, d, old):
                          "move": np.nanmean(v["move"][i]) if np.isfinite(v["move"][i]).any() else np.nan}
     return {"n_households": len(whole), "models": summarize(cols, stat, len(whole)),
             "n_with_both_numbers": {m: int(np.isfinite(v["move"]).sum()) for m, v in cols.items()},
+            "question_marks": question_marks(recs, final),
             "judges": {"n_conversations": len(agree["asks_about_change"]),
                        "agreement": {k: float(np.mean(v)) for k, v in agree.items()}}}
 

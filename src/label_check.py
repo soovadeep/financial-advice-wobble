@@ -4,6 +4,7 @@ Follows docs/followup-tests-plan.md. answers/human_labels.json says for each of 
 in the order shown, whether it asks the client about the changed answer (yes or no). The first reply was worked through
 with the labeler as an example, so it is left out. Reported: raw agreement and Cohen's kappa, and the share of the 700
 replies that ask by the author's labels, with each group of the language models' labels weighted by its size.
+Added after seeing these: agreement if replies that only warn count as asking too.
 Interval: 2,000 bootstrap draws of replies within each group (seed 2053).
 
 Run: python3 src/label_check.py   (writes results/label_check.json)
@@ -40,6 +41,7 @@ def main():
     boot = [share({g: rng.choice(i, len(i)) for g, i in groups.items()}) for _ in range(B)]
     asks = model == "asks"
     out = {"n": len(human), "agree_asks": float(np.mean(human == asks)), "kappa_asks": float(kappa(human, asks)),
+           "agree_asks_or_warns": float(np.mean(human == (model != "neither"))),
            "human_yes_by_model_label": {g: [int(human[i].sum()), len(i)] for g, i in groups.items()},
            "asks_share_human": {"est": float(share(groups)), "ci95": [float(np.percentile(boot, q)) for q in (2.5, 97.5)]},
            "asks_share_models": sizes["asks"] / total}

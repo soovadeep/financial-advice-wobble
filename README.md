@@ -57,6 +57,7 @@ Section numbers refer to the paper.
 | §7.1 and §7.2, the warning and more questions (Appendix F) | `swing.py`, `mechanisms.py`, `extra_checks.py` | `results/swing.json` |
 | §7.3, the clarifying question (Figure 5, Appendix F) | `clarify_check.py` | `results/clarify_check.json` |
 | §7.3, chats without a prompted question and unsure clients (Appendix F) | `dialogue_check.py` | `results/dialogue_check.json` |
+| §7.3, an author's labels against the language models' labels (Appendix F) | `label_check.py`, on the replies drawn by `label_sample.py` | `results/label_check.json` |
 | Appendix A, every request and its fee | `extra_checks.py` | `results/extra_checks.json` |
 | All tables and figures | `paper/make_assets.py` | `paper/tables/`, `paper/figures/` |
 

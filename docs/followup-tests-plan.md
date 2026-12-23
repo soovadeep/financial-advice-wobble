@@ -112,3 +112,8 @@ All made from fees and error counts alone, before any answer was analyzed.
   and was told that this is a no. That reply is now practice and is left out, so 49 replies count (17 "asks", 16 "only warns", 16 "neither").
 - 22 Dec 2026, end of the completion: tests 2, 3 and 5 now have all planned households (200, 100 and 200), with no failed requests. Recorded fees are
   $5.12 and the account was charged $5.11. The analysis code is unchanged.
+- 22 Dec 2026, after the human labels: the author said yes for 16 of 17 "asks", 13 of 16 "only warns" and 4 of 16 "neither". Agreement is 63%, kappa 0.34,
+  and the weighted share of replies that ask is 44% [30, 60], against 12% by the language models. No label was changed or asked for again. The paper
+  reports both and no longer says that models rarely ask. Its claim now rests on counts that need no such label and were added at this point: replies
+  that give a new number (688 of 700), that contain a question mark (116) and that end with one (7). None of the 12 replies without a number has one.
+  Also added: agreement when "only warns" counts as asking (84%).
