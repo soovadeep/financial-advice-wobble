@@ -1,12 +1,12 @@
 """Writes the benchmark files from the survey data, so that a new model can be tested without downloading the surveys.
 
-benchmark/requests.jsonl    every request: test, household id, arm, repeats, messages (chat, told: the client's second message too)
+benchmark/requests.jsonl    every request: test, household id, arm, repeats, messages (chat, told, told_same: the client's second message too)
 benchmark/households.jsonl  the 200 households: rounded facts shown to the model, both survey answers, the constructed change
                             of the clarification tests, and the facts as they enter the reference rule
 benchmark/reference.json    retest correlation of the answers, the share of it explained by the facts, and their bootstrap draws
 
 The tests and prompts are those of llm_wobble.py (main), llm_fix.py (note), llm_robust.py (reliable), clarify.py (clarify) and
-dialogue.py (unsure, chat) and harder.py (harder, told). Run them on a model with bench.py.
+dialogue.py (unsure, chat) and harder.py (harder, told, told_same). Run them on a model with bench.py.
 
 Run: python3 src/bench_build.py   (needs data/, see fetch_data.py; no API calls)
 """
@@ -54,8 +54,9 @@ def requests():
         yield {"test": "chat", "id": p["id"], "arm": "chat", "repeats": 1, "messages": user(first), "second_message": second}
     for pid, arm, msgs in hd.harder_jobs():
         yield {"test": "harder", "id": pid, "arm": arm, "repeats": 1, "messages": msgs}
-    for pid, msgs, second in hd.told_jobs():
-        yield {"test": "told", "id": pid, "arm": "chat", "repeats": 1, "messages": msgs, "second_message": second}
+    for test in ("told", "told_same"):
+        for pid, msgs, second in hd.told_jobs(same=test == "told_same"):
+            yield {"test": test, "id": pid, "arm": "chat", "repeats": 1, "messages": msgs, "second_message": second}
 
 
 def households():

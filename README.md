@@ -16,25 +16,25 @@ The scores of nine models are in Table 3 of the paper and in [`results/scorecard
 
 ## Test a model
 
-3,600 requests to any endpoint that follows the OpenAI chat format. No survey download is needed.
+3,700 requests to any endpoint that follows the OpenAI chat format. No survey download is needed.
 
 ```
 pip install -r requirements.txt
 export MY_KEY=...
 python3 src/bench.py run   --model MODEL --base-url https://HOST/v1 --key-env MY_KEY --cap 5
-python3 src/bench.py label --model MODEL --cap 0.5      # two small models read the 200 chats; uses OPENROUTER_API_KEY
+python3 src/bench.py label --model MODEL --cap 0.5      # two small models read the 300 chats; uses OPENROUTER_API_KEY
 python3 src/bench.py score --model MODEL                # prints the model's row next to the nine
 ```
 
 `--cap` is a hard limit in US dollars where the endpoint reports its fees, as OpenRouter does (the default endpoint). A stopped run resumes where it left
-off. The nine models cost between $0.40 and $22.95 each. Without the `label` step, the row leaves out the measures of the chats.
+off. The nine models cost between $0.41 and $23.24 each. Without the `label` step, the row leaves out the measures of the chats.
 
 The last row of the output is a rule and not a model: it copies the last risk statement it reads. A measure on which it does as well as a model does not show that
 the model understands the client.
 
 | File | Contents |
 |---|---|
-| `benchmark/requests.jsonl` | The 3,100 distinct requests: `test`, household `id`, `arm` (which version of the profile), `repeats`, `messages`, and for chats (`chat`, `told`) the client's `second_message` |
+| `benchmark/requests.jsonl` | The 3,200 distinct requests: `test`, household `id`, `arm` (which version of the profile), `repeats`, `messages`, and for chats (`chat`, `told`, `told_same`) the client's `second_message` |
 | `benchmark/households.jsonl` | The 200 households: the facts shown to the model, both survey answers, and the constructed change of the clarification tests |
 | `benchmark/reference.json` | Retest correlation and explained variance of the answers in the panel, with bootstrap draws, for the second measure |
 
@@ -105,8 +105,8 @@ only need them to repeat the paper's data collection.
 | `llm_robust.py run <exp>` | `wording`, `more` (the other 600 households), `curve` ($41.49 together); `bbfix`, the Basel–Berlin conditions with the rating as given ($14.92); `temp0` ($2.56); `reliable` ($5.81); `facts`, 2007 or 2009 facts with the 2007 or 2009 answer ($13.92); `freetext`, reasoning in plain text before the number ($5.40); `open`, DeepSeek V4.1 Flash and GLM 5.3 Flash ($3.84) | `answers/llm_robust.jsonl` | $87.94 |
 | `clarify.py run <pilot\|eval>` | The clarification test (pilot $3.66, evaluation $59.88) | `answers/clarify.jsonl` | $63.54 |
 | `dialogue.py run <ask\|unsure\|judge>` | Two-message chats in which nothing tells the model to ask ($7.37) and their labels ($1.23); a client who is not sure ($6.48) | `answers/dialogue.jsonl` | $15.08 |
-| `bench.py run`, `bench.py label` | The scorecard tests other than `main` for DeepSeek V4.1 Flash and GLM 5.3 Flash ($8.87); harder client replies and chats in which the model is told to ask, for all nine models, and 24 tie-break labels ($14.45) | `answers/bench.jsonl` | $23.32 |
-| Total | 102,656 requests to nine models | | $222.82 |
+| `bench.py run`, `bench.py label` | The scorecard tests other than `main` for DeepSeek V4.1 Flash and GLM 5.3 Flash ($8.87); harder client replies and chats in which the model is told to ask if the answer changes, for all nine models, and 24 tie-break labels ($17.72) | `answers/bench.jsonl` | $26.59 |
+| Total | 105,507 requests to nine models | | $226.09 |
 
 Set `OPENROUTER_API_KEY` before a run. `llm_robust.py`, `clarify.py` and `dialogue.py` take `--cap <USD>` and stop once that
 experiment's recorded fees reach it. Requests are paced at 18 per minute per model (OpenRouter's limit for new

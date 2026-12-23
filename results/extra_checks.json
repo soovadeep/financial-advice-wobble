@@ -625,11 +625,23 @@
    "extra_attempts": 0,
    "cost_usd": 0.6398664660000017
   },
+  "bench:told_same": {
+   "requests": 900,
+   "readable": 900,
+   "extra_attempts": 3,
+   "cost_usd": 2.0954136782000004
+  },
+  "bench:told_same_label": {
+   "requests": 1951,
+   "readable": 1949,
+   "extra_attempts": 1,
+   "cost_usd": 1.1734676929999992
+  },
   "total": {
-   "requests": 102656,
-   "readable": 102652,
-   "extra_attempts": 920,
-   "cost_usd": 222.82328325539984
+   "requests": 105507,
+   "readable": 105501,
+   "extra_attempts": 924,
+   "cost_usd": 226.09216462659984
   }
  }
 }

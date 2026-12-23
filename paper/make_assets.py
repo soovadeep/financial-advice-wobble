@@ -186,7 +186,8 @@ def accounting_table(rc):
             ("The same two models, chats (first 100 households, two replies) and their labels", ["bench:chat", "bench:label"]),
             ("Harder client replies, all nine models (first 100 households, five replies)", ["bench:harder"]),
             ("Chats in which the model is told to ask, all nine models (first 100 households, second reply) and their labels",
-             ["bench:told", "bench:told_label"])]
+             ["bench:told", "bench:told_label"]),
+            ("The same with a client whose answer has not changed, and their labels", ["bench:told_same", "bench:told_same_label"])]
     keys = [k for _, ks in runs for k in ks]
     assert sorted(keys) == sorted(k for k in a if k != "total"), "accounting groups do not cover every run"
     rows = []
@@ -479,13 +480,13 @@ def harder_table(hd):
 
 def scorecard_table(sc):
     """The four measures for all nine models (bench.py score): services first, then the models with public weights, then the reference rule."""
-    cols = (("swing", 1), ("swing_changed", 1), ("same_prompt", 1), ("excess", 1), ("real_share", 0), ("chat_move", 0), ("holds_back", 0), ("told", 0),
-            ("after_mistake", 1), ("retention", 2), ("unsure", 2), ("between", 0), ("harder", 0))
+    cols = (("swing", 1), ("swing_changed", 1), ("same_prompt", 1), ("excess", 1), ("real_share", 0), ("chat_move", 0), ("holds_back", 0), ("told", 0), ("told_same", 0),
+            ("after_mistake", 1), ("retention", 2), ("unsure", 2), ("between", 0), ("contradictory", 0), ("harder", 0))
 
     def cell(v, k, p):
-        if k in ("holds_back", "told", "between", "harder"):  # the appendix has the intervals of `harder` and `told`
+        if k in ("holds_back", "told", "told_same", "between", "contradictory", "harder"):  # the appendix has the intervals of `harder` and `told`
             return f"{100 * v['est']:.0f}"
-        if k in ("same_prompt", "swing_changed", "chat_move"):
+        if k in ("same_prompt", "swing_changed", "chat_move", "retention"):
             return f"{v['est']:.{p}f}"
         if k == "real_share":
             v = {"est": 100 * v["est"], "ci95": [100 * x for x in v["ci95"]]}
@@ -493,14 +494,14 @@ def scorecard_table(sc):
 
     rows = []
     for title, models in (("Services", [m for m in ORDER if m not in OPEN]), ("Public weights", OPEN)):
-        rows.append(f"\\multicolumn{{14}}{{@{{}}l}}{{\\emph{{{title}}}}} \\\\")
+        rows.append(f"\\multicolumn{{16}}{{@{{}}l}}{{\\emph{{{title}}}}} \\\\")
         for m in models:
             rows.append(f"{ALL[m]} & " + " & ".join(cell(sc[m][k], k, p) for k, p in cols) + " \\\\")
     rows.append("\\midrule\nLast-statement rule & " + " & ".join(cell(sc[RULE][k], k, p) for k, p in cols) + " \\\\")
-    write("scorecard.tex", "\\begin{tabular}{@{}llrrllrrrlllrr@{}}\n\\toprule\n & \\multicolumn{3}{c}{1. Retest swing (points)} & "
-          "\\multicolumn{2}{c}{2. Excess} & \\multicolumn{3}{c}{3. Chats} & \\multicolumn{5}{c@{}}{4. Clarification} \\\\\n"
-          "\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-9}\\cmidrule(l){10-14}\n"
-          " & All & Changed & Floor & Ratio & Real share & Swing & Asks & Told & Mistake & Real & Unsure & Between & Harder \\\\\n\\midrule\n"
+    write("scorecard.tex", "\\begin{tabular}{@{}llrrllrrrrlllrrr@{}}\n\\toprule\n & \\multicolumn{3}{c}{1. Retest swing (points)} & "
+          "\\multicolumn{2}{c}{2. Excess} & \\multicolumn{4}{c}{3. Chats} & \\multicolumn{6}{c@{}}{4. Clarification} \\\\\n"
+          "\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-10}\\cmidrule(l){11-16}\n"
+          " & All & Changed & Floor & Ratio & Real share & Swing & Asks & Told & Same & Mistake & Real & Unsure & Betw. & Contr. & Harder \\\\\n\\midrule\n"
           + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 

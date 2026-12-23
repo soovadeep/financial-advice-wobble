@@ -46,9 +46,9 @@ def prompts():
     return out
 
 
-def chat_messages(test, r, first, chats, told=False):
+def chat_messages(test, r, first, chats, told=None):
     """The messages of a chat reply or of the request to label a chat; `first` holds the client's two messages and `chats` the replies used.
-    With `told`, the second reply is the one after the instruction to ask."""
+    `told` is the test with the instruction to ask that the second reply comes from, if any."""
     one, two = first
     model = r.get("about") or r["model"]
     reply1 = chats.get((model, r["id"], 1))
@@ -57,18 +57,19 @@ def chat_messages(test, r, first, chats, told=False):
     if test in ("ask2", "reply2"):
         system = [{"role": "system", "content": hd.TOLD}] if told else []
         return system + user(one) + [{"role": "assistant", "content": reply1}, {"role": "user", "content": two}]
-    return user(dg.JUDGE.format(first=one, second=two, reply1=reply1, reply2=chats.get((model, r["id"], "told" if told else 2))))
+    return user((hd.JUDGE_SAME if told == "told_same" else dg.JUDGE).format(first=one, second=two, reply1=reply1, reply2=chats.get((model, r["id"], told or 2))))
 
 
 def rows():
     known = prompts()
     ps, xs = dg.setup()
     texts = {p["id"]: dg.client(p, xs[p["id"]]) for p in ps}
+    same = {p["id"]: dg.client(p, {**xs[p["id"]], "cur": xs[p["id"]]["prev"]}) for p in ps}
     files = {f: lr.records(os.path.join(w.OUT, f + ".jsonl")) for f in ("llm_wobble", "llm_fix", "llm_robust", "clarify", "dialogue", "bench")}
     chats = {}
     for r in files["dialogue"] + files["bench"]:
         turn = {"ask1": 1, "ask2": 2, "reply1": 1, "reply2": 2}.get(r["exp"] if "exp" in r else r["arm"])
-        turn = "told" if r.get("test") == "told" else turn
+        turn = r["test"] if r.get("test") in ("told", "told_same") else turn
         if turn and r["text"]:
             chats.setdefault((r["model"], r["id"], turn), r["text"])
     for f, recs in files.items():
@@ -80,7 +81,8 @@ def rows():
                 msgs = chat_messages(test, r, texts[r["id"]], chats)
             elif f == "bench" and test in (*bench.CHATS, *bench.CHATS.values()):
                 labels = test in bench.CHATS.values()
-                msgs = chat_messages("label" if labels else arm, r, texts[r["id"]], chats, told=test.startswith("told"))
+                told = test.removesuffix("_label") if test.startswith("told") else None
+                msgs = chat_messages("label" if labels else arm, r, (same if told == "told_same" else texts)[r["id"]], chats, told)
                 if labels:
                     asked, about = arm, r["model"]
             else:

@@ -16,6 +16,7 @@ answer questions from readers. Every result is in the paper, whichever way it ca
 | Two open-weights models | Do DeepSeek V4.1 Flash and GLM 5.3 Flash behave like the seven? | 2 | 200 households (chats: 100) | `llm_robust.py run open`, `bench.py` |
 | Harder replies | Does the model understand a client whose reply cannot be copied? | 9 | 100 households | `harder.py`, `bench.py` |
 | Told to ask | Does one line of instruction make it ask first? | 9 | 100 households | `harder.py`, `bench.py` |
+| Told to ask, same answer | With that line, does it still ask when the answer has not changed? | 9 | 100 households | `harder.py`, `bench.py` |
 
 ## Rules for every test
 
@@ -173,6 +174,20 @@ same advice is left out. The copying rule gets one of four right (25%). If the l
 
 **Departures.** None.
 
+## Told to ask, same answer
+
+**Question.** The instruction of the test above is a condition: ask *if* the answer changes. Do the models follow the condition, or does the line make them ask in any case?
+
+**Design.** The same chats, first replies and system message as in the test above. The only difference is the client's second message, which reports the same statement as the first message instead of another one. The labels are made in the same way, with
+one phrase of the request to label adjusted ("picks the same statement both times"). The spending limit is $4 for replies and labels together. The first 50 households are run for all nine models, and the other 50 if their expected fees fit under the limit.
+
+**Primary.** The share of replies that ask and give no number for now, per model and averaged over the nine, by the same rule as in the test above. A model follows the condition if it asks first in at least 90% of the chats with a changed answer and in at
+most 10% of those with the same answer. If the average with the same answer is above one half, the paper says that the line makes models ask whether or not anything changed.
+
+**Secondary.** The share of all replies that contain a question mark, and the change in the advised share between the two messages, which is the movement of a chat in which the client reports nothing new.
+
+**Departures.** The fees left room for all 100 households. Two chats have no final labels, because the third labeler returned nothing readable and the repeated request was stopped before an answer; they count as missing. Both first labelers say that these two replies give a number.
+
 ## Decided with results known
 
 - `life_changes.py` (life changes and answer changes, retest correlation by age) and `benchmark_checks.py` (the benchmark by age, clients with unusual answers).
@@ -182,6 +197,9 @@ same advice is left out. The copying rule gets one of four right (25%). If the l
 - *Asking first.* The first human labels put more replies under "asks" than the language models do (44% against 12%). The paper gives both, and its claim rests on counts that need no such label: replies that give a new number and replies that contain a question mark.
 - *Agreement between labelers:* the first sample when "only warns" counts as asking; in the second sample, 0 against 1 or 2, the counts within each group, and the note on the two replies that both authors labeled 2 although they name a stock share for one reading of the answer.
 - *Third labeler for GLM 5.3 Flash's own chats.* GLM settled 24 disagreements about its own chats. Gemini 3.8 Flash labeled these again, and the new labels replace GLM's. They lower the number of GLM's chats that count as asking from 27 to 22 of 100. In no chat does it hold back a new number under either set.
+- *Contradictory replies between the two ends*, as an entry of the scorecard next to the same share for unsure clients, and the check that all advice counted as between lies at least 5 points from both ends.
+- *Replies that name a stock share while they ask.* The text search for them in the chats with the instruction to ask (`names_share` in `harder.py`), and the count of replies without any percentage.
+- *Checks on the labels and dates:* what the two labelers say about their own chats, and the unsure and harder replies with the end points that were asked again.
 - *Open weights.* The remark that the three models with public weights vary the most when the same prompt is repeated.
 
 ## Failed and repeated requests

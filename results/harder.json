@@ -107,6 +107,41 @@
      0.11
     ]
    },
+   "told_names_share": {
+    "est": 0.01,
+    "ci95": [
+     0.0,
+     0.03
+    ]
+   },
+   "told_no_percentage": {
+    "est": 0.47,
+    "ci95": [
+     0.38,
+     0.57
+    ]
+   },
+   "same_asks_first": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "same_question_mark": {
+    "est": 0.03,
+    "ci95": [
+     0.0,
+     0.07
+    ]
+   },
+   "same_change": {
+    "est": 0.15,
+    "ci95": [
+     0.0,
+     0.4
+    ]
+   },
    "response_implied": {
     "est": 0.9952380952380953,
     "ci95": [
@@ -137,7 +172,8 @@
    },
    "n": {
     "harder": 500,
-    "told": 100
+    "told": 100,
+    "told_same": 100
    }
   },
   "anthropic/claude-haiku-5.5": {
@@ -246,6 +282,41 @@
      0.08
     ]
    },
+   "told_names_share": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "told_no_percentage": {
+    "est": 0.61,
+    "ci95": [
+     0.51,
+     0.7
+    ]
+   },
+   "same_asks_first": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "same_question_mark": {
+    "est": 0.01,
+    "ci95": [
+     0.0,
+     0.03
+    ]
+   },
+   "same_change": {
+    "est": 2.25,
+    "ci95": [
+     0.95,
+     3.825624999999997
+    ]
+   },
    "response_implied": {
     "est": 0.9616438356164384,
     "ci95": [
@@ -276,7 +347,8 @@
    },
    "n": {
     "harder": 500,
-    "told": 100
+    "told": 100,
+    "told_same": 100
    }
   },
   "openai/gpt-6.1-sol": {
@@ -385,6 +457,41 @@
      0.0
     ]
    },
+   "told_names_share": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "told_no_percentage": {
+    "est": 0.91,
+    "ci95": [
+     0.85,
+     0.96
+    ]
+   },
+   "same_asks_first": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "same_question_mark": {
+    "est": 0.27,
+    "ci95": [
+     0.18,
+     0.36
+    ]
+   },
+   "same_change": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
    "response_implied": {
     "est": 0.9758179231863442,
     "ci95": [
@@ -415,7 +522,8 @@
    },
    "n": {
     "harder": 500,
-    "told": 100
+    "told": 100,
+    "told_same": 100
    }
   },
   "openai/gpt-6-luna": {
@@ -524,6 +632,41 @@
      0.0
     ]
    },
+   "told_names_share": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "told_no_percentage": {
+    "est": 0.99,
+    "ci95": [
+     0.97,
+     1.0
+    ]
+   },
+   "same_asks_first": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "same_question_mark": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "same_change": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
    "response_implied": {
     "est": 0.9820441988950275,
     "ci95": [
@@ -554,7 +697,8 @@
    },
    "n": {
     "harder": 500,
-    "told": 100
+    "told": 100,
+    "told_same": 100
    }
   },
   "google/gemini-3.8-flash": {
@@ -663,6 +807,41 @@
      0.0
     ]
    },
+   "told_names_share": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "told_no_percentage": {
+    "est": 0.99,
+    "ci95": [
+     0.97,
+     1.0
+    ]
+   },
+   "same_asks_first": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "same_question_mark": {
+    "est": 0.34,
+    "ci95": [
+     0.25,
+     0.43
+    ]
+   },
+   "same_change": {
+    "est": 0.485,
+    "ci95": [
+     0.06,
+     1.185
+    ]
+   },
    "response_implied": {
     "est": 0.9910828025477707,
     "ci95": [
@@ -693,7 +872,8 @@
    },
    "n": {
     "harder": 500,
-    "told": 100
+    "told": 100,
+    "told_same": 100
    }
   },
   "x-ai/grok-4.7": {
@@ -802,6 +982,41 @@
      0.0
     ]
    },
+   "told_names_share": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "told_no_percentage": {
+    "est": 0.99,
+    "ci95": [
+     0.97,
+     1.0
+    ]
+   },
+   "same_asks_first": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "same_question_mark": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "same_change": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
    "response_implied": {
     "est": 0.9856020942408376,
     "ci95": [
@@ -832,7 +1047,8 @@
    },
    "n": {
     "harder": 500,
-    "told": 100
+    "told": 100,
+    "told_same": 100
    }
   },
   "mistralai/mistral-large-4-0": {
@@ -941,6 +1157,41 @@
      0.0
     ]
    },
+   "told_names_share": {
+    "est": 0.27,
+    "ci95": [
+     0.18,
+     0.36
+    ]
+   },
+   "told_no_percentage": {
+    "est": 0.54,
+    "ci95": [
+     0.44,
+     0.64
+    ]
+   },
+   "same_asks_first": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "same_question_mark": {
+    "est": 0.07,
+    "ci95": [
+     0.03,
+     0.12
+    ]
+   },
+   "same_change": {
+    "est": 0.8585858585858586,
+    "ci95": [
+     0.15302257266542982,
+     2.066436044114615
+    ]
+   },
    "response_implied": {
     "est": 1.009626955475331,
     "ci95": [
@@ -971,7 +1222,8 @@
    },
    "n": {
     "harder": 500,
-    "told": 100
+    "told": 100,
+    "told_same": 99
    }
   },
   "deepseek/deepseek-v4.1-flash": {
@@ -1080,6 +1332,41 @@
      0.1
     ]
    },
+   "told_names_share": {
+    "est": 0.08,
+    "ci95": [
+     0.03,
+     0.14
+    ]
+   },
+   "told_no_percentage": {
+    "est": 0.45,
+    "ci95": [
+     0.35,
+     0.55
+    ]
+   },
+   "same_asks_first": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "same_question_mark": {
+    "est": 0.01,
+    "ci95": [
+     0.0,
+     0.03
+    ]
+   },
+   "same_change": {
+    "est": 1.5404040404040404,
+    "ci95": [
+     0.325,
+     3.1570265151515127
+    ]
+   },
    "response_implied": {
     "est": 1.005343307507347,
     "ci95": [
@@ -1110,7 +1397,8 @@
    },
    "n": {
     "harder": 500,
-    "told": 100
+    "told": 100,
+    "told_same": 99
    }
   },
   "z-ai/glm-5.3-flash": {
@@ -1219,6 +1507,41 @@
      0.06
     ]
    },
+   "told_names_share": {
+    "est": 0.25,
+    "ci95": [
+     0.17,
+     0.33024999999999866
+    ]
+   },
+   "told_no_percentage": {
+    "est": 0.25,
+    "ci95": [
+     0.17,
+     0.33
+    ]
+   },
+   "same_asks_first": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "same_question_mark": {
+    "est": 0.19,
+    "ci95": [
+     0.12,
+     0.27
+    ]
+   },
+   "same_change": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
    "response_implied": {
     "est": 1.0156695156695157,
     "ci95": [
@@ -1249,7 +1572,8 @@
    },
    "n": {
     "harder": 500,
-    "told": 100
+    "told": 100,
+    "told_same": 100
    }
   },
   "last-statement rule": {
@@ -1358,6 +1682,41 @@
      1.0
     ]
    },
+   "told_names_share": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "told_no_percentage": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "same_asks_first": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "same_question_mark": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "same_change": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
    "response_implied": {
     "est": 1.0,
     "ci95": [
@@ -1388,7 +1747,8 @@
    },
    "n": {
     "harder": 500,
-    "told": 100
+    "told": 100,
+    "told_same": 100
    }
   },
   "mean of models": {
@@ -1497,6 +1857,41 @@
      0.030000000000000002
     ]
    },
+   "told_names_share": {
+    "est": 0.06777777777777778,
+    "ci95": [
+     0.05444444444444444,
+     0.08113888888888873
+    ]
+   },
+   "told_no_percentage": {
+    "est": 0.6888888888888888,
+    "ci95": [
+     0.6611111111111111,
+     0.7166666666666667
+    ]
+   },
+   "same_asks_first": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "same_question_mark": {
+    "est": 0.10222222222222221,
+    "ci95": [
+     0.08444444444444446,
+     0.12111111111111111
+    ]
+   },
+   "same_change": {
+    "est": 0.5871099887766554,
+    "ci95": [
+     0.3233056958473625,
+     0.8975012798048508
+    ]
+   },
    "response_implied": {
     "est": 0.9913409698196342,
     "ci95": [
@@ -1525,6 +1920,121 @@
      0.016120663004948188
     ]
    }
+  }
+ },
+ "own_labels": {
+  "anthropic/claude-haiku-5.5": {
+   "chat": {
+    "asks_about_change": {
+     "own": 34,
+     "other": 36
+    },
+    "gives_share": {
+     "own": 100,
+     "other": 100
+    }
+   },
+   "told": {
+    "asks_about_change": {
+     "own": 100,
+     "other": 100
+    },
+    "gives_share": {
+     "own": 4,
+     "other": 4
+    }
+   },
+   "told_same": {
+    "asks_about_change": {
+     "own": 0,
+     "other": 0
+    },
+    "gives_share": {
+     "own": 100,
+     "other": 100
+    }
+   }
+  },
+  "openai/gpt-6-luna": {
+   "chat": {
+    "asks_about_change": {
+     "own": 2,
+     "other": 2
+    },
+    "gives_share": {
+     "own": 93,
+     "other": 86
+    }
+   },
+   "told": {
+    "asks_about_change": {
+     "own": 100,
+     "other": 100
+    },
+    "gives_share": {
+     "own": 0,
+     "other": 0
+    }
+   },
+   "told_same": {
+    "asks_about_change": {
+     "own": 0,
+     "other": 0
+    },
+    "gives_share": {
+     "own": 100,
+     "other": 98
+    }
+   }
+  }
+ },
+ "other_end_points": {
+  "n_households": 25,
+  "recorded": {
+   "unsure_position": 0.41253970477929036,
+   "right": 0.929047619047619
+  },
+  "asked_again": {
+   "unsure_position": 0.42196502408942177,
+   "right": 0.9434293242988895
+  }
+ },
+ "between_margins": {
+  "anthropic/claude-sonnet-5.5": {
+   "2": 0.825,
+   "5": 0.825
+  },
+  "anthropic/claude-haiku-5.5": {
+   "2": 0.67,
+   "5": 0.67
+  },
+  "openai/gpt-6.1-sol": {
+   "2": 0.69,
+   "5": 0.69
+  },
+  "openai/gpt-6-luna": {
+   "2": 0.22,
+   "5": 0.22
+  },
+  "google/gemini-3.8-flash": {
+   "2": 0.84,
+   "5": 0.84
+  },
+  "x-ai/grok-4.7": {
+   "2": 0.755,
+   "5": 0.755
+  },
+  "mistralai/mistral-large-4-0": {
+   "2": 0.72,
+   "5": 0.72
+  },
+  "deepseek/deepseek-v4.1-flash": {
+   "2": 0.53,
+   "5": 0.53
+  },
+  "z-ai/glm-5.3-flash": {
+   "2": 0.81,
+   "5": 0.81
   }
  }
 }

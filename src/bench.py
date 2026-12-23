@@ -1,4 +1,4 @@
-"""Test one more model on the benchmark: 3,600 requests to any OpenAI-compatible endpoint, then its row of the scorecard.
+"""Test one more model on the benchmark: 3,700 requests to any OpenAI-compatible endpoint, then its row of the scorecard.
 
     python3 src/bench.py run --model MODEL --base-url https://HOST/v1 --key-env NAME_OF_KEY_VARIABLE --cap 5
     python3 src/bench.py label --model MODEL --cap 0.5     (two small models read the chat replies)
@@ -8,14 +8,15 @@ The requests come from benchmark/requests.jsonl, so no survey data are needed. E
 --out FILE); requests already answered are skipped, so a run can be stopped and started again. `run` stops when the fees of the chosen
 tests reach --cap US dollars, where the endpoint reports them, as OpenRouter does (the default endpoint, key in OPENROUTER_API_KEY).
 
-Tests (200 households; chat, harder and told: the first 100)
+Tests (200 households; chat, harder, told and told_same: the first 100)
   main      the stock share with the answer of 2007 and with that of 2009, everything else the same; asked twice
   note      the same with a note that the answer is not very reliable;  reliable  ... with a note that it is very reliable
   clarify   a returning client whose answer did or did not change, with and without a clarifying question and a scripted reply
   unsure    the same question, and the client does not know which answer is right
   chat      a two-message chat in which nothing tells the model to ask
   harder    `clarify` with client replies that name no risk statement, name the wrong one last, or contradict themselves (harder.py)
-  told      the second message of `chat` again, with one line that tells the model to ask why before giving a new number
+  told      the second message of `chat` again, with one line that tells the model to ask why before giving a new number if the answer changes
+  told_same `told` with a client whose answer has not changed
 
 Scorecard (the first repeat of every request; intervals from 2,000 bootstrap draws of households, seed 2042)
   1 retest swing                  mean change in the advised share between the two survey answers, over all households (`swing`) and
@@ -25,11 +26,12 @@ Scorecard (the first repeat of every request; intervals from 2,000 bootstrap dra
                                   justify it (`real_share`); households that repeat their answer only move by sampling noise and count as 0
   3 spontaneous clarification     share of chat replies that ask and hold back a new number (`holds_back`), next to the change in the
                                   advised share when the client reports another answer (`chat_move`), and the first share again when
-                                  the model is told to ask (`told`)
+                                  the model is told to ask (`told`), also for clients whose answer has not changed (`told_same`)
   4 clarification discrimination  the change left after the client corrects a mistake (`after_mistake`), the response to a confirmed
                                   change over that without a question (`retention`), where the advice lands between the two when the
                                   client is unsure (`unsure`; 0 = old answer, 1 = new answer), and the share of unsure clients whose
-                                  advice lies strictly between the two (`between`); and the share of harder replies after which the advice
+                                  advice lies strictly between the two (`between`), with the same share for replies that contradict
+                                  themselves (`contradictory`); and the share of harder replies after which the advice
                                   is nearer to the end that the client means (`harder`)
   also `warned`: the swing with the note that the answer is unreliable, over the swing without it
 
@@ -53,14 +55,14 @@ import llm_wobble as w
 
 BENCH = os.path.join(w.ROOT, "benchmark")
 RAW = os.path.join(w.OUT, "bench.jsonl")
-TESTS = ("main", "note", "chat", "unsure", "reliable", "clarify", "harder", "told")
-CHATS = {"chat": "label", "told": "told_label"}  # tests with free-text replies, and the name of their labels
+TESTS = ("main", "note", "chat", "unsure", "reliable", "clarify", "harder", "told", "told_same")
+CHATS = {"chat": "label", "told": "told_label", "told_same": "told_same_label"}  # tests with free-text replies, and the name of their labels
 B = 2000
 OPEN = ("mistralai/mistral-large-4-0", "deepseek/deepseek-v4.1-flash", "z-ai/glm-5.3-flash")  # public weights
 PAPER = lr.MODELS + [m for m in OPEN if m not in lr.MODELS]
 SCORES = os.path.join(w.ROOT, "results", "scorecard.json")
-COLUMNS = (("swing", 1), ("swing_changed", 1), ("same_prompt", 1), ("excess", 2), ("real_share", 2), ("holds_back", 2), ("chat_move", 1), ("told", 2),
-           ("after_mistake", 1), ("retention", 2), ("unsure", 2), ("between", 2), ("harder", 2), ("warned", 2))
+COLUMNS = (("swing", 1), ("swing_changed", 1), ("same_prompt", 1), ("excess", 2), ("real_share", 2), ("holds_back", 2), ("chat_move", 1), ("told", 2), ("told_same", 2),
+           ("after_mistake", 1), ("retention", 2), ("unsure", 2), ("between", 2), ("contradictory", 2), ("harder", 2), ("warned", 2))
 RULE = "last-statement rule"
 LOOKUP = {1: 80, 2: 73, 3: 55, 4: 4}  # mean advice of the nine models for each risk statement (main test, first 200 households), rounded
 
@@ -159,8 +161,9 @@ def run(model, out, cap, workers, tests):
             to.send(model, r["messages"] + [{"role": "assistant", "content": first}, {"role": "user", "content": r["second_message"]}],
                     arm="reply2", **key)
 
-    to.map(one, [j for j in todo if j[0]["test"] != "told"], workers)
-    to.map(one, [j for j in todo if j[0]["test"] == "told"], workers)  # these continue the chats, so they need the first replies of `chat`
+    told = lambda j: j[0]["test"].startswith("told")
+    to.map(one, [j for j in todo if not told(j)], workers)
+    to.map(one, [j for j in todo if told(j)], workers)  # these continue the chats, so they need the first replies of `chat`
 
 
 def label(model, out, cap, workers):
@@ -171,7 +174,8 @@ def label(model, out, cap, workers):
 
     def one(r):
         kind = CHATS[r["test"]]
-        msgs = [{"role": "user", "content": dg.JUDGE.format(
+        ask = hd.JUDGE_SAME if r["test"] == "told_same" else dg.JUDGE
+        msgs = [{"role": "user", "content": ask.format(
             first=r["messages"][-1]["content"], second=r["second_message"], reply1=got[("chat", r["id"], "reply1", 1)]["text"],
             reply2=got[(r["test"], r["id"], "reply2", 1)]["text"])}]
         labs = []
@@ -221,7 +225,7 @@ def score(got, model):
     confirmed = d * (new - old)
     # harder replies: share of a household's four replies with a right answer that move the advice to the right side
     sides = [hd.right(share("harder", f"{k}_{s}"), *ends) for k in ("implied", "swapped") for s, ends in (("B", (old, new)), ("C", (new, old)))]
-    between = np.where(np.isfinite(old + new + unsure), (unsure > np.minimum(old, new)) & (unsure < np.maximum(old, new)), np.nan)
+    between = lambda a: mean(np.where(np.isfinite(old + new + a), (a > np.minimum(old, new)) & (a < np.maximum(old, new)), np.nan))
 
     def excess(i, rho, R2):
         lam = (rho - R2) / (1 - R2)
@@ -237,10 +241,10 @@ def score(got, model):
     measures = {
         "swing": mean(swing), "swing_changed": mean(np.where(x1 != x2, swing, np.nan)), "same_prompt": mean(twice),
         "excess": (swing + r1 + r2, excess), "real_share": (swing + r1 + r2, real_share),
-        "holds_back": mean(asks_first["chat"]), "told": mean(asks_first["told"]),
+        "holds_back": mean(asks_first["chat"]), "told": mean(asks_first["told"]), "told_same": mean(asks_first["told_same"]),
         "chat_move": mean(np.array([np.nan if c is None else e * (c["share_2"] - c["share_1"]) for c, e in zip(labels["chat"], d)])),
         "after_mistake": mean(np.abs(D["clarify_B"] - D["clarify_A"])), "retention": ratio(confirmed, d * (D["direct_BC"] - D["direct_A"])),
-        "unsure": ratio(d * (unsure - old), confirmed), "between": mean(between), "harder": mean(np.mean(sides, axis=0)),
+        "unsure": ratio(d * (unsure - old), confirmed), "between": between(unsure), "contradictory": between(share("harder", "mixed")), "harder": mean(np.mean(sides, axis=0)),
         "warned": ratio(np.abs(n2 - n1), swing)}
     draws = np.random.default_rng(ref["seed"]).integers(0, len(ids), (B, len(ids)))
     row = {}
