@@ -31,7 +31,8 @@ answers, keeps all other facts fixed, and measures how far a model's advice move
 answer's reliability can justify, whether the model asks about a changed answer, and whether one question lets it tell a mistake from a real change.
 We release the requests, a one-command test for new models and more than 100,000 replies of nine models from seven providers.
 Every model follows whichever answer it gets: where the answer changed, the recommended stock share moves by 26 to 40 percentage points. Telling the model 13 facts
-about the client instead of 5 lowers this swing by a fifth. By our estimates, eight of the nine models react in proportion only if most of the variation in the answer changes is real. In 900 chats, no model held back a new
+about the client instead of 5 lowers this swing by a fifth. Whether the swing is too large depends on assumptions about how reliable the answers are: under ours, eight of the nine models react in proportion only if most of the
+variation in the answer changes is real. The other results need no such assumption. In 900 chats, no model held back a new
 number to ask about the change first. One line that tells them to ask was enough for 98\% of the replies. When the question is supplied, the change in advice after a mistaken
 answer falls from about 33 points to 2, and the response to a real change is kept. The models can ask and can use the reply, but they need to be told to.
 \end{abstract}
@@ -96,7 +97,7 @@ We turn this into a benchmark and contribute:
 \begin{itemize}
 \item \textbf{A dataset of repeated answers and the advice they lead to.} 800 US households and 171 Swiss and German participants, each with two real
   answers of the same person, the requests built from them, and more than 100,000 model replies.
-\item \textbf{A scorecard of four measures} that need no view on the right advice, and one command that adds a new model to it in 3,700
+\item \textbf{A scorecard of four measures} that need no view on the right advice. Three are measured directly; the reliability-adjusted one rests on assumptions. One command adds a new model in 3,700
   requests (Section~\ref{sec:design}).
 \item \textbf{Results for nine models} from seven providers (Sections~\ref{sec:results}--\ref{sec:fix}).
 \end{itemize}
@@ -108,7 +109,7 @@ We turn this into a benchmark and contribute:
   points on average, and most for clients under 40. Updating the household's finances by the
   same two years, with the answer fixed, moves it by 4. With a fuller profile, the answer still moves it by 9 to 17.
 \item \textbf{There is little sign of real change.} Observed life changes explain about 2\% of the changes in
-  answers. By our estimates for the basic profile, eight of the nine models react in proportion only if real change makes up 86\% to 102\% of the variance of the answer changes (lower interval bounds 69\% to 84\%).
+  answers. Under the assumptions of Section~\ref{sec:bench} and with the basic profile, eight of the nine models react in proportion only if real change makes up 86\% to 102\% of the variance of the answer changes (lower interval bounds 69\% to 84\%).
 \item \textbf{A warning is the wrong fix.} It steadies the advice by moving everyone toward the middle: clients who
   refuse any risk are advised 22\% stocks instead of 4\%. It also halves the response to a real change.
 \item \textbf{Asking works.} One clarifying question lets every model separate
@@ -565,8 +566,7 @@ households without improving its behavior for real clients, so firms should also
 \section{Conclusion}
 
 People do not give the same answer about risk twice, and LLM advisers follow whichever answer they get. On our benchmark
-that moves the stock share by 11 to 18 points on average, by 9 to 17 with a fuller profile, and by more than the answer's
-reliability justifies unless many answer changes are real. A warning that the answer is unreliable overrides cautious
+that moves the stock share by 11 to 18 points on average, and by 9 to 17 with a fuller profile. Whether this is too much cannot be measured directly: under our assumptions it is, unless much of the variation in the answer changes is real. A warning that the answer is unreliable overrides cautious
 clients. Asking does not, but the models wait to ask only when told to. The benchmark lets anyone check
 whether the next model does.
 
