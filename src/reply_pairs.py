@@ -128,7 +128,10 @@ def write_request(p, x, d):
 
 
 def filled(text, x):
-    return text.replace("[PREVIOUS]", f'"{w.RISK[x["prev"]]}"').replace("[TODAY]", f'"{w.RISK[x["cur"]]}"')
+    """The message with the statements in place, in quotation marks whether or not the writer added some."""
+    for name, k in (("PREVIOUS", "prev"), ("TODAY", "cur")):
+        text = re.sub(rf'["\u201c]?\[{name}\]["\u201d]?', lambda _: f'"{w.RISK[x[k]]}"', text)
+    return text
 
 
 def read_request(p, x, text):
@@ -200,16 +203,19 @@ def write(cap, workers, only):
     to = dg.Runner(("write", "read"), cap, RAW, reasoning={"effort": "low"})
     done, tried = passed(to.recs)
 
+    last = {(r["id"], r["kind"], r["pair"]): r for r in to.recs if r["exp"] == "write"}
+    have = {tuple(r[f] for f in ("id", "kind", "pair", "attempt", "model", "arm")): r for r in to.recs if r["exp"] == "read"}
+
     def one(key):
         (i, kind, pair), d = key, plan[key]
-        for k in range(tried.get(key, 0) + 1, TRIES + 1):
+        for k in range(max(tried.get(key, 0), 1), TRIES + 1):  # starts with the last attempt, whose reading a stop may have cut off
             writer = d["writer"] if k <= TRIES // 2 else WRITERS[1 - WRITERS.index(d["writer"])]  # the other writer takes over
             at = dict(id=i, kind=kind, pair=pair, attempt=k)
-            rec = to.send(writer, write_request(ps[i], xs[i], d), exp="write", **at)
+            rec = last[key] if k == tried.get(key) else to.send(writer, write_request(ps[i], xs[i], d), exp="write", **at)
             if rec is None:
                 return
             texts = messages_of(rec, d)
-            if texts and as_meant({(m, s): to.send(m, read_request(ps[i], xs[i], t), exp="read", **at, arm=s) for s, t in texts.items() for m in READERS}):
+            if texts and as_meant({(m, s): have.get((*key, k, m, s)) or to.send(m, read_request(ps[i], xs[i], t), exp="read", **at, arm=s) for s, t in texts.items() for m in READERS}):
                 return
 
     to.map(one, [k for k in plan if k not in done and k[1] == only], workers)

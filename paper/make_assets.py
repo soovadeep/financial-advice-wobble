@@ -321,7 +321,7 @@ def real_share_figure(rel, bm):
     ax.plot(x, ex.mean(0), color=BLUE, lw=2, label="Mean of the nine models")
     ax.axhline(1, color=INK, lw=0.8)
     ax.text(1, 0.93, "in proportion to the answer's reliability", color=INK, fontsize=7, va="top")
-    ax.set_xlabel(tex("Share of the answer changes assumed to be real (%)"))
+    ax.set_xlabel(tex("Real share of the variance of the answer changes, assumed (%)"))
     ax.set_ylabel("Observed / benchmark swing")
     ax.set_xlim(0, 100)
     ax.set_ylim(0.5, 3.5)
@@ -510,31 +510,33 @@ def chat_variants_table(cv):
           + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
-def scorecard_table(sc):
-    """The four measures for all nine models (bench.py score): services first, then the models with public weights, then the reference rule."""
-    cols = (("swing", 1), ("swing_changed", 1), ("same_prompt", 1), ("excess", 1), ("real_share", 0), ("chat_move", 0), ("holds_back", 0), ("told", 0), ("told_same", 0),
-            ("after_mistake", 1), ("retention", 2), ("unsure", 2), ("between", 0), ("contradictory", 0), ("harder", 0))
-
+def scorecard_rows(sc, cols, bare):
+    """One line per model and one for the reference rule: services first, then the models with public weights. `bare` columns get no interval."""
     def cell(v, k, p):
-        if k in ("holds_back", "told", "told_same", "between", "contradictory", "harder"):  # the appendix has the intervals of `harder` and `told`
-            return f"{100 * v['est']:.0f}"
-        if k in ("same_prompt", "swing_changed", "chat_move", "retention"):
-            return f"{v['est']:.{p}f}"
-        if k == "real_share":
+        if k in ("holds_back", "told", "told_same", "between", "contradictory", "harder", "real_share"):
             v = {"est": 100 * v["est"], "ci95": [100 * x for x in v["ci95"]]}
-        return c(v, p)
+        return f"{v['est']:.{p}f}" if k in bare else c(v, p)
 
+    line = lambda m, label: f"{label} & " + " & ".join(cell(sc[m][k], k, p) for k, p in cols) + " \\\\"
     rows = []
     for title, models in (("Services", [m for m in ORDER if m not in OPEN]), ("Public weights", OPEN)):
-        rows.append(f"\\multicolumn{{16}}{{@{{}}l}}{{\\emph{{{title}}}}} \\\\")
-        for m in models:
-            rows.append(f"{ALL[m]} & " + " & ".join(cell(sc[m][k], k, p) for k, p in cols) + " \\\\")
-    rows.append("\\midrule\nLast-statement rule & " + " & ".join(cell(sc[RULE][k], k, p) for k, p in cols) + " \\\\")
-    write("scorecard.tex", "\\begin{tabular}{@{}llrrllrrrrlllrrr@{}}\n\\toprule\n & \\multicolumn{3}{c}{1. Retest swing (points)} & "
-          "\\multicolumn{2}{c}{2. Excess} & \\multicolumn{4}{c}{3. Chats} & \\multicolumn{6}{c@{}}{4. Clarification} \\\\\n"
-          "\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-10}\\cmidrule(l){11-16}\n"
-          " & All & Changed & Floor & Ratio & Real share & Swing & Asks & Told & Same & Mistake & Real & Unsure & Betw. & Contr. & Harder \\\\\n\\midrule\n"
-          + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+        rows += [f"\\multicolumn{{{len(cols) + 1}}}{{@{{}}l}}{{\\emph{{{title}}}}} \\\\"] + [line(m, ALL[m]) for m in models]
+    return "\n".join(rows + ["\\midrule\n" + line(RULE, "Last-statement rule")])
+
+
+def scorecard_table(sc):
+    """The four measures for all nine models (bench.py score), and the other entries of the scorecard for the appendix."""
+    cols = (("swing", 1), ("swing_changed", 1), ("same_prompt", 1), ("excess", 1), ("real_share", 0), ("holds_back", 0), ("told", 0), ("told_same", 0),
+            ("after_mistake", 1), ("retention", 2), ("unsure", 2), ("harder", 0))
+    write("scorecard.tex", "\\begin{tabular}{@{}llrrllrrrlrll@{}}\n\\toprule\n & \\multicolumn{3}{c}{1. Retest swing (points)} & "
+          "\\multicolumn{2}{c}{2. Excess$^\\dagger$} & \\multicolumn{3}{c}{3. Asks first (\\%)} & \\multicolumn{4}{c@{}}{4. After the question} \\\\\n"
+          "\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-9}\\cmidrule(l){10-13}\n"
+          " & All & Changed & Floor & Ratio & Real share & Alone & Told & Same & Mistake & Real & Unsure & Harder \\\\\n\\midrule\n"
+          + scorecard_rows(sc, cols, ("swing_changed", "same_prompt", "holds_back", "told", "told_same", "retention")) + "\n\\bottomrule\n\\end{tabular}\n")
+    more = (("chat_move", 1), ("told", 0), ("told_same", 0), ("retention", 2), ("between", 0), ("contradictory", 0), ("warned", 2))
+    write("scorecard_more.tex", "\\begin{tabular}{@{}llllllll@{}}\n\\toprule\n & Swing in & Asks first & Asks first, & Response to & \\multicolumn{2}{l}{Strictly between (\\%)} & Swing with \\\\\n"
+          "\\cmidrule(lr){6-7}\n & the chat & when told (\\%) & same answer (\\%) & real change & Unsure & Contradictory & warning \\\\\n\\midrule\n"
+          + scorecard_rows(sc, more, ()) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
 def format_table(fc):
