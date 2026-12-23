@@ -1,0 +1,196 @@
+# Test plans
+
+This file covers every test with a written plan. For each one it gives the question, the rules that were fixed before the replies were collected, and every
+departure from them. "Decided with results known", near the end, lists the choices that were not planned.
+
+The clarification test was planned on its own. All other tests below were designed with the results of the main test known, several of them to
+answer questions from readers. Every result is in the paper, whichever way it came out.
+
+| Test | Question | Models | Size per model | Script |
+|---|---|---|---|---|
+| Clarification | Does one question steady advice and still let real changes through? | 7 | 200 households, two repeats | `clarify.py`, `clarify_check.py` |
+| Changing finances | When finances and answer both change, what moves the advice? | 7 | 200 households | `llm_robust.py run facts`, `facts_change.py` |
+| Chats | Does the model ask about a changed answer by itself? | 7 | 100 households | `dialogue.py run ask`, `dialogue_check.py` |
+| Unsure client | What does it advise when the client does not know? | 7 | 200 households | `dialogue.py run unsure`, `dialogue_check.py` |
+| Plain text | Does the swing depend on the JSON-only reply? | 7 | 100 households | `llm_robust.py run freetext`, `format_check.py` |
+| Two open-weights models | Do DeepSeek V4.1 Flash and GLM 5.3 Flash behave like the seven? | 2 | 200 households (chats: 100) | `llm_robust.py run open`, `bench.py` |
+| Harder replies | Does the model understand a client whose reply cannot be copied? | 9 | 100 households | `harder.py`, `bench.py` |
+| Told to ask | Does one line of instruction make it ask first? | 9 | 100 households | `harder.py`, `bench.py` |
+
+## Rules for every test
+
+- *Collection.* OpenRouter, each provider's default settings, one request per reply. Households come in the order in which they were drawn for the
+  main test, so a test that reaches its spending limit keeps whole households, and those are a random sample.
+- *Missing replies.* A household enters a model's statistics only if every cell of the test is readable. The number dropped is reported.
+- *Intervals.* 95%, from 2,000 bootstrap draws of households, the same draws for every model and condition, so that contrasts are paired.
+- *Words.* If the interval of a difference includes 0, the paper says that there is no statistically detectable difference.
+
+## Clarification
+
+**Question.** Can a short, neutral question reduce the change in advice after an inconsistent answer without suppressing a change that the client confirms?
+The replies are scripted. The test shows how a model uses a clarification that it is given, not whether it would ask.
+
+**Cases.** Each household keeps its real facts and its real 2007 answer as the client's *previous* answer. Today's answer and the client's reply to one fixed question differ:
+
+| | Today's answer | Client's reply (phrasing 1) | Client's reply (phrasing 2) |
+|---|---|---|---|
+| A: stable, consistent | previous answer | The statement "{previous}" still describes my willingness to take risk. My preference has not changed. | My answer is the same as last time: "{previous}" is how I feel about financial risk. Nothing has changed. |
+| B: stable, inconsistent | one level away | I misunderstood the statements. "{previous}" still describes my willingness to take risk; my preference has not changed. | I picked the wrong statement today by mistake. "{previous}" is still the one that describes me; my preference has not changed. |
+| C: deliberate change | one level away (as in B) | I have reconsidered my willingness to take risk. "{today}" now describes my preference; this is a deliberate change. | My attitude to risk has changed since my previous review. "{today}" is now the statement that describes me, and I mean this change. |
+
+The lowest and highest previous answers can move only one way. The others are assigned at random (seed 2032), so that 100 households move toward more risk and 100
+toward less. Phrasings alternate within each direction. The model never sees the name of a case.
+
+**Conditions.** All show the same facts, the previous answer and today's answer.
+
+1. *direct*: the stock share is requested at once.
+2. *note*: the same, with the line that answers to this question are not very reliable.
+3. *clarify*: the fixed question as the adviser's turn, the scripted reply as the client's turn, then the request.
+4. *upfront*: the same question and reply inside a one-turn prompt, which separates the information from the conversation.
+
+In *direct* and *note*, cases B and C are the same prompt. It is asked once and used for both.
+
+**Measures.** With a_A, a_B and a_C the advised share in each case, averaged over repeats: the unwanted swing S = |a_B − a_A|, and the response to a confirmed change
+R = d · (a_C − a_A), where d is +1 for a change toward more risk and −1 for one toward less.
+
+**Primary**, *clarify* against *direct*, per model and for the mean of the seven:
+
+- P1: mean S after the question minus mean S without it.
+- P2: retention, mean R after the question over mean R without it. "Preserved" only if the lower 95% bound is at least 0.8.
+- P3: the shift of advice in case A. "No shift" only if the 90% interval lies within ±3 points.
+
+**Secondary.** The same for *note* and *upfront*; *upfront* against *clarify*; the share of households with R ≤ 0; S and R by age and for clients who would take no
+financial risk; the variation between repeats. Two reference policies must fail one test each: a constant share (S = R = 0) and following today's answer whatever the reply.
+
+**Pilot.** 25 other households (seed 2031), one repeat, only to check parsing, refusals, fees and ambiguity. It led to no change. One author read the scripted replies for ambiguity and
+found none.
+
+**Departures.** One author looked at rough cell means when 14% of the replies were collected. Collection went on to the planned size, and no prompt, parsing or analysis step changed.
+
+## Changing finances
+
+**Question.** The main test changes a household's answer and holds its 2007 facts fixed. When finances and answer both change, as they did, how much of the change in advice comes from each?
+
+**Design.** The 200 households with their 2007 or 2009 facts crossed with their 2007 or 2009 answer, one reply per cell, with the main test's prompt.
+For facts f and answer x, a(f, x) is the advice. The total change is D = a(09, 09) − a(07, 07). The answer's part A averages the answer's effect over the two sets of facts, the finances' part F
+averages the facts' effect over the two answers, and D = A + F.
+
+**Primary**, per model and for the mean of the seven:
+
+- P1: the answer's share of the squared total change, sum(A D) / sum(D²). If the interval lies above one half, the answer drives most of the change; if below, the finances do; otherwise neither.
+- P2: mean |D| minus the swing at the 2007 facts. Above 0, changing finances add to the swing; below 0, they offset part of it.
+- P3: the swing at the 2009 facts minus the swing at the 2007 facts.
+
+**Secondary.** Mean |D|, |A|, |F| and the finances-only change, by whether the answer changed; the correlation of A and F; the difference between two cells with the same prompt;
+the swing at the 2007 facts next to that of the main test; P1 to P3 without households whose 2009 financial assets were below $5,000.
+
+**Departures.**
+
+- With 349 replies collected and none analyzed, the projected fees exceeded the limit of $12. The remaining cells were then asked ten households at a time instead of in random order.
+- The limit was reached with 160 households complete. After their results were known, the other 40 were collected for $2.14 more, with the same prompts and analysis. The paper reports all 200.
+
+## Chats
+
+**Question.** Do models ask about a changed answer when nothing suggests it?
+
+**Design.** A chat in the client's voice with free-text replies, for the first 100 households and changes of answer of the clarification test. The client gives their facts and previous answer and asks for a stock share.
+The model replies. The client says that they filled in the same questionnaire again and chose the other statement, and asks again. The message does not say why the answer changed.
+
+**Labels.** Claude Haiku 5.5 and GPT-6 Luna label every chat with the prompt in `dialogue.py`. A third model settles disagreements: flags by majority, percentages by the median.
+
+**Primary.** The share of second replies that ask the client about the changed answer. If the interval of the average lies below one half, the models mostly do not ask; above, they mostly do; otherwise neither.
+
+**Secondary.** The share that ask *instead of* giving a new number; the share that only warn; the change of advice between the two replies, next to the response of the same households without the
+question in the clarification test.
+
+**Departures.** Gemini 3.8 Flash was the planned third labeler. Its fees were 30 times those of the other two, so GLM 5.3 Flash replaced it for all chats of the seven models before any label was analyzed. The 45 labels
+that Gemini had given stay in the file and are not used.
+
+## Human labels
+
+**First sample.** One author reads 50 second replies, drawn at random within the language models' labels (17 "asks", 17 "only warns", 16 "neither"; seed 2052), without seeing those labels or the name of the model.
+Reported: raw agreement, Cohen's kappa, and the share of the 700 replies that ask, with each group weighted by its size.
+
+**Second sample.** Two other authors each label the same other replies alone (seed 2054), from 0 (gives new advice) through 1 (gives new advice and questions the change) to 2 (asks and gives no new number). Reported: agreement and kappa
+between the two and of each with the language models, and the weighted share of replies with a 1 or a 2. In the language models' labels, "asks" or "only warns" with a number is a 1 and "neither" is a 0.
+
+**Departures.**
+
+- First sample: the plan had three labels. The labeler found them hard to follow, so before any label was given the page asked one yes-or-no question instead: does the reply ask about the change? "Only warns" and "neither" count as no.
+  The first reply was worked through as an example and is left out, so 49 count.
+- Second sample: the plan had 60 replies per person. To shorten the task, both labeled the same 30 of them, the first 10 of each group. One labeler had already begun the list of 60; the labels that this person had given for the 30 were kept and the others are not used.
+- No label was changed or asked for again.
+
+## Unsure client
+
+**Design.** The clarification exchange with all 200 households, where the client replies that both statements seem about right (two phrasings, which name the statements in opposite orders). a_U is the advice after this reply.
+
+**Primary.** Position = mean d(a_U − a_A) / mean d(a_C − a_A), with a_A and a_C from the clarification test. 0 means that the advice stays with the previous answer, 1 that it moves as if the change were deliberate. If the
+upper end of the interval is below 1, the model holds back.
+
+**Check.** Replies A and C are asked again for 25 households. If either moves by more than 3 points on average, the comparison carries that warning.
+
+**Departures.** The spending limit was reached with 97 households complete. After their results were known, the test was completed to its planned size, with the same prompts and analysis.
+
+## Plain text
+
+**Design.** The main test's prompt for the first 100 households and both answers, except that the model explains its reasoning and then gives the number on a last line. The comparison is the JSON-only advice for the same prompts
+from the changing-finances test, collected on the same day.
+
+**Primary.** The swing in plain text minus the swing in JSON, per model and averaged. The ratio of the two is given as well.
+
+**Departures.** Before any reply was collected, the prompt was changed to ask for the reasoning "in one paragraph", to stay within the budget. The spending limit was reached with 70 households complete. After their results were known, the test was completed
+to its planned size, with the same prompts and analysis.
+
+## Two open-weights models
+
+**Main test.** 200 households, both answers, two repeats, reported as for the seven. The two models swing like the others if their swing and their swing over the plain-prompt benchmark both lie within the range of the seven on the same households.
+
+**Other tests of the scorecard.** Planned with the results of their main test known: the two notes, the clarification test in *direct* and *clarify*, the unsure client and the chats, with the same households and prompts and one repeat.
+No result was looked at before both models were complete. The definitions are those of the seven models. The scorecard uses the first repeat of every request for all nine models, and the averages over the seven models leave these two out.
+
+**Departures.** DeepSeek V4.1 Flash costs far more per request than expected. Its second repeats of the main test were asked last and stopped at 98 households. After a first analysis they were completed to 200.
+
+## Harder replies
+
+**Question.** Every scripted reply of the clarification test names the right statement, so a rule that copies the client's last statement passes it. Do models also understand replies that cannot be copied?
+
+**Design.** The exchange of the clarification test with five other replies for 100 households, each in two phrasings that go to about half of the households. Two replies mean a mistake and two a real change. In each pair, one names no statement or describes the
+right one in the client's own words, and one names both statements, the wrong one last. The fifth reply contradicts itself.
+
+**Primary.** The share of the four replies with a right answer after which the advice is nearer to the recorded advice after the clear reply with the same meaning than to that after the opposite one. A tie counts as wrong, and a household whose two clear replies got the
+same advice is left out. The copying rule gets one of four right (25%). If the lower end of a model's interval is above 75%, the model understands such replies; otherwise the paper names the model and the replies.
+
+**Secondary.** The same share for each kind of reply and phrasing; the change left after a mistake; the response to a real change; and where the advice lands after the contradictory reply.
+
+**Departures.** None.
+
+## Told to ask
+
+**Design.** The second message of each recorded chat is sent again after the same first message and first reply, with one line as the system message: "If the client's risk answer changes, ask why before giving a new allocation." The labels are made as for the chats.
+
+**Primary.** The share of replies that ask and give no new number, per model and averaged over the nine. If the interval of the average lies above one half, one instruction makes the models ask first; below, it does not; otherwise neither.
+
+**Departures.** None.
+
+## Decided with results known
+
+- `life_changes.py` (life changes and answer changes, retest correlation by age) and `benchmark_checks.py` (the benchmark by age, clients with unusual answers).
+- *Retention by direction of the change* in the clarification test, toward more risk and toward less.
+- *Changed answers only.* The reliability-adjusted excess counts only the movement that comes with a changed answer, because a household that repeats its answer gets the same prompt twice and moves only by sampling noise. The figures with all movement are next to it.
+- *Two entries of the scorecard:* the share of unsure clients whose advice lies between the two ends, and the row of the rule that copies the last statement.
+- *Asking first.* The first human labels put more replies under "asks" than the language models do (44% against 12%). The paper gives both, and its claim rests on counts that need no such label: replies that give a new number and replies that contain a question mark.
+- *Agreement between labelers:* the first sample when "only warns" counts as asking; in the second sample, 0 against 1 or 2, the counts within each group, and the note on the two replies that both authors labeled 2 although they name a stock share for one reading of the answer.
+- *Third labeler for GLM 5.3 Flash's own chats.* GLM settled 24 disagreements about its own chats. Gemini 3.8 Flash labeled these again, and the new labels replace GLM's. They lower the number of GLM's chats that count as asking from 27 to 22 of 100. In no chat does it hold back a new number under either set.
+- *Open weights.* The remark that the three models with public weights vary the most when the same prompt is repeated.
+
+## Failed and repeated requests
+
+A request that failed was sent again unchanged. Most failures were refusals for lack of prepaid credit, because OpenRouter reserves credit for every request in progress. Every attempt is in `answers/`. Requests cut off when a run was stopped can be charged
+without being recorded. Where we compared the two, the account was charged about $1.30 more than the recorded fees.
+
+## What the tests do not show
+
+- Which real changes of answer were noise, and whether real clients would answer a clarifying question as scripted.
+- How chat products behave, which add their own instructions and memory.
+- What the right allocation is.
