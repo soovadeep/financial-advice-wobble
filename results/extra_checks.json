@@ -637,11 +637,41 @@
    "extra_attempts": 1,
    "cost_usd": 1.1734676929999992
   },
+  "full_profile:profile": {
+   "requests": 7200,
+   "readable": 7200,
+   "extra_attempts": 1,
+   "cost_usd": 27.76699088469989
+  },
+  "chat_variants:delayed": {
+   "requests": 900,
+   "readable": 900,
+   "extra_attempts": 0,
+   "cost_usd": 1.5601592507000002
+  },
+  "chat_variants:delayed_same": {
+   "requests": 900,
+   "readable": 900,
+   "extra_attempts": 0,
+   "cost_usd": 1.9296368375399995
+  },
+  "chat_variants:contradictory": {
+   "requests": 900,
+   "readable": 900,
+   "extra_attempts": 0,
+   "cost_usd": 4.031282926499999
+  },
+  "chat_variants:judge": {
+   "requests": 5813,
+   "readable": 5813,
+   "extra_attempts": 7,
+   "cost_usd": 2.313848460000002
+  },
   "total": {
-   "requests": 105507,
-   "readable": 105501,
-   "extra_attempts": 924,
-   "cost_usd": 226.09216462659984
+   "requests": 121220,
+   "readable": 121214,
+   "extra_attempts": 932,
+   "cost_usd": 263.69408298603975
   }
  }
 }

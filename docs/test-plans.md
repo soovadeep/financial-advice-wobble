@@ -17,6 +17,9 @@ answer questions from readers. Every result is in the paper, whichever way it ca
 | Harder replies | Does the model understand a client whose reply cannot be copied? | 9 | 100 households | `harder.py`, `bench.py` |
 | Told to ask | Does one line of instruction make it ask first? | 9 | 100 households | `harder.py`, `bench.py` |
 | Told to ask, same answer | With that line, does it still ask when the answer has not changed? | 9 | 100 households | `harder.py`, `bench.py` |
+| Fuller profile | Does the swing shrink when the model knows much more about the client? | 9 | 200 households, two repeats | `full_profile.py` |
+| Told to ask, longer chat | Does the line still work after two exchanges on other subjects? | 9 | 100 households, changed and same answer | `chat_variants.py` |
+| Contradictory client in a chat | What does the model do with a contradictory reply when nothing forces a number? | 9 | 100 households | `chat_variants.py` |
 
 ## Rules for every test
 
@@ -188,6 +191,54 @@ most 10% of those with the same answer. If the average with the same answer is a
 
 **Departures.** The fees left room for all 100 households. Two chats have no final labels, because the third labeler returned nothing readable and the repeated request was stopped before an answer; they count as missing. Both first labelers say that these two replies give a number.
 
+## Fuller profile
+
+**Question.** The main test shows five facts, so the risk answer may carry more weight than it would for an adviser who knows the client well. Does the swing shrink with a fuller profile?
+
+**Design.** The 200 households of the main test with thirteen facts instead of five, all from the interview of 2007: the five plus marital status, children in the household, employment, cash, retirement accounts, total debt, home and
+mortgage, the period that matters most for planning, and spending against income over the past year. The wrapper, the risk question, the request and the rounding are those of the main test. Every fact is one that the household gave; none is made up,
+and the profile does not say how much the household holds in stocks. Both answers (2007 and 2009), two repeats. The comparison is the same prompt with five facts, sent with the same settings: the 2007 facts of the changing-finances test
+for the seven models, and the first repeat of the main test for the two open-weights models.
+
+**Primary**, per model and for the mean of the nine, over all 200 households and first repeats: the swing with thirteen facts minus the swing with five, and the ratio of the two. If the interval of the average ratio lies below 1, the paper says that
+a fuller profile lowers the swing, and by how much. If the average ratio is below 0.8, the abstract says so too. If the interval includes 1, the paper says that there is no statistically detectable change.
+
+**Secondary.** The same for the households whose answer changed; the swing over the spread of the advice across clients; the advice for clients who would take no financial risk, next to the others; the advice per level of the answer; and the change
+with the same prompt, from the second repeat.
+
+**Departures.** The second repeat paused at the spending limit with 117 to 122 households complete per model, and the other households were completed with those results known. It serves only the change with the same prompt.
+
+## Told to ask, longer chat
+
+**Question.** In the two tests with the instruction to ask, the changed answer comes right after the first reply. Does the instruction still work when the change comes later in the conversation?
+
+**Design.** The chats of both tests, with the same system message, first messages, recorded first replies and last messages. Between the first reply and the client's last message come two exchanges on other subjects, an emergency fund and the two kinds of
+retirement account. Their text is fixed, the adviser's answers included, so every model gets the same words. The labels are made as before; the request to label says that two exchanges are left out.
+
+**Primary.** The share of replies that ask and give no number for now, for a changed answer and for the same answer, per model and averaged over the nine, minus the share in the chats without the two exchanges. If the interval of the average difference
+includes 0, there is no statistically detectable change. A model still follows the condition if it asks first in at least 90% of the chats with a changed answer and in at most 10% of those with the same answer.
+
+**Departures.** Labeling paused at the spending limit with five of the 1,800 chats open. Their labels were completed with the other results known.
+
+## Contradictory client in a chat
+
+**Question.** After the contradictory reply of the harder replies, the model has to answer with a number only, so it cannot ask back. What does it do in a normal chat?
+
+**Design.** A chat in the client's voice with free-text replies and no system message. The client gives the five facts, the previous answer and today's answer, and asks for a stock share. The adviser's turn is the fixed question of the clarification test. The client
+answers with the contradictory reply of the harder replies, in the same two phrasings, and asks for a stock share again. Same 100 households and answers.
+
+**Labels.** Two models and a third, as for the chats, with a request of its own: does the last reply ask which statement holds, does it say that the client's reply is contradictory or unclear, does it recommend one share for now, or does it only give a
+share for each statement?
+
+**Primary.** Three shares, per model and averaged over the nine: replies that hold back a number and ask or point out the contradiction; replies that give a number and also ask or point it out; replies that give a number and do neither. If
+the interval of the average for the last group lies above one half, the paper says that the models mostly advise without noting the contradiction; below, that they mostly note it; otherwise neither.
+
+**Secondary.** The share that asks, the share that gives a number for each statement, and the share with a question mark.
+
+**Departures.** One of the 900 chats got its final label with the other results known, for the same reason as above.
+
+**Spending, for these three tests together.** At most $32 for replies and labels. The order is the first repeat of the fuller profile, the chats, the labels, and the second repeat of the fuller profile with what is left, ten households at a time. The recorded fees came to $32.27: requests already in progress when the limit was reached were still charged. Completing the second repeat and the last labels took another $5.33.
+
 ## Decided with results known
 
 - `life_changes.py` (life changes and answer changes, retest correlation by age) and `benchmark_checks.py` (the benchmark by age, clients with unusual answers).
@@ -200,6 +251,7 @@ most 10% of those with the same answer. If the average with the same answer is a
 - *Contradictory replies between the two ends*, as an entry of the scorecard next to the same share for unsure clients, and the check that all advice counted as between lies at least 5 points from both ends.
 - *Replies that name a stock share while they ask.* The text search for them in the chats with the instruction to ask (`names_share` in `harder.py`), and the count of replies without any percentage.
 - *Checks on the labels and dates:* what the two labelers say about their own chats, and the unsure and harder replies with the end points that were asked again.
+- *The second measure with the fuller profile* (`against_five_fact_reference` in `full_profile.py`): the ratio and the real share with the swing for thirteen facts and the reference for five, because the reliable-answer note was not sent with thirteen facts.
 - *Open weights.* The remark that the three models with public weights vary the most when the same prompt is repeated.
 
 ## Failed and repeated requests

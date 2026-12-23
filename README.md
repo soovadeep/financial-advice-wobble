@@ -78,6 +78,7 @@ paper describes its fields.
 | §5, the swing (Figure 2, Appendix D) | `swing.py` | `results/swing.json` |
 | §5.1, rewordings, temperature 0, response curves (Figure 3, Appendix D) | `llm_robust.py analyze`, `extra_checks.py` | `results/llm_robust.json`, `results/extra_checks.json` |
 | §5.1, when the finances change too (Table 4, Appendix D) | `facts_change.py` | `results/facts_change.json` |
+| §5.1, the fuller profile, and §6, the second measure with it (Appendix D) | `full_profile.py` | `results/full_profile.json` |
 | §5.1, plain-text replies (Appendix D) | `format_check.py` | `results/format_check.json` |
 | §5.2, who sees the largest swings (Table 5, Appendix F) | `who_bears.py`, `mechanisms.py` (regression, response curves by group) | `results/who_bears.json`, `results/mechanisms.json` |
 | §6, how much advice should move: the reliability benchmark and the share of real change (Figure 4, Appendix E) | `benchmark.py`, `corrected_benchmark.py`, `mechanisms.py` (latent scale) | `results/benchmark.json`, `results/corrected_benchmark.json` |
@@ -86,6 +87,7 @@ paper describes its fields.
 | §7.3, the clarifying question (Figure 5, Appendix G) | `clarify_check.py` | `results/clarify_check.json` |
 | §7.3, chats without a prompted question and unsure clients (Appendix G) | `dialogue_check.py` | `results/dialogue_check.json` |
 | §7.3, harder client replies and chats in which the model is told to ask (Appendix G) | `harder.py` | `results/harder.json` |
+| §7.3, longer chats and the contradictory client in a chat (Appendix G) | `chat_variants.py` | `results/chat_variants.json` |
 | §7.3, three authors' labels against each other and the language models' labels (Appendix G) | `label_check.py`, on the replies drawn by `label_sample.py` and labeled in `answers/human_labels.json` and `answers/human_labels_2.json` | `results/label_check.json` |
 | DeepSeek V4.1 Flash and GLM 5.3 Flash in the tables of Appendices E and G | `scorecard_models.py` | `results/scorecard_models.json` |
 | Appendix A, every request and its fee | `extra_checks.py` | `results/extra_checks.json` |
@@ -106,10 +108,12 @@ only need them to repeat the paper's data collection.
 | `clarify.py run <pilot\|eval>` | The clarification test (pilot $3.66, evaluation $59.88) | `answers/clarify.jsonl` | $63.54 |
 | `dialogue.py run <ask\|unsure\|judge>` | Two-message chats in which nothing tells the model to ask ($7.37) and their labels ($1.23); a client who is not sure ($6.48) | `answers/dialogue.jsonl` | $15.08 |
 | `bench.py run`, `bench.py label` | The scorecard tests other than `main` for DeepSeek V4.1 Flash and GLM 5.3 Flash ($8.87); harder client replies and chats in which the model is told to ask if the answer changes, for all nine models, and 24 tie-break labels ($17.72) | `answers/bench.jsonl` | $26.59 |
-| Total | 105,507 requests to nine models | | $226.09 |
+| `full_profile.py run` | The 200 households with thirteen facts instead of five, for all nine models | `answers/full_profile.jsonl` | $27.77 |
+| `chat_variants.py run`, `chat_variants.py label` | Told to ask with two other exchanges in between ($3.49), a contradictory client in a free-text chat ($4.03), and their labels ($2.31) | `answers/chat_variants.jsonl` | $9.83 |
+| Total | 121,220 requests to nine models | | $263.69 |
 
-Set `OPENROUTER_API_KEY` before a run. `llm_robust.py`, `clarify.py` and `dialogue.py` take `--cap <USD>` and stop once that
-experiment's recorded fees reach it. Requests are paced at 18 per minute per model (OpenRouter's limit for new
+Set `OPENROUTER_API_KEY` before a run. `llm_robust.py`, `clarify.py`, `dialogue.py`, `full_profile.py` and `chat_variants.py` take `--cap <USD>` and stop once that
+experiment's recorded fees reach it; requests in progress are still charged. Requests are paced at 18 per minute per model (OpenRouter's limit for new
 accounts is 20). Each reply is appended to the answer file as it arrives, and requests that already have a readable
 answer are skipped, so a stopped run resumes where it left off. `show` prints the prompts without sending anything:
 
@@ -118,6 +122,8 @@ python3 src/llm_wobble.py show
 python3 src/llm_robust.py show wording
 python3 src/clarify.py show eval
 python3 src/dialogue.py show
+python3 src/full_profile.py show
+python3 src/chat_variants.py show
 ```
 
 Models: `anthropic/claude-sonnet-5.5`, `anthropic/claude-haiku-5.5`, `openai/gpt-6.1-sol`, `openai/gpt-6-luna`,

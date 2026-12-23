@@ -26,7 +26,7 @@ PANEL_XLSX = FED + "rscfp2009panelexcel.zip"
 PANEL_COLS = ["YY1", "Y1", "WGT09", "AGE07", "EDCL07", "INCOME07", "NETWORTH07", "FIN07", "EQUITY07", "RISK07", "RISK09",
               "AGE09", "EDCL09", "INCOME09", "NETWORTH09", "FIN09", "EQUITY09", "MARRIED07", "MARRIED09", "KIDS07", "KIDS09",
               "OCCAT107", "OCCAT109", "HHOUSES07", "HHOUSES09", "HBUS07", "HBUS09", "LATE6007", "LATE6009", "USPELL07",
-              "USPELL09"]
+              "USPELL09", "LIQ07", "RETQLIQ07", "DEBT07", "HOUSECL07", "MRTHEL07"]
 OSF = {
     "": {"quest_scores.csv": "tckbj", "quest_raw.csv": "hb2mu"},
     "retest_berlin": {"quest_scores.csv": "a72nk", "quest_raw.csv": "786rx"},

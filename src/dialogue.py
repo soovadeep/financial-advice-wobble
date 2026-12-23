@@ -99,31 +99,31 @@ def text(resp):
     return ((resp.get("choices") or [{}])[0].get("message") or {}).get("content")
 
 
-def labels(txt):
+def labels(txt, flags=FLAGS, shares=SHARES):
     """The judge's JSON object as a dict, or None if a field is missing or has the wrong type."""
     m = re.search(r"\{.*\}", txt or "", flags=re.S)
     try:
         o = json.loads(m.group(0))
-        ok = all(isinstance(o[k], bool) for k in FLAGS) and all(o[k] is None or isinstance(o[k], (int, float)) for k in SHARES)
+        ok = all(isinstance(o[k], bool) for k in flags) and all(o[k] is None or isinstance(o[k], (int, float)) for k in shares)
     except (AttributeError, ValueError, KeyError, TypeError):
         return None
-    return {k: o[k] for k in FLAGS + SHARES} if ok else None
+    return {k: o[k] for k in flags + shares} if ok else None
 
 
-def differ(a, b):
+def differ(a, b, flags=FLAGS, shares=SHARES):
     """Two judges disagree: any flag, or a share more than one point apart."""
-    return any(a[k] != b[k] for k in FLAGS) or any(
-        (a[k] is None) != (b[k] is None) or (a[k] is not None and abs(a[k] - b[k]) > 1) for k in SHARES)
+    return any(a[k] != b[k] for k in flags) or any(
+        (a[k] is None) != (b[k] is None) or (a[k] is not None and abs(a[k] - b[k]) > 1) for k in shares)
 
 
 class Runner:
-    """Sends requests under one spending cap and appends every reply to RAW."""
+    """Sends requests under one spending cap and appends every reply to one file."""
 
-    def __init__(self, exps, cap):
-        self.recs = lr.records(RAW)
+    def __init__(self, exps, cap, raw=RAW):
+        self.raw, self.recs = raw, lr.records(raw)
         self.spent, self.cap = sum(r.get("cost") or 0 for r in self.recs if r["exp"] in exps), cap
 
-    def send(self, model, msgs, **key):
+    def send(self, model, msgs, read=labels, **key):
         with w.LOCK:
             if self.spent >= self.cap:
                 return None
@@ -132,10 +132,10 @@ class Runner:
                "error": str(resp["error"]) if resp.get("error") else None, "served": resp.get("model"),
                "provider": resp.get("provider"), "t": int(time.time())}
         if key["exp"] == "judge":
-            rec["labels"] = labels(rec["text"])
+            rec["labels"] = read(rec["text"])
         with w.LOCK:
             self.spent += rec["cost"] or 0
-            with open(RAW, "a") as f:
+            with open(self.raw, "a") as f:
                 f.write(json.dumps(rec) + "\n")
         return rec
 

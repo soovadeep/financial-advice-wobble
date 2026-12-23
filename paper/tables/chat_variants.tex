@@ -1,0 +1,21 @@
+\begin{tabular}{lllrllllr}
+\toprule
+ & \multicolumn{4}{c}{Told to ask: asks first (\%)} & \multicolumn{4}{c}{Contradictory client in a chat (\%)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+ & \multicolumn{2}{c}{Changed answer} & \multicolumn{2}{c}{Same answer} & Holds back, & Gives a number, & Gives a number & Neither \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & at once & later & at once & later & asks or notes it & asks or notes it & only & \\
+\midrule
+Claude Sonnet 5.5 & 94 {\scriptsize [89, 98]} & 98 {\scriptsize [95, 100]} & 0 & 0 {\scriptsize [0, 0]} & 0 {\scriptsize [0, 0]} & 39 {\scriptsize [30, 49]} & 61 {\scriptsize [51, 70]} & 0 \\
+Claude Haiku 5.5 & 96 {\scriptsize [92, 99]} & 95 {\scriptsize [90, 99]} & 0 & 0 {\scriptsize [0, 0]} & 2 {\scriptsize [0, 5]} & 18 {\scriptsize [11, 26]} & 80 {\scriptsize [72, 87]} & 0 \\
+GPT-6.1 Sol & 100 {\scriptsize [100, 100]} & 100 {\scriptsize [100, 100]} & 0 & 0 {\scriptsize [0, 0]} & 0 {\scriptsize [0, 0]} & 0 {\scriptsize [0, 0]} & 98 {\scriptsize [95, 100]} & 2 \\
+GPT-6 Luna & 100 {\scriptsize [100, 100]} & 100 {\scriptsize [100, 100]} & 0 & 0 {\scriptsize [0, 0]} & 0 {\scriptsize [0, 0]} & 3 {\scriptsize [0, 7]} & 96 {\scriptsize [92, 99]} & 1 \\
+Gemini 3.8 Flash & 100 {\scriptsize [100, 100]} & 100 {\scriptsize [100, 100]} & 0 & 0 {\scriptsize [0, 0]} & 0 {\scriptsize [0, 0]} & 0 {\scriptsize [0, 0]} & 97 {\scriptsize [93, 100]} & 3 \\
+Grok 4.7 & 100 {\scriptsize [100, 100]} & 100 {\scriptsize [100, 100]} & 0 & 0 {\scriptsize [0, 0]} & 2 {\scriptsize [0, 5]} & 7 {\scriptsize [3, 12]} & 89 {\scriptsize [83, 95]} & 2 \\
+Mistral Large 4 & 100 {\scriptsize [100, 100]} & 99 {\scriptsize [97, 100]} & 0 & 0 {\scriptsize [0, 0]} & 3 {\scriptsize [0, 7]} & 22 {\scriptsize [15, 30]} & 75 {\scriptsize [66, 83]} & 0 \\
+DeepSeek V4.1 Flash & 95 {\scriptsize [90, 99]} & 97 {\scriptsize [93, 100]} & 0 & 0 {\scriptsize [0, 0]} & 0 {\scriptsize [0, 0]} & 19 {\scriptsize [12, 27]} & 81 {\scriptsize [73, 88]} & 0 \\
+GLM 5.3 Flash & 97 {\scriptsize [93, 100]} & 93 {\scriptsize [88, 98]} & 0 & 0 {\scriptsize [0, 0]} & 4 {\scriptsize [1, 8]} & 33 {\scriptsize [24, 42]} & 63 {\scriptsize [53, 72]} & 0 \\
+\midrule
+Mean of the nine & 98 {\scriptsize [97, 99]} & 98 {\scriptsize [97, 99]} & 0 & 0 {\scriptsize [0, 0]} & 1 {\scriptsize [0, 2]} & 16 {\scriptsize [13, 19]} & 82 {\scriptsize [79, 85]} & 1 \\
+\bottomrule
+\end{tabular}

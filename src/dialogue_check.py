@@ -40,10 +40,10 @@ def summarize(cols, stat, n):
     return out
 
 
-def settle(labs):
+def settle(labs, flags=dg.FLAGS, shares=dg.SHARES):
     """One label set from two judges, or three where the first two differ."""
-    out = {k: sum(l[k] for l in labs) * 2 > len(labs) for k in dg.FLAGS}
-    for k in dg.SHARES:
+    out = {k: sum(l[k] for l in labs) * 2 > len(labs) for k in flags}
+    for k in shares:
         v = [l[k] for l in labs if l[k] is not None]
         out[k] = float(np.median(v)) if len(v) * 2 > len(labs) else np.nan
     return out

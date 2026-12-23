@@ -20,8 +20,10 @@ import os
 import time
 
 import bench
+import chat_variants as cv
 import clarify as cl
 import dialogue as dg
+import full_profile as fp
 import harder as hd
 import llm_fix as fx
 import llm_robust as lr
@@ -40,6 +42,7 @@ def prompts():
     for which in ("pilot", "eval"):
         out.update({("clarify", exp, pid, arm): msgs for exp, pid, arm, msgs in cl.jobs(which)})
     out.update({("dialogue", exp, pid, arm): msgs for exp, pid, arm, msgs in dg.unsure_jobs()})
+    out.update({("full_profile", exp, pid, arm): msgs for k in (1, 2) for exp, pid, arm, msgs in fp.jobs(k)})
     for r in bench.read(os.path.join(bench.BENCH, "requests.jsonl")):
         if r["test"] not in bench.CHATS:
             out[("bench", r["test"], r["id"], r["arm"])] = r["messages"]
@@ -65,7 +68,9 @@ def rows():
     ps, xs = dg.setup()
     texts = {p["id"]: dg.client(p, xs[p["id"]]) for p in ps}
     same = {p["id"]: dg.client(p, {**xs[p["id"]], "cur": xs[p["id"]]["prev"]}) for p in ps}
-    files = {f: lr.records(os.path.join(w.OUT, f + ".jsonl")) for f in ("llm_wobble", "llm_fix", "llm_robust", "clarify", "dialogue", "bench")}
+    files = {f: lr.records(os.path.join(w.OUT, f + ".jsonl")) for f in ("llm_wobble", "llm_fix", "llm_robust", "clarify", "dialogue", "bench", "full_profile", "chat_variants")}
+    longer = {(m, t, i): msgs for m in bench.PAPER for t in cv.TESTS for i, msgs in cv.chats(t, cv.first_replies(m))}
+    said = {(r["model"], r["exp"], r["id"]): r["text"] for r in files["chat_variants"] if r["exp"] in cv.TESTS and r["text"]}
     chats = {}
     for r in files["dialogue"] + files["bench"]:
         turn = {"ask1": 1, "ask2": 2, "reply1": 1, "reply2": 2}.get(r["exp"] if "exp" in r else r["arm"])
@@ -85,6 +90,11 @@ def rows():
                 msgs = chat_messages("label" if labels else arm, r, (same if told == "told_same" else texts)[r["id"]], chats, told)
                 if labels:
                     asked, about = arm, r["model"]
+            elif f == "chat_variants" and test == "judge":
+                test, arm = r["test"] + "_label", None
+                msgs = cv.label_request(r["test"], longer[(about, r["test"], r["id"])], said[(about, r["test"], r["id"])])
+            elif f == "chat_variants":
+                msgs = longer[(asked, test, r["id"])]
             else:
                 msgs = known[(f, test, r["id"], arm)]
             if arm and arm[-3:-1] == "_r":

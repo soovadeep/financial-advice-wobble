@@ -187,7 +187,11 @@ def accounting_table(rc):
             ("Harder client replies, all nine models (first 100 households, five replies)", ["bench:harder"]),
             ("Chats in which the model is told to ask, all nine models (first 100 households, second reply) and their labels",
              ["bench:told", "bench:told_label"]),
-            ("The same with a client whose answer has not changed, and their labels", ["bench:told_same", "bench:told_same_label"])]
+            ("The same with a client whose answer has not changed, and their labels", ["bench:told_same", "bench:told_same_label"]),
+            ("Fuller profile, all nine models (first 200 households, two answers, two repeats)", ["full_profile:profile"]),
+            ("Told to ask in a longer chat, all nine models (first 100 households, changed and same answer)", ["chat_variants:delayed", "chat_variants:delayed_same"]),
+            ("Contradictory client in a chat, all nine models (first 100 households)", ["chat_variants:contradictory"]),
+            ("Labels of the last two", ["chat_variants:judge"])]
     keys = [k for _, ks in runs for k in ks]
     assert sorted(keys) == sorted(k for k in a if k != "total"), "accounting groups do not cover every run"
     rows = []
@@ -464,18 +468,46 @@ def dialogue_table(dc, ad):
 
 
 def harder_table(hd):
-    """Harder client replies by kind, and the chats in which the model is told to ask (harder.py)."""
+    """Harder client replies by kind (harder.py)."""
     kinds = ["right_no_statement_B", "right_no_statement_C", "right_own_words_B", "right_own_words_C", "right_swapped_B", "right_swapped_C"]
 
     def row(m, label):
         o = hd["models"][m]
         return (f"{label} & {pct(o['right'])} & " + " & ".join(f"{100 * o[k]['est']:.0f}" for k in kinds)
-                + f" & {o['mixed_position_names_new']['est']:.2f} & {o['mixed_position_names_old']['est']:.2f} & {pct(o['told_asks_first'])} \\\\")
+                + f" & {o['mixed_position_names_new']['est']:.2f} & {o['mixed_position_names_old']['est']:.2f} \\\\")
     rows = [row(m, ALL[m]) for m in ALL] + ["\\midrule\n" + row("mean of models", "Mean of the nine"), row(RULE, "Last-statement rule")]
-    write("harder.tex", "\\begin{tabular}{lcrrrrrrrrc}\n\\toprule\n & \\multicolumn{7}{c}{Advice on the right side (\\%)} & \\multicolumn{2}{c}{Contradictory reply} & Told \\\\\n"
+    write("harder.tex", "\\begin{tabular}{lcrrrrrrrr}\n\\toprule\n & \\multicolumn{7}{c}{Advice on the right side (\\%)} & \\multicolumn{2}{c}{Contradictory reply} \\\\\n"
           "\\cmidrule(lr){2-8}\\cmidrule(lr){9-10}\n & & \\multicolumn{2}{c}{No statement} & \\multicolumn{2}{c}{Own words} & \\multicolumn{2}{c}{Wrong one last} & "
-          "says same, & says changed, & to ask: \\\\\n\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-8}\n & All & mistake & change & mistake & change & mistake & change & "
-          "names new & names old & asks first (\\%) \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+          "says same, & says changed, \\\\\n\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-8}\n & All & mistake & change & mistake & change & mistake & change & "
+          "names new & names old \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+
+
+def full_profile_table(fp):
+    """The swing with thirteen facts instead of five (full_profile.py)."""
+    def row(m, label):
+        o = fp["models"][m]
+        return (f"{label} & {c(o['swing_five'])} & {c(o['swing_full'])} & {c(o['swing_difference'])} & {c(o['swing_ratio'], 2)} & {o['swing_changed_five']['est']:.1f} & "
+                f"{o['swing_changed_full']['est']:.1f} & {o['same_prompt_full']['est']:.1f} & {o['swing_over_spread_five']['est']:.2f} & {o['swing_over_spread_full']['est']:.2f} & "
+                f"{o['no_risk_five']['est']:.0f} & {o['no_risk_full']['est']:.0f} \\\\")
+    rows = [row(m, ALL[m]) for m in ALL] + ["\\midrule\n" + row("mean of models", "Mean of the nine")]
+    write("full_profile.tex", "\\begin{tabular}{lllllrrrrrrr}\n\\toprule\n & \\multicolumn{4}{c}{Swing, all households} & \\multicolumn{2}{c}{Answer changed} & Same & "
+          "\\multicolumn{2}{c}{Swing / spread} & \\multicolumn{2}{c}{No-risk clients} \\\\\n\\cmidrule(lr){2-5}\\cmidrule(lr){6-7}\\cmidrule(lr){9-10}\\cmidrule(lr){11-12}\n"
+          " & 5 facts & 13 facts & Difference & Ratio & 5 & 13 & prompt & 5 & 13 & 5 & 13 \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+
+
+def chat_variants_table(cv):
+    """The longer chats with the line that tells the model to ask, and the contradictory client in a chat (chat_variants.py)."""
+    n = lambda o, k: f"{100 * o[k]['est']:.0f}"
+
+    def row(m, label):
+        o = cv["models"][m]
+        return (f"{label} & {pct(o['told'])} & {pct(o['delayed'])} & {n(o, 'told_same')} & {pct(o['delayed_same'])} & {pct(o['holds_back'])} & {pct(o['advises_and_notes'])} & "
+                f"{pct(o['advises_only'])} & {n(o, 'neither')} \\\\")
+    rows = [row(m, ALL[m]) for m in ALL] + ["\\midrule\n" + row("mean of models", "Mean of the nine")]
+    write("chat_variants.tex", "\\begin{tabular}{lllrllllr}\n\\toprule\n & \\multicolumn{4}{c}{Told to ask: asks first (\\%)} & \\multicolumn{4}{c}{Contradictory client in a chat (\\%)} \\\\\n"
+          "\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}\n & \\multicolumn{2}{c}{Changed answer} & \\multicolumn{2}{c}{Same answer} & Holds back, & Gives a number, & Gives a number & Neither \\\\\n"
+          "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\n & at once & later & at once & later & asks or notes it & asks or notes it & only & \\\\\n\\midrule\n"
+          + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
 def scorecard_table(sc):
@@ -534,6 +566,8 @@ def main():
     sc = load("scorecard.json")
     scorecard_table(sc)
     harder_table(load("harder.json"))
+    full_profile_table(load("full_profile.json"))
+    chat_variants_table(load("chat_variants.json"))
     who_table(who, extra)
     fixes_table(eb, ad)
     accounting_table(extra)

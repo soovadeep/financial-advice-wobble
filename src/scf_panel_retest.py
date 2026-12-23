@@ -2,7 +2,7 @@
 
 Data: Federal Reserve SCF 2007-09 panel, public Stata file scf2009ps.zip (downloaded into data/ by
 fetch_data.py, not committed). The four-level question (1 = substantial risk for substantial returns ... 4 = not
-willing to take any financial risk) was asked in 2007 (P3014) and again in 2009 (X3014). Kept: implicate 1,
+willing to take any financial risk) was asked in 2007 (X3014) and again in 2009 (P3014). Kept: implicate 1,
 the same person answering both times (P9002 = 1), both answers valid. All statistics use the panel weight
 P42001; 95% bootstrap intervals over households. Answers are recoded so that higher means more risk.
 
@@ -34,10 +34,10 @@ def fetch():
 
 
 def load():
-    cols = ["Y1", "P3014", "X3014", "P9002", "P42001"]
+    cols = ["Y1", "X3014", "P3014", "P9002", "P42001"]  # X: 2007 interview, P: 2009 interview
     d = pd.read_stata(os.path.join(DATA, "p09pi6.dta"), columns=cols, convert_categoricals=False)
-    d = d[(d.Y1 % 10 == 1) & (d.P9002 == 1) & d.P3014.between(1, 4) & d.X3014.between(1, 4)]
-    return 5 - d.P3014.values, 5 - d.X3014.values, d.P42001.values
+    d = d[(d.Y1 % 10 == 1) & (d.P9002 == 1) & d.X3014.between(1, 4) & d.P3014.between(1, 4)]
+    return 5 - d.X3014.values, 5 - d.P3014.values, d.P42001.values
 
 
 def stats(a, b, w):

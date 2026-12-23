@@ -280,9 +280,9 @@ def run(name, models, cap, workers, rpm, raw=RAW):
     spent = [sum(r.get("cost") or 0 for r in recs if r["exp"].split("_")[0] == name)]
     todo = [(m, *j) for m in models for j in JOBS[name]() if (m, *j[:3]) not in seen]
     np.random.default_rng(0).shuffle(todo)
-    if name in ("facts", "freetext", "open", "unsure"):  # ten households at a time, in the order they were drawn, so a stop at the cap leaves whole households
+    if name in ("facts", "freetext", "open", "unsure", "profile"):  # ten households at a time, in the order they were drawn, so a stop at the cap leaves whole households
         block = {p["id"]: k // 10 for k, p in enumerate(w.profiles(200))}
-        late = lambda j: j[0].startswith("deepseek") and j[3].endswith("_r2")  # its repeats last: it costs 20 times the other
+        late = lambda j: name == "open" and j[0].startswith("deepseek") and j[3].endswith("_r2")  # its repeats last: it costs 20 times the other
         todo.sort(key=lambda j: (late(j), block[j[2]]))
     print(f"{len(todo)} requests to send; already spent ${spent[0]:.3f} of the ${cap:.2f} cap", flush=True)
 
