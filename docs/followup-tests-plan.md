@@ -146,5 +146,10 @@ out. The seven models' results with all repeats and households stay as they are.
   between each of them and the language models, and the share of replies with a 1 or a 2, weighted by the size of the groups.
 - 22 Dec 2026, before any of these labels: the two authors label on a web page instead of in a spreadsheet. The 60 replies, their order, the question, the three
   definitions and the examples are the same. The buttons say "Just advises" (0), "Advises and questions it" (1) and "Asks first" (2).
-- 22 Dec 2026, before any of these labels: to shorten the task, each of the two authors labels 30 of the 60 replies instead of all of them. Both get the same 30, the first 10
+- 22 Dec 2026, before any label was sent in or compared: to shorten the task, each of the two authors labels 30 of the 60 replies instead of all of them. Both get the same 30, the first 10
   of each group in the order drawn, so that their labels can be compared. The reported numbers stay the same; their intervals will be wider.
+  Correction: this entry first said "before any of these labels", but one of the two had already begun the list of 60. The page moved the labels that person had given for the 30 to the
+  shorter list, and the others are not used.
+- 22 Dec 2026, after both sets of 30 labels: the two authors agree on 28 of 30 (93%, kappa 0.88), and with the language models on 20 and 19 of 30 (kappa 0.36 and 0.30). Weighted by the size
+  of the groups, 44% [25, 67] and 40% [21, 61] of the replies get a 1 or a 2, against 31% by the language models. No label was changed or asked for again. Added after seeing the labels: agreement on 0 against
+  1 or 2, the counts within each group, and the note on the two replies that both labeled 2 although they name a stock share for one reading of the answer.

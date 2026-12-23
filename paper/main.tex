@@ -515,9 +515,10 @@ information that helps, not the conversation (Appendix~\ref{app:fix}).
 in the client's own voice (nine models, 100 households). The client asks for a stock share, then says that they filled in the questionnaire again and chose the
 other statement, and asks again. Nothing tells the model to ask. No reply waits for an answer: 888 of the 900 second replies give a new number at
 once, and the other 12 contain no question. Only 17\% of the replies contain a question of any kind, and 1\% end with one. The advice moves by 33 points, as far
-as in the direct condition. Some replies do raise the change, typically by suggesting that the client think about which answer fits them. Whether that
-counts as asking depends on the reader: 12\% of the seven models' replies [9, 15] ask about the change by the labels of language models, and 44\% [30, 60] by those of
-one author, who labeled 49 of them (agreement 63\%, Cohen's $\kappa = 0.34$; Appendix~\ref{app:fix}).
+as in the direct condition. Some replies do question the change while they advise, typically by suggesting that the client think about which answer fits them. Two authors who each labeled the same
+30 replies agree with each other on 93\% of them (Cohen's $\kappa = 0.88$), and with the language models that labeled all chats on 67\% and 63\%. By the two authors' labels, 44\%
+[25, 67] and 40\% [21, 61] of the seven models' replies question the change, against 31\% by the language models. Both authors read two of the 30 as asking first; these make the number depend on
+what the client means, and we count them as giving one (Appendix~\ref{app:fix}).
 
 \paragraph{When the client does not know.} Real clients may not know why their answer changed. When the scripted client replies that both
 statements seem about right (200 households), the advice lands a little less than halfway between the advice after ``unchanged'' and after ``deliberate
@@ -566,14 +567,14 @@ excludes households with less than \$5,000 in financial assets, who may be the m
 
 We test single prompts and short scripted chats in English, at one point in time, and not real advisory conversations.
 Chat products add their own instructions and memory, which could make them ask more or less often. Whether a
-reply asks about the change is a matter of judgment on which language models and an author often differ, so our claim rests on counts that need no such label. Our intervals reflect the sampling of households, conditional on the first of the survey's five
+reply questions the change is a matter of judgment on which language models often differ from the authors, so our claim rests on counts that need no such label. Our intervals reflect the sampling of households, conditional on the first of the survey's five
 imputations, and leave out imputation and survey-design variance. The group analysis is observational.
 
 \section{Ethical Use of Data}
 
 \paragraph{Privacy and consent.} We recruited no participants. Both surveys are public and de-identified: the Federal Reserve Board's Survey of Consumer
 Finances \citep{scf,scf2022}, in the public domain, and the Basel--Berlin Risk Study (\url{https://osf.io/rce7g}, CC BY 4.0). Profiles use rounded values and
-hold no location beyond the country, and we made no attempt to identify anyone. The only new human judgments are 49 labels by one of the authors.
+hold no location beyond the country, and we made no attempt to identify anyone. The only new human judgments are 109 labels by three of the authors.
 
 \paragraph{Fairness.} Unstable advice does not fall on everyone alike: it is largest for clients under 40 (Section~\ref{sec:who}), and a warning moves cautious clients the most. The
 households are American, Swiss and German, all prompts are in English, and households with little savings are missing, so scores need not carry over to other groups.
@@ -978,13 +979,21 @@ chats. A reply counts as asking if it asks why the answer changed, which of the 
 19\% of replies only warn that the change may not be real or that one answer may be unreliable (Table~\ref{tab:dialogue}). These figures are for the seven models. By the same
 labels, 1 of the 100 replies of DeepSeek V4.1 Flash and 27 of those of GLM 5.3 Flash ask about the change.
 
-\paragraph{Human labels.} One author labeled 50 of the seven models' 700 second replies in random order, without seeing the name of the model or the language models' labels, by answering
+\paragraph{Human labels, first round.} One author labeled 50 of the seven models' 700 second replies in random order, without seeing the name of the model or the language models' labels, by answering
 whether the reply asks the client about the changed answer. We drew the replies at random within the language models' labels (17 that ask, 17 that only warn, 16 that do neither).
 The first one, which only warns, was worked through beforehand as an example and is left out. The author said yes for 16 of the 17 replies labeled as asking, 13 of the 16
 labeled as only warning, and 4 of the 16 labeled as neither. Weighted by the size of each group, 44\% of the replies ask [30, 60]. The author's labels are closer to whether a reply raises the
 change at all: if replies that only warn count as asking, agreement rises from 63\% to 84\%. We made this comparison, and counted question marks, after seeing the author's labels.
 The line is thin. A reply that finds it ``worth deciding which better reflects how you would actually react'' is labeled as only warning, and one
 that finds it ``worth deciding which one reflects how you'd behave'' as asking.
+
+\paragraph{Human labels, second round.} Two other authors then labeled the same 30 other replies, 10 from each group, on their own and without seeing the name of the model or any
+earlier label. After the first round, we asked for one judgment on a scale with three made-up examples: the reply just gives new advice (0), gives new advice and questions the change by asking or
+warning (1), or asks first and gives no new number (2). The two authors chose the same label for 28 of the 30 replies ($\kappa = 0.88$). Agreement with the language models, whose labels we mapped to the same
+scale, is 67\% and 63\% ($\kappa = 0.36$ and $0.30$). By both authors' labels, all 10 replies labeled as asking do question the change, and so do 6 and 4 of the 10 labeled as only warning and 3 of
+the 10 labeled as neither. Both chose ``asks first'' for the same two replies, and one author for a third. All three name a stock share for one reading of the answer (``If you mean you're unwilling to accept any
+market losses, then 0\% in stocks and stock funds matches that preference''), so they are among the 888 replies that give a number. With 10 replies per group, the intervals in
+Section~\ref{sec:clarify} are wide.
 
 \paragraph{Unsure clients.} The question is the one of the clarification test, and the reply is one of \emph{``I am not sure. Both [previous] and [today's] seem about right to
 me, and I find it hard to choose''} and \emph{``I do not know. I could have picked either [today's] or [previous]; I find it hard to say which describes me.''} The two
