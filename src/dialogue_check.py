@@ -84,11 +84,11 @@ def question_marks(recs, final):
             "no_number_and_any": sum("?" in v and not final[k]["gives_share"] for k, v in said.items())}
 
 
-def ask(recs, ids, d, old):
+def ask(recs, ids, d, old, models=lr.MODELS):
     final, agree = final_labels(recs)
-    whole = [i for i in ids[:dg.N_ASK] if all((m, i) in final for m in lr.MODELS)]
+    whole = [i for i in ids[:dg.N_ASK] if all((m, i) in final for m in models)]
     cols = {}
-    for m in lr.MODELS:
+    for m in models:
         t = pd.DataFrame([final[(m, i)] for i in whole])
         dd = d.loc[whole].values
         now = old[m].unstack(["cond", "scen"]).loc[whole]
@@ -108,17 +108,19 @@ def ask(recs, ids, d, old):
                        "agreement": {k: float(np.mean(v)) for k, v in agree.items()}}}
 
 
-def unsure(recs, ids, d, old):
+def unsure(recs, ids, d, old, models=lr.MODELS):
     r = pd.DataFrame([x for x in recs if x["exp"] == "unsure" and x.get("share") is not None])
     new = r.groupby(["model", "id", "arm"]).share.mean().unstack("arm")
-    whole = [i for i in ids if all((m, i) in new.index and pd.notna(new.loc[(m, i), "U"]) for m in lr.MODELS)]
+    whole = [i for i in ids if all((m, i) in new.index and pd.notna(new.loc[(m, i), "U"]) for m in models)]
     cols, again = {}, {}
-    for m in lr.MODELS:
+    for m in models:
         o = old[m].unstack(["cond", "scen"])
         t, dd = o.loc[whole], d.loc[whole].values
         base = t[("clarify", "A")].values
         cols[m] = {"unsure": dd * (new.loc[m].loc[whole, "U"].values - base), "deliberate": dd * (t[("clarify", "C")].values - base),
                    "no_question": dd * (t[("direct", "BC")] - t[("direct", "A")]).values}
+        if "A" not in new:
+            continue  # the two end points were asked again for the seven models only
         rep = new.loc[m].reindex(ids[:dg.N_REPEAT])
         again[m] = {s: {"mean_shift": float((rep[s] - o[("clarify", s)].reindex(rep.index)).mean()),
                         "mean_abs_shift": float((rep[s] - o[("clarify", s)].reindex(rep.index)).abs().mean())} for s in ("A", "C")}
@@ -127,7 +129,8 @@ def unsure(recs, ids, d, old):
         mean = {k: x[i].mean() for k, x in v.items()}
         return {"position": mean["unsure"] / mean["deliberate"], "position_no_question": mean["no_question"] / mean["deliberate"], **mean}
 
-    return {"n_households": len(whole), "models": summarize(cols, stat, len(whole)), "asked_again": again,
+    out = {"n_households": len(whole), "models": summarize(cols, stat, len(whole))}
+    return out if not again else {**out, "asked_again": again,
             "asked_again_mean_abs_shift": {s: float(np.mean([again[m][s]["mean_abs_shift"] for m in again])) for s in ("A", "C")}}
 
 

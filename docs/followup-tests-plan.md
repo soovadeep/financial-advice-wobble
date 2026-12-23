@@ -153,3 +153,5 @@ out. The seven models' results with all repeats and households stay as they are.
 - 22 Dec 2026, after both sets of 30 labels: the two authors agree on 28 of 30 (93%, kappa 0.88), and with the language models on 20 and 19 of 30 (kappa 0.36 and 0.30). Weighted by the size
   of the groups, 44% [25, 67] and 40% [21, 61] of the replies get a 1 or a 2, against 31% by the language models. No label was changed or asked for again. Added after seeing the labels: agreement on 0 against
   1 or 2, the counts within each group, and the note on the two replies that both labeled 2 although they name a stock share for one reading of the answer.
+- 23 Dec 2026: the two added models now also have rows in the appendix tables for every test they took, with the statistics and the bootstrap draws of the seven (`src/added_models.py`), and
+  Figure 4 and the ranges in Section 6 cover nine models instead of seven. No reply was collected for this. The averages over the seven models stay as they were.

@@ -83,6 +83,7 @@ paper describes its fields.
 | §7.3, the clarifying question (Figure 5, Appendix G) | `clarify_check.py` | `results/clarify_check.json` |
 | §7.3, chats without a prompted question and unsure clients (Appendix G) | `dialogue_check.py` | `results/dialogue_check.json` |
 | §7.3, three authors' labels against each other and the language models' labels (Appendix G) | `label_check.py`, on the replies drawn by `label_sample.py` and labeled in `answers/human_labels.json` and `answers/human_labels_2.json` | `results/label_check.json` |
+| The two models added later, in the tables of Appendices E and G | `added_models.py` | `results/added_models.json` |
 | Appendix A, every request and its fee | `extra_checks.py` | `results/extra_checks.json` |
 | All tables and figures | `paper/make_assets.py` | `paper/tables/`, `paper/figures/` |
 

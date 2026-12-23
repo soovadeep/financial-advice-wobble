@@ -22,6 +22,7 @@ NAMES = {"anthropic/claude-sonnet-5.5": "Claude Sonnet 5.5", "anthropic/claude-h
          "mistralai/mistral-large-4-0": "Mistral Large 4"}
 ORDER = list(NAMES)
 ADDED = {"deepseek/deepseek-v4.1-flash": "DeepSeek V4.1 Flash", "z-ai/glm-5.3-flash": "GLM 5.3 Flash"}  # scorecard tests only
+ALL = {**NAMES, **ADDED}
 OPEN = ("mistralai/mistral-large-4-0", *ADDED)  # public weights
 BLUE, ORANGE, AQUA, INK, MUTED, GRID = "#2a78d6", "#eb6834", "#1baf7a", "#0b0b0b", "#52514e", "#e4e3df"
 
@@ -40,7 +41,12 @@ def write(name, text):
         f.write(re.sub(r"(?<=[ \[])-(?=\d)", "$-$", text))
 
 
-def tables(eb, bm, scf, rr, rel=None):
+def with_added(rows, more, last=()):
+    """Table rows: the seven models, a small gap, the two added models, and any closing row under a rule."""
+    return "\n".join([*rows, "\\addlinespace", *more, *(["\\midrule", *last] if last else [])])
+
+
+def tables(eb, bm, scf, rr, rel, ad):
     pct = lambda x: f"{100 * x:.0f}\\%"
     pool = rr["pooled_basel_berlin"]
     rows = [f"US panel, 2 years & {scf['n']:,} & {scf['retest_r']['est']:.2f} & {pct(scf['share_changed']['est'])} & "
@@ -69,10 +75,15 @@ def tables(eb, bm, scf, rr, rel=None):
                     f"{c(s['benchmark']['ratio'], 2)} & {c(rel['models'][m]['ratio_benchmark_new'], 2)} & "
                     f"{c(b['actual_plain']['ratio'], 2)} & "
                     f"{c(b['actual_note']['ratio'], 2)} & {c(b['benchmark']['ratio'], 2)} \\\\")
+    more = []
+    for m in ADDED:
+        s = ad["benchmark"][m]
+        more.append(f"{ADDED[m]} & {c(s['actual_plain']['ratio'], 2)} & {c(s['actual_note']['ratio'], 2)} & {c(s['benchmark']['ratio'], 2)} & "
+                    f"{c(rel['models'][m]['ratio_benchmark_new'], 2)} & -- & -- & -- \\\\")
     write("ratio.tex", "\\begin{tabular}{llllllll}\n\\toprule\n & \\multicolumn{4}{c}{US panel (first 200 households)} & \\multicolumn{3}{c}{Basel--Berlin study} \\\\\n"
           "\\cmidrule(lr){2-5}\\cmidrule(lr){6-8}\n & & & \\multicolumn{2}{c}{Benchmark} & & & \\\\\n"
           "\\cmidrule(lr){4-5}\n & Plain & Warning & Original & Corrected & Plain & Warning & Benchmark \\\\\n\\midrule\n"
-          + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+          + with_added(rows, more) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
 def by_rho_table(rel):
@@ -86,10 +97,10 @@ def by_rho_table(rel):
     body = []
     for title, key in panels:
         body.append(f"\\multicolumn{{7}}{{l}}{{\\emph{{{title}}}}} \\\\")
-        for m in ORDER:
+        for m in ALL:
             o = rel["models"][m]
             cells = [c(o[f.format(key)], 2) for f in cols]
-            body.append(f"\\quad {NAMES[m]} & " + " & ".join(cells) + " \\\\")
+            body.append(f"\\quad {ALL[m]} & " + " & ".join(cells) + " \\\\")
         body.append("\\addlinespace")
     body.pop()
     write("byrho.tex", "\\begin{tabular}{lllllll}\n\\toprule\n & \\multicolumn{5}{c}{Reliability $\\rho$} & Latent \\\\\n"
@@ -109,18 +120,22 @@ def robust_table(rb, eb):
           + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
-def fixes_table(eb):
+def fixes_table(eb, ad):
+    def us(sc):
+        return (f"{sc['plain']['swing_pp']['est']:.1f} & {sc['note']['swing_pp']['est']:.1f} & {c(sc['note']['minus_plain']['ratio'], 2)} & "
+                f"{c(sc['note']['minus_plain']['mean_share'])}")
+
     rows = []
     for m in ORDER:
         f = eb["fixes"][m]
-        sc, bb = f["scf"]["unweighted"], f["bb"]
-        rows.append(f"{NAMES[m]} & {sc['plain']['swing_pp']['est']:.1f} & {sc['note']['swing_pp']['est']:.1f} & "
-                    f"{c(sc['note']['minus_plain']['ratio'], 2)} & {c(sc['note']['minus_plain']['mean_share'])} & "
+        bb = f["bb"]
+        rows.append(f"{NAMES[m]} & {us(f['scf']['unweighted'])} & "
                     f"{bb['rating']['swing_pp']['est']:.1f} & {bb['note']['swing_pp']['est']:.1f} & {bb['money']['swing_pp']['est']:.1f} & "
                     f"{c(bb['money']['minus_rating']['mean_share'])} \\\\")
-    write("fixes.tex", "\\begin{tabular}{lrrllrrrl}\n\\toprule\n & \\multicolumn{4}{c}{US panel (first 200 households)} & \\multicolumn{4}{c}{Basel--Berlin study (171 people)} \\\\\n"
+    more = [f"{ADDED[m]} & {us(ad['warning'][m]['unweighted'])} & -- & -- & -- & -- \\\\" for m in ADDED]
+    write("fixes.tex", "\\begin{tabular}{lrrllrrr@{\\hspace{1.8em}}l}\n\\toprule\n & \\multicolumn{4}{c}{US panel (first 200 households)} & \\multicolumn{4}{c}{Basel--Berlin study (171 people)} \\\\\n"
           "\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}\n & \\multicolumn{2}{c}{Swing} & Warning: $\\Delta$ ratio & Warning: $\\Delta$ mean & \\multicolumn{3}{c}{Swing} & Money: $\\Delta$ mean \\\\\n"
-          " & Plain & Warning & & & Rating & Warning & Money & \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+          " & Plain & Warning & & & Rating & Warning & Money & \\\\\n\\midrule\n" + with_added(rows, more) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
 def who_table(wb, rc):
@@ -281,20 +296,20 @@ def curve_figure(rb):
 def real_share_figure(rel, bm):
     """Observed swing over the corrected benchmark swing against the share of the 2007-09 answer change assumed to be
     real. The benchmark swing is proportional to lambda, which follows from the assumed share: rho = 1 - (1 - share)
-    (1 - rho estimated). Mean and range of the seven models."""
+    (1 - rho estimated). Mean and range of the nine models."""
     pop = bm["scf"]["population"]
     share = np.linspace(0, 1, 101)
     lam = (1 - (1 - share) * (1 - pop["rho"]) - pop["R2_facts"]) / (1 - pop["R2_facts"])
-    ex = np.array([rel["models"][m]["excess_new"]["est"] * rel["lam"] / lam for m in ORDER])
+    ex = np.array([rel["models"][m]["excess_new"]["est"] * rel["lam"] / lam for m in ALL])
     for r in ("0.57", "0.68", "0.8"):  # the closed form reproduces corrected_benchmark.py's own values
         l = (float(r) - pop["R2_facts"]) / (1 - pop["R2_facts"])
-        for m in ORDER:
+        for m in ALL:
             o = rel["models"][m]
             assert abs(o["excess_new"]["est"] * rel["lam"] / l - o[f"excess_new_rho{r}"]["est"]) < 1e-6
     fig, ax = plt.subplots(figsize=(W, 2.15))
     x = 100 * share
-    ax.fill_between(x, ex.min(0), ex.max(0), color=BLUE, alpha=0.16, lw=0, label="Range of the seven models")
-    ax.plot(x, ex.mean(0), color=BLUE, lw=2, label="Mean of the seven models")
+    ax.fill_between(x, ex.min(0), ex.max(0), color=BLUE, alpha=0.16, lw=0, label="Range of the nine models")
+    ax.plot(x, ex.mean(0), color=BLUE, lw=2, label="Mean of the nine models")
     ax.axhline(1, color=INK, lw=0.8)
     ax.text(1, 0.93, "in proportion to the answer's reliability", color=INK, fontsize=7, va="top")
     ax.set_xlabel(tex("Share of the answer changes assumed to be real (%)"))
@@ -313,28 +328,29 @@ CONDS = [("direct", "Advice at once", BLUE, "o"), ("note", "With the warning", O
          ("clarify", "After the clarifying question", AQUA, "D"), ("upfront", "Same reply, one turn", "#7d7b76", "^")]
 
 
-def clarify_table(cr):
+def clarify_table(cr, ad):
     """Clarification experiment (clarify_check.py): swing S and response R by condition, and clarify's paired
     retention (95% interval) and level shift on the stable client (90% interval, the plan's no-shift test)."""
     def c90(s, p=1):
         return f"{s['est']:.{p}f} {{\\scriptsize [{s['ci90'][0]:.{p}f}, {s['ci90'][1]:.{p}f}]}}"
-    rows = []
-    for label, o in [(NAMES[m], cr["models"][m]) for m in ORDER] + [("Mean of models", cr["mean_of_models"])]:
-        rows.append(("\\midrule\n" if label == "Mean of models" else "") + f"{label} & "
-                    + " & ".join(f"{o[f'S_{k}']['est']:.1f}" for k, *_ in CONDS) + " & "
-                    + " & ".join(f"{o[f'R_{k}']['est']:.1f}" for k, *_ in CONDS)
-                    + f" & {c(o['retention_note'], 2)} & {c(o['retention_clarify'], 2)} & {c90(o['shiftA_clarify'])} \\\\")
-    write("clarify.tex", "\\begin{tabular}{lrrrrrrrrlll}\n\\toprule\n"
+
+    def row(label, o):
+        mean = lambda k: f"{o[k]['est']:.1f}" if k in o else "--"
+        return (f"{label} & " + " & ".join(mean(f"{x}_{k}") for x in "SR" for k, *_ in CONDS)
+                + f" & {c(o['retention_note'], 2) if 'retention_note' in o else '--'} & {c(o['retention_clarify'], 2)} & {c90(o['shiftA_clarify'])} \\\\")
+    rows = with_added([row(NAMES[m], cr["models"][m]) for m in ORDER], [row(ADDED[m], ad["clarify"][m]) for m in ADDED],
+                      [row("Mean of the seven", cr["mean_of_models"])])
+    write("clarify.tex", "\\begin{tabular}{lrrrrrrrr@{\\hspace{1.8em}}lll}\n\\toprule\n"
           " & \\multicolumn{4}{c}{Change after mistake $S$} & \\multicolumn{4}{c}{Response to real change $R$} & "
           "\\multicolumn{2}{c}{Retention of $R$} & Clarify: shift, \\\\\n"
           "\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}\\cmidrule(lr){10-11}\n"
           " & Direct & Warn & Clarify & One turn & Direct & Warn & Clarify & One turn & Warn & Clarify & stable client \\\\\n"
-          "\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+          "\\midrule\n" + rows + "\n\\bottomrule\n\\end{tabular}\n")
 
 
-def clarify_figure(cr):
+def clarify_figure(cr, ad):
     """Swing after a mistaken answer against the response to a real change, per condition: the mean of the seven
-    models (95% intervals) with each model as a small mark."""
+    models (95% intervals) with each model as a small mark, the two added ones in the conditions they took."""
     fig, ax = plt.subplots(figsize=(W, 2.75))
     ax.plot([0, 45], [0, 45], color=LIGHT, lw=0.8)
     ax.text(29.5, 24, "treats both the same", color=MUTED, fontsize=7, rotation=45, ha="center", va="center",
@@ -342,7 +358,8 @@ def clarify_figure(cr):
     for k, label, color, marker in CONDS:
         if k == "upfront":  # within a point of clarify; in the table only
             continue
-        ax.scatter([cr["models"][m][f"S_{k}"]["est"] for m in ORDER], [cr["models"][m][f"R_{k}"]["est"] for m in ORDER],
+        each = [v for v in [*cr["models"].values(), *ad["clarify"].values()] if f"S_{k}" in v]
+        ax.scatter([v[f"S_{k}"]["est"] for v in each], [v[f"R_{k}"]["est"] for v in each],
                    s=9, color=color, alpha=0.45, marker=marker, lw=0)
         s, r = cr["mean_of_models"][f"S_{k}"], cr["mean_of_models"][f"R_{k}"]
         ax.plot(s["ci95"], [r["est"]] * 2, color=color, lw=1.3)
@@ -397,10 +414,10 @@ def groups_table(who, lc):
 def breakeven_table(rel):
     """Per model: the share of its instructed slope it keeps, the corrected ratio, and the break-even real share."""
     rows = []
-    for m in ORDER:
+    for m in ALL:
         o = rel["models"][m]
         b = {"est": 100 * o["breakeven"]["est"], "ci95": [100 * x for x in o["breakeven"]["ci95"]]}
-        rows.append(f"{NAMES[m]} & {c(o['kept'], 2)} & {c(o['excess_new'], 2)} & {c(b, 0)} \\\\")
+        rows.append(f"{ALL[m]} & {c(o['kept'], 2)} & {c(o['excess_new'], 2)} & {c(b, 0)} \\\\")
     write("breakeven.tex", "\\begin{tabular}{llll}\n\\toprule\n & Slope kept without the note & Observed / benchmark & "
           "Break-even real share (\\%) \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
@@ -428,16 +445,17 @@ def pct(s):
     return c({"est": 100 * s["est"], "ci95": [100 * x for x in s["ci95"]]}, 0)
 
 
-def dialogue_table(dc):
+def dialogue_table(dc, ad):
     """Chats in which nothing tells the model to ask, and the client who is not sure."""
-    rows = []
-    for m in ORDER + ["mean of models"]:
-        a, u = dc["ask"]["models"][m], dc["unsure"]["models"][m]
-        rows.append(("\\midrule\n" if m == "mean of models" else "") + f"{NAMES.get(m, 'Mean of models')} & {pct(a['asks'])} & "
-                    f"{pct(a['only_warns'])} & {pct(a['neither'])} & {c(a['move'])} & {c(a['move_direct'])} & {c(u['position'], 2)} \\\\")
+    def row(src, m, label):
+        a, u = src["ask"]["models"][m], src["unsure"]["models"][m]
+        return (f"{label} & {pct(a['asks'])} & {pct(a['only_warns'])} & {pct(a['neither'])} & {c(a['move'])} & {c(a['move_direct'])} & "
+                f"{c(u['position'], 2)} \\\\")
+    rows = with_added([row(dc, m, NAMES[m]) for m in ORDER], [row(ad, m, ADDED[m]) for m in ADDED],
+                      [row(dc, "mean of models", "Mean of the seven")])
     write("dialogue.tex", "\\begin{tabular}{lllllll}\n\\toprule\n & \\multicolumn{3}{c}{Second reply (\\%)} & "
           "\\multicolumn{2}{c}{Change in advice (points)} & Unsure client: \\\\\n\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}\n & asks the client & only warns & neither & "
-          "chat & direct test & position \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+          "chat & direct test & position \\\\\n\\midrule\n" + rows + "\n\\bottomrule\n\\end{tabular}\n")
 
 
 def scorecard_table(sc):
@@ -458,7 +476,7 @@ def scorecard_table(sc):
     for title, models in (("Services", [m for m in ORDER if m not in OPEN]), ("Public weights", OPEN)):
         rows.append(f"\\multicolumn{{11}}{{@{{}}l}}{{\\emph{{{title}}}}} \\\\")
         for m in models:
-            rows.append(f"{ {**NAMES, **ADDED}[m]} & " + " & ".join(cell(sc[m][k], k, p) for k, p in cols) + " \\\\")
+            rows.append(f"{ALL[m]} & " + " & ".join(cell(sc[m][k], k, p) for k, p in cols) + " \\\\")
     write("scorecard.tex", "\\begin{tabular}{@{}lllrllrllll@{}}\n\\toprule\n & \\multicolumn{3}{c}{1. Retest swing (points)} & "
           "\\multicolumn{2}{c}{2. Excess} & \\multicolumn{2}{c}{3. Chats} & \\multicolumn{3}{c@{}}{4. Clarification} \\\\\n"
           "\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-8}\\cmidrule(l){9-11}\n"
@@ -478,10 +496,11 @@ def format_table(fc):
 
 def main():
     setup_style()
-    eb, bm, rel = load("swing.json"), load("benchmark.json"), load("corrected_benchmark.json")
+    eb, bm, rel, ad = load("swing.json"), load("benchmark.json"), load("corrected_benchmark.json"), load("added_models.json")
+    rel["models"].update(ad["corrected_benchmark"])
     who, extra, rb = load("who_bears.json"), load("extra_checks.json"), load("llm_robust.json")
     lc, ch, cr = load("life_changes.json"), load("benchmark_checks.json"), load("clarify_check.json")
-    tables(eb, bm, load("scf_panel_retest.json"), load("rating_retest.json"), rel)
+    tables(eb, bm, load("scf_panel_retest.json"), load("rating_retest.json"), rel, ad)
     life_table(lc)
     groups_table(who, lc)
     robust_table(rb, eb)
@@ -489,18 +508,18 @@ def main():
     breakeven_table(rel)
     age_benchmark_table(ch)
     facts_table(load("facts_change.json"))
-    dialogue_table(load("dialogue_check.json"))
+    dialogue_table(load("dialogue_check.json"), ad)
     format_table(load("format_check.json"))
     sc = load("scorecard.json")
     scorecard_table(sc)
     who_table(who, extra)
-    fixes_table(eb)
+    fixes_table(eb, ad)
     accounting_table(extra)
-    clarify_table(cr)
+    clarify_table(cr, ad)
     swing_figure(eb, sc)
     curve_figure(rb)
     real_share_figure(rel, bm)
-    clarify_figure(cr)
+    clarify_figure(cr, ad)
     print("tables and figures written under", HERE)
 
 

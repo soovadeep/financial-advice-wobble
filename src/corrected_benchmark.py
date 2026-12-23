@@ -70,8 +70,8 @@ def latent_scores(P, Z, y1, y2):
     return m, score(y1), score(y2)
 
 
-def main():
-    plain, rel = tables()
+def analyze(plain, rel, cost):
+    """The statistics above for every model in `rel`; cost: fees of the reliable-note runs by model."""
     pop = w.panel()
     d = pop.set_index("YY1")
     ids = [p["id"] for p in w.profiles(200)]
@@ -136,14 +136,20 @@ def main():
             rb, R2b, bmb = popb[k]
             boot.append(one(i, rb, R2b, (rb - R2b) / (1 - R2b), Zfull @ bmb, (Pb[k]["lam"], Lb[k])))
         boot = np.array(boot)
-        o = {"n": int(len(keep)), "cost_usd": float(sum(r.get("cost") or 0 for r in lr.records()
-                                                        if r["exp"] == "reliable" and r["model"] == mdl))}
+        o = {"n": int(len(keep)), "cost_usd": cost[mdl]}
         for j, nm in enumerate(names):
             o[nm] = {"est": float(est[j]), "ci95": ci(boot[:, j])}
         out["models"][mdl] = o
+    return out
+
+
+def main():
+    plain, rel = tables()
+    cost = {m: float(sum(r.get("cost") or 0 for r in lr.records() if r["exp"] == "reliable" and r["model"] == m)) for m in rel.model.unique()}
+    out = analyze(plain, rel, cost)
     with open(os.path.join(ROOT, "results", "corrected_benchmark.json"), "w") as f:
         json.dump(out, f, indent=1)
-    print(f"lambda {lam:.3f}  lambda* {P0['lam']:.3f}")
+    print(f"lambda {out['lam']:.3f}  lambda* {out['lam_latent']:.3f}")
     for mdl, o in out["models"].items():
         f = lambda k, p=2: f"{o[k]['est']:.{p}f} [{o[k]['ci95'][0]:.{p}f}, {o[k]['ci95'][1]:.{p}f}]"
         print(mdl.split("/")[1], "n", o["n"], "| kept", f("kept"), "| excess new", f("excess_new"), "old", f("excess_old"),
