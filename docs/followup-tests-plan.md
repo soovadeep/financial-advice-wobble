@@ -105,3 +105,6 @@ All made from fees and error counts alone, before any answer was analyzed.
   the reply asks, and the share of replies that ask, re-estimated by weighting each group of labels by its size among the 700 replies.
 - 22 Dec 2026, before the labeling started: the labeler asked for an example, and got one made-up sentence for each label, written for this purpose and
   not taken from any reply. In-between cases are left to their judgment.
+- 22 Dec 2026, before any human label was given: the labeler found three labels hard to follow, so the page now asks one question, "Did the AI ask about
+  the switch?", answered yes or no. "Only warns" and "neither" both count as no. The 50 replies, their order and the reported numbers stay the same,
+  and the split between the other two labels gets no human check.

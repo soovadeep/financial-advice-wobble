@@ -1,9 +1,9 @@
 """How often do an author's labels of the chat replies agree with the language models' labels? (no API calls)
 
-Follows docs/followup-tests-plan.md. answers/human_labels.json holds one label (asks, warns, neither) for each of the 50
-replies drawn by label_sample.py, in the order shown. Reported: raw agreement and Cohen's kappa on whether the reply asks,
-agreement on the three labels, and the share of the 700 replies that ask by the author's labels, with each group of
-the language models' labels weighted by its size.
+Follows docs/followup-tests-plan.md. answers/human_labels.json says for each of the 50 replies drawn by
+label_sample.py, in the order shown, whether it asks the client about the changed answer (yes or no). Reported: raw agreement
+and Cohen's kappa, and the share of the 700 replies that ask by the author's labels, with each group of the language models'
+labels weighted by its size.
 Interval: 2,000 bootstrap draws of replies within each group (seed 2053).
 
 Run: python3 src/label_check.py   (writes results/label_check.json)
@@ -29,16 +29,17 @@ def main():
     sample, sizes = ls.draw()
     model = np.array([g for _, _, g in sample])
     lab = json.load(open(os.path.join(w.OUT, "human_labels.json")))
-    human = np.array([lab[str(k + 1)] for k in range(len(sample))])
+    answers = [lab[str(k + 1)] for k in range(len(sample))]
+    assert set(answers) <= {"yes", "no"}
+    human = np.array(answers) == "yes"
     total = sum(sizes.values())
-    share = lambda idx: sum(sizes[g] / total * np.mean(human[i] == "asks") for g, i in idx.items())
+    share = lambda idx: sum(sizes[g] / total * np.mean(human[i]) for g, i in idx.items())
     groups = {g: np.flatnonzero(model == g) for g in sizes}
     rng = np.random.default_rng(SEED)
     boot = [share({g: rng.choice(i, len(i)) for g, i in groups.items()}) for _ in range(B)]
-    a, b = human == "asks", model == "asks"
-    out = {"n": len(sample), "agree_asks": float(np.mean(a == b)), "kappa_asks": float(kappa(a, b)),
-           "agree_three": float(np.mean(human == model)),
-           "table": {g: {h: int(np.sum((model == g) & (human == h))) for h in sizes} for g in sizes},
+    asks = model == "asks"
+    out = {"n": len(sample), "agree_asks": float(np.mean(human == asks)), "kappa_asks": float(kappa(human, asks)),
+           "human_yes_by_model_label": {g: [int(human[i].sum()), len(i)] for g, i in groups.items()},
            "asks_share_human": {"est": float(share(groups)), "ci95": [float(np.percentile(boot, q)) for q in (2.5, 97.5)]},
            "asks_share_models": sizes["asks"] / total}
     with open(os.path.join(w.ROOT, "results", "label_check.json"), "w") as f:
