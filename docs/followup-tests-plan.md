@@ -96,3 +96,10 @@ All made from fees and error counts alone, before any answer was analyzed.
   and 98 with a second repeat). Replies collected for later households are released and not used. Recorded fees are $21.33; the account was charged
   $22.17, $0.17 over the stop, because requests cut off when a run was ended are charged but not recorded.
 - The analysis code is as committed before the runs, except that test 5 uses the first repeat for the swing, as logged above.
+- 22 Dec 2026, after the results above were known: tests 2 and 3 and the second repeats of DeepSeek V4.1 Flash are completed to their
+  planned sizes (200, 100 and 200 households), for at most $6 more. Prompts, settings and analysis are unchanged. The paper reports the
+  complete sets and says that the first part had already been analyzed.
+- 22 Dec 2026, before any human label: an author labels 50 second replies of test 1 as "asks", "only warns" or "neither", by the definitions
+  given to the labeling models and without seeing their labels or the name of the model that wrote the reply. The 50 are drawn at random (seed 2052)
+  within the models' own labels: 17 "asks", 17 "only warns" and 16 "neither", in random order. Reported: raw agreement and Cohen's kappa on whether
+  the reply asks, and the share of replies that ask, re-estimated by weighting each group of labels by its size among the 700 replies.
