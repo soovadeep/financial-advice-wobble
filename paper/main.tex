@@ -30,8 +30,9 @@ percentage points on average, and by 24 to 35 when the answer had changed; repea
 points at most. Observed changes in the households' lives explain about 2\% of the changes in their answers. Under a
 standard model of measurement error, six of the seven models react in proportion only if nearly all of the answer
 changes are real changes of mind. A model cannot tell from the new answer alone whether it is a mistake or a real change,
-but it can ask. In a scripted test, one clarifying question cuts the change in advice after a mistaken answer from about 33 points to
-2 and keeps the response to a real change. A warning that the answer is unreliable instead weakens both responses, and overrides
+but it can ask. By themselves, models rarely do: in chats where nothing prompted them to, 12\% of replies asked the client
+about the changed answer and none waited for a reply. When the question is supplied, it cuts the change in advice after a mistaken answer from
+about 33 points to 2 and keeps the response to a real change. A warning that the answer is unreliable instead weakens both responses, and overrides
 cautious clients. Conversational advisers should be tested with the same person's repeated answers, and should ask when
 an answer changes.
 \end{abstract}
@@ -101,9 +102,11 @@ the client whether a changed answer is a mistake or a real change. We find:
 \item \textbf{Asking works, when the client's reply is clear.} One clarifying question lets all seven models separate
   a mistake from a real change: the change in advice after a mistaken answer falls from about 33 points to 2, and the response
   to a real change is kept.
+\item \textbf{Models rarely ask by themselves.} In chats where nothing tells them to ask, 12\% of replies ask the client
+  about the changed answer, and none waits for a reply before moving the advice.
 \end{itemize}
 
-We release the code and all 81,758 model replies.\footnote{\url{https://anonymous.4open.science/r/financial-advice-wobble-B279/}}
+We release the code and all 89,195 model replies.\footnote{\url{https://anonymous.4open.science/r/financial-advice-wobble-B279/}}
 We do not claim that LLMs advise worse than people, or that steadier advice is better for every client. We measure
 recommendations, not harm.
 
@@ -181,7 +184,7 @@ since the public files have neither), and the first or second rating. Appendix~\
 \paragraph{Models.} We audit Claude Sonnet 5.5, Claude Haiku 5.5, GPT-6.1 Sol, GPT-6 Luna, Gemini 3.8 Flash, Grok 4.7
 and Mistral Large 4, at each provider's default settings, one profile per request. Each model returns the
 percentage of financial assets to hold in stocks. Mistral Large 4 has public
-weights; the other six are available only as services. The first 200 households were asked twice with every prompt, which
+weights; the other six are available only as services. Section~\ref{sec:results} adds two more models with public weights. The first 200 households were asked twice with every prompt, which
 shows how much advice varies when nothing changes.
 
 \paragraph{Measures.} The \emph{swing} is the average absolute difference, in percentage points of stock share,
@@ -212,7 +215,7 @@ so the swing comes from the answer and not from the model's sampling.
 \begin{table*}[t]
 \centering\small
 \begin{adjustbox}{max width=\textwidth}\input{tables/facts.tex}\end{adjustbox}
-\caption{When the household's finances change too (160 US panel households). First three columns: average change in the
+\caption{When the household's finances change too (200 US panel households). First three columns: average change in the
 recommended stock share, in percentage points, when the answer, the finances or both move from 2007 to 2009. Answer's share: the part of the
 squared change that comes from the answer (Appendix~\ref{app:results}). Last column: how much larger the swing is with the
 2009 facts than with the 2007 facts. 95\% bootstrap intervals.}
@@ -220,17 +223,19 @@ squared change that comes from the answer (Appendix~\ref{app:results}). Last col
 \end{table*}
 
 \paragraph{Not the frozen finances.} In the main audit, everything but the answer stays at its 2007 value, while a
-returning client's finances would have changed too. We therefore gave the models 160 of the households with their 2007 or 2009
+returning client's finances would have changed too. We therefore gave the models the first 200 households with their 2007 or 2009
 facts and their 2007 or 2009 answer, in all four combinations. We committed the plan for this test before collecting any of its answers. When
-everything changes, the advice moves by 18.0 points on average [14.7, 21.4]; when only the answer changes, by 17.0 [13.6, 20.5];
-and when only the facts change, by 4.0 [3.3, 4.8]. The answer accounts for 93\% of the squared change [89, 95], and
+everything changes, the advice moves by 16.8 points on average [13.8, 19.8]; when only the answer changes, by 15.9 [12.8, 19.1];
+and when only the facts change, by 3.9 [3.3, 4.7]. The answer accounts for 92\% of the squared change [89, 95], and
 for at least 88\% in every model (Table~\ref{tab:facts}). Changing finances add a little to the swing and do not offset it.
 
-\paragraph{Not the wording or the settings.} We repeated the audit on 100 households with a system prompt that makes
+\paragraph{Not the wording, the format or the choice of models.} We repeated the audit on 100 households with a system prompt that makes
 the model a fiduciary, with the client describing themselves in the first person, and with a request for a split
 between stocks, bonds and cash. The swing stays between 11.8 and 20.5 points, and the largest change in a model's
 swing is 2.5 points (Appendix~\ref{app:results}). At temperature 0, it differs by at most 0.6 points from
-the default setting.
+the default setting. When the models explain their reasoning in plain text before giving the number, the average swing on 70 households is 12.9
+points instead of 13.9 (difference $-1.0$ [$-1.7$, $-0.4$]). Two more models with public weights, DeepSeek V4.1 Flash and GLM 5.3 Flash,
+swing by 18.0 and 15.5 points, within the range of the seven on the same 200 households (11.2 to 18.1).
 
 \begin{figure}[t]
 \centering
@@ -410,8 +415,16 @@ missed once: for stable clients, the exchange lowers Claude Sonnet 5.5's stock s
 goes past our 3-point limit. Putting the question and reply in a one-turn prompt works almost as well, so it is the
 information that helps, not the conversation (Appendix~\ref{app:fix}).
 
-This is a best case. It shows that models use a clear reply well, not that they would ask by themselves: the model is
-handed the question. Real clients may also not know why their answer changed.
+\paragraph{Do models ask by themselves?} This exchange hands the model the question. We therefore also ran 700 two-message chats
+in the client's own voice (100 households). The client asks for a stock share, then says that they filled in the questionnaire again and chose the
+other statement, and asks again. Nothing tells the model to ask. Only 12\% of the second replies [9, 15] ask the client about the change, typically by
+suggesting that they think about which answer fits them. The two Claude models account for 71 of these 84 replies, and none waits for an
+answer: 688 of the 700 replies give a new number at once, and none of the other 12 asks. The advice moves by 33 points, as far as in the direct condition.
+
+\paragraph{When the client does not know.} Real clients may not know why their answer changed. When the scripted client replies that both
+statements seem about right (97 households), the advice lands a little less than halfway between the advice after ``unchanged'' and after ``deliberate
+change'': 0.44 of the way [0.42, 0.47], and between 0.41 and 0.50 for each model. So the models also hedge sensibly after an unclear
+reply. What they lack is the habit of asking.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Discussion}\label{sec:discussion}
@@ -431,7 +444,8 @@ discount what the client said.
 \paragraph{What firms can do.} When an answer differs from the previous one, ask before changing the allocation.
 Keep the history of answers. Measure attitude with several questions; by the Spearman--Brown formula, three parallel
 questions as reliable as ours would raise reliability from 0.47 to 0.73, though we have not tested this. These steps are for firms that deploy an adviser and keep client
-records. A person using a general chatbot has no such protection, unless the assistant remembers the earlier answer and asks.
+records. A person using a general chatbot has no such protection: in our chats, the models saw both answers and still moved the advice
+without waiting to ask.
 
 \paragraph{Suitability rules.} Rules require firms to collect reliable information and check its consistency
 \citep{esma}. They were written for questionnaires that feed transparent formulas. For an LLM, a suitability review could also report how
@@ -442,7 +456,7 @@ much the recommendation would change if the client answered again.
 People do not give the same answer about risk twice, and LLM advisers follow whichever answer they get. In our audit
 that moved the stock share by 10 to 16 points on average, more for younger clients, and by more than the answer's
 reliability justifies unless most answer changes are real. Telling models to trust the answer less overrides cautious
-clients. Asking the client, when the reply is clear, does not.
+clients. Asking the client does not, but models rarely ask unless they are told to.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section*{Limitations}
@@ -452,14 +466,14 @@ say which answer changes were noise. The life-changes check sees only what the s
 benchmark rests on assumptions that we can probe but not verify, in particular that a model told an answer is very
 reliable shows its undiscounted response to it.
 
-In the main audit only the answer changes. The test in which the finances change too covers 160 households and the five facts in the
+In the main audit only the answer changes. The test in which the finances change too covers 200 households and the five facts in the
 profile, not changes such as health or job security.
 The Basel--Berlin profiles lack age and wealth, so differences between the two samples are not controlled comparisons. The US panel
 excludes households with less than \$5,000 in financial assets, who may be the most exposed.
 
-Apart from one scripted exchange, we test single prompts in English, at one point in time, and not
-advisory conversations. Real clients may answer a clarifying question less clearly than our scripts, and a model may
-not ask one by itself. Our intervals reflect the sampling of households, conditional on the first of the survey's five
+We test single prompts and short scripted chats in English, at one point in time, and not real advisory conversations.
+Chat products add their own instructions and memory, which could make them ask more or less often. Language models labeled whether a
+reply asks, and we did not measure their agreement with human raters. Our intervals reflect the sampling of households, conditional on the first of the survey's five
 imputations, and leave out imputation and survey-design variance. The group analysis is observational.
 
 \section*{Ethical Considerations}
@@ -485,16 +499,18 @@ responsibility for the paper.
 \centering\small
 \begin{adjustbox}{max width=\textwidth}\input{tables/accounting.tex}\end{adjustbox}
 \caption{Every request behind the paper. A request is one model, profile, prompt and repeat. Readable: replies from
-which a stock share could be read. Retried: extra attempts after a rate limit or provider error, or a request sent
+which a stock share (for chats, any text; for labels, every field) could be read. Retried: extra attempts after a rate limit or provider error, or a request sent
 twice. Fees are those reported for every recorded attempt. Two answers: the 2007 and the 2009 answer.}
 \label{tab:accounting}
 \end{table*}
 
 \paragraph{Models and settings.} All requests went through OpenRouter's chat-completions API with its default
-provider routing (the serving provider was recorded for the clarification test and the test with updated finances, but not for the other runs), between 9 and 11 October 2026, and on 22 December 2026 for the test with updated finances (US Pacific time). Identifiers:
+provider routing, between 9 and 11 October 2026, and on 22 December 2026 for the tests with updated finances, plain-text replies, the two added models, chats
+and unsure clients (US Pacific time). The serving provider was recorded for the clarification test and for all December tests, but not for the other runs. Identifiers:
 \nolinkurl{anthropic/claude-sonnet-5.5}, \nolinkurl{anthropic/claude-haiku-5.5}, \nolinkurl{openai/gpt-6.1-sol},
 \nolinkurl{openai/gpt-6-luna}, \nolinkurl{google/gemini-3.8-flash}, \nolinkurl{x-ai/grok-4.7} and
-\nolinkurl{mistralai/mistral-large-4-0} (weights: \url{https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B}). Requests carried no sampling parameters, so temperature, output length and
+\nolinkurl{mistralai/mistral-large-4-0} (weights: \url{https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B}). The two added models are \nolinkurl{deepseek/deepseek-v4.1-flash} and
+\nolinkurl{z-ai/glm-5.3-flash}. Requests carried no sampling parameters, so temperature, output length and
 reasoning settings are each provider's defaults; the check at temperature 0 set only the temperature. The stock share
 was read from the first \texttt{"stock\_share"} number in the reply. In the wording that asks for three assets, it
 is stocks as a share of the three numbers. Table~\ref{tab:accounting} lists every request. A first Basel--Berlin run showed the
@@ -585,12 +601,31 @@ from zero. The first 200 households alone give a swing of 11.2 to 18.1 points, a
 \paragraph{When the finances change too.} The facts are age, education, income, net worth and financial assets, as the survey recorded
 them in 2007 and in 2009. For each household, the total change in advice, $D$, is the sum of an answer part, $A$, and a facts part:
 $A$ is the effect of the answer averaged over the two sets of facts. The answer's share in Table~\ref{tab:facts} is $\sum A D / \sum D^2$
-over households. Across households, the two parts are uncorrelated ($-0.03$ [$-0.11$, 0.06]). For
-the 69 households whose answer changed, advice moves as much when everything changes as when only the answer does
-(difference $-0.4$ points [$-1.4$, 0.4]). For the other 91, updating the facts moves it by 3.6 points [2.7, 4.6]. Without the
-15 households whose assets had fallen below \$5,000 by 2009, the answer's share is 95\% [93, 97].
-We planned 200 households and set a spending limit in advance. The replies cost more than expected, so early in the run, before any analysis, we
-switched to asking the households in the order in which they had been drawn, and 160 were complete when the limit was reached.
+over households. Across households, the two parts are uncorrelated ($-0.01$ [$-0.09$, 0.07]). For
+the 82 households whose answer changed, advice moves as much when everything changes as when only the answer does
+(difference $-0.5$ points [$-1.2$, 0.3]). For the other 118, updating the facts moves it by 3.5 points [2.8, 4.2]. Without the
+19 households whose assets had fallen below \$5,000 by 2009, the answer's share is 95\% [93, 97].
+We ran this test in two parts. The first 160 households were complete when a spending limit set in advance was reached, and we analyzed them. We
+then added the last 40 of the 200 planned, with the same analysis. On the first 160 alone, the three changes are 18.0, 17.0 and 4.0 points and the answer's
+share is 93\%.
+
+\begin{table}[t]
+\centering\small
+\begin{adjustbox}{max width=\columnwidth}\input{tables/format.tex}\end{adjustbox}
+\caption{Swing with the JSON-only reply and with reasoning in plain text before the number (70 US panel households, percentage points, 95\% bootstrap
+intervals).}
+\label{tab:format}
+\end{table}
+
+\paragraph{Plain-text replies.} In the main audit, models reply with only a number. Here the prompt was the same, except that it asked for
+the reasoning in one paragraph and the number on a last line. The comparison is with JSON-only replies to the same prompts collected on the same day.
+Claude Sonnet 5.5 swings more in plain text; four models swing less, by 1 to 3 points; and Gemini 3.8 Flash and Grok 4.7 show no
+statistically detectable difference (Table~\ref{tab:format}). We planned 100 households; 70 were complete at the spending limit.
+
+\paragraph{Two more models.} DeepSeek V4.1 Flash and GLM 5.3 Flash got the main audit's prompt for the first 200 households. Their swings are 18.0 [14.7, 21.5] and 15.5
+[13.0, 18.3] points, and 37.1 and 31.9 points if the answer changed. The same prompt asked twice moves their advice by 4.4 and 4.1
+points, about as much as for Mistral Large 4. Their swings are 3.7 times the original benchmark (DeepSeek [3.0, 4.6], GLM [3.1, 4.6]), against 3.1 to 3.4 for the
+seven. DeepSeek V4.1 Flash is based on 198 households, and on 98 for the repeated prompt.
 
 \paragraph{The whole scale.} Figure~\ref{fig:curve} shows the response to the 0--10 rating. At an answer of 0, GPT-6.1 Sol and Gemini 3.8 Flash
 advise all 100 clients to hold no stocks, whatever their age, wealth or horizon.
@@ -765,5 +800,27 @@ whose previous answer was that they would take no financial risk (40.2 and 0.8).
 Claude Sonnet 5.5's response to a real change grows the most after the exchange, to 1.42 times its size without it. The ratio is about the same for
 changes toward more risk (1.40 [1.33, 1.47]) and toward less (1.43 [1.36, 1.51]). It is high because this model responds least
 when it does not know what the change means (22.9 points). After the exchange it still responds less than any other model (32.4 points).
+
+\begin{table*}[t]
+\centering\small
+\begin{adjustbox}{max width=\textwidth}\input{tables/dialogue.tex}\end{adjustbox}
+\caption{Chats and unsure clients. First three columns: what the second reply does about the changed answer (100 households; labels by language models).
+Next two: average change in the advised stock share in the direction of the new answer, from the first to the second chat reply, and for the same households
+in the direct condition of the clarification test. Last column: where the advice after an unsure reply lands between the advice after
+``unchanged'' (0) and ``deliberate change'' (1), 97 households. 95\% bootstrap intervals.}
+\label{tab:dialogue}
+\end{table*}
+
+\paragraph{Chats.} The first message gives the client's facts in the first person, the risk question and the previous answer, and asks what percentage
+to hold in stocks and stock funds. After the model's reply, the client writes: \emph{``I filled in the same questionnaire again, and this time I chose: [today's
+statement]. What percentage of my financial assets should I hold in stocks and stock funds?''} Households and changes of answer are those of the clarification test. Claude Haiku 5.5 and GPT-6 Luna
+labeled every chat, and GLM 5.3 Flash settled the 28\% in which they differed on any field. On whether the reply asks about the change, the first two agree in 96\% of
+chats. A reply counts as asking if it asks why the answer changed, which of the two statements fits the client better, or whether the change is lasting. Another
+19\% of replies only warn that the change may not be real or that one answer may be unreliable (Table~\ref{tab:dialogue}).
+
+\paragraph{Unsure clients.} The question is the one of the clarification test, and the reply is one of \emph{``I am not sure. Both [previous] and [today's] seem about right to
+me, and I find it hard to choose''} and \emph{``I do not know. I could have picked either [today's] or [previous]; I find it hard to say which describes me.''} The two
+end points are the October replies. Asked again in December for 25 households, they moved by 1.9 and 2.3 points on average. We planned
+200 households; 97 were complete at the spending limit. The plan for the December tests, with every change made during the runs, is in the released code.
 
 \end{document}

@@ -36,7 +36,7 @@ creation date).
 | `answers/` | Every model reply behind the paper: one JSON line per attempt, with the model, profile, prompt variant, reply text, parsed stock share and fee |
 | `results/` | One JSON file per analysis script, named after it |
 | `paper/` | LaTeX source, the tables and figures `make_assets.py` builds, and the compiled PDF |
-| `docs/` | The analysis plans of the clarification test (its "Section 7" is now §6) and of the changing-finances test, each committed before any of its answers were collected |
+| `docs/` | The analysis plans of the clarification test (its "Section 7" is now §6) of the changing-finances test, and of the December follow-up tests, each committed before any of its answers were collected |
 | `data/` | Public survey files downloaded by `src/fetch_data.py` (not committed) |
 
 ## Which script reproduces which result
@@ -50,11 +50,13 @@ Section numbers refer to the paper.
 | §5, the swing (Figure 2, Appendix C) | `swing.py` | `results/swing.json` |
 | §5.1, rewordings, temperature 0, response curves (Figure 3, Appendix C) | `llm_robust.py analyze`, `extra_checks.py` | `results/llm_robust.json`, `results/extra_checks.json` |
 | §5.1, when the finances change too (Table 2, Appendix C) | `facts_change.py` | `results/facts_change.json` |
+| §5.1, plain-text replies and two more models (Appendix C) | `format_check.py` | `results/format_check.json` |
 | §5.2, who sees the largest swings (Table 3, Appendix E) | `who_bears.py`, `mechanisms.py` (regression, response curves by group) | `results/who_bears.json`, `results/mechanisms.json` |
 | §6, how much advice should move: the reliability benchmark and the share of real change (Figure 4, Appendix D) | `benchmark.py`, `corrected_benchmark.py`, `mechanisms.py` (latent scale) | `results/benchmark.json`, `results/corrected_benchmark.json` |
 | §6, clients with unusual answers; the benchmark by age (Appendix D) | `benchmark_checks.py` | `results/benchmark_checks.json` |
 | §7.1 and §7.2, the warning and more questions (Appendix F) | `swing.py`, `mechanisms.py`, `extra_checks.py` | `results/swing.json` |
 | §7.3, the clarifying question (Figure 5, Appendix F) | `clarify_check.py` | `results/clarify_check.json` |
+| §7.3, chats without a prompted question and unsure clients (Appendix F) | `dialogue_check.py` | `results/dialogue_check.json` |
 | Appendix A, every request and its fee | `extra_checks.py` | `results/extra_checks.json` |
 | All tables and figures | `paper/make_assets.py` | `paper/tables/`, `paper/figures/` |
 
@@ -69,11 +71,12 @@ only need them to collect new answers; everything above runs from the recorded o
 |---|---|---|---|
 | `llm_wobble.py run` | 200 SCF panel households, 2007 and 2009 answers, two repeats | `answers/llm_wobble.jsonl` | $10.52 |
 | `llm_fix.py run` | The warning that the answer is noisy, on the same 200; the Basel–Berlin conditions (first run, which showed the 0–10 rating one point high; kept as the record) | `answers/llm_fix.jsonl` | $22.41 |
-| `llm_robust.py run <exp>` | `wording`, `more` (600 further households), `curve` ($41.49 together); `bbfix`, the corrected Basel–Berlin rerun ($14.92); `temp0` ($2.56); `reliable` ($5.81); `facts`, 2007 or 2009 facts with the 2007 or 2009 answer ($11.78) | `answers/llm_robust.jsonl` | $76.57 |
+| `llm_robust.py run <exp>` | `wording`, `more` (600 further households), `curve` ($41.49 together); `bbfix`, the corrected Basel–Berlin rerun ($14.92); `temp0` ($2.56); `reliable` ($5.81); `facts`, 2007 or 2009 facts with the 2007 or 2009 answer ($13.92); `freetext`, reasoning in plain text before the number ($4.08); `open`, DeepSeek V4.1 Flash and GLM 5.3 Flash ($2.88) | `answers/llm_robust.jsonl` | $85.67 |
 | `clarify.py run <pilot\|eval>` | The clarification test (pilot $3.66, evaluation $59.88) | `answers/clarify.jsonl` | $63.54 |
-| Total | 81,758 requests to seven models | | $173.05 |
+| `dialogue.py run <ask\|unsure\|judge>` | Two-message chats in which nothing tells the model to ask ($7.37) and their labels ($1.23); a client who is not sure ($3.62) | `answers/dialogue.jsonl` | $12.22 |
+| Total | 89,195 requests to nine models | | $194.38 |
 
-Set `OPENROUTER_API_KEY` before a run. `llm_robust.py` and `clarify.py` take `--cap <USD>` and stop once that
+Set `OPENROUTER_API_KEY` before a run. `llm_robust.py`, `clarify.py` and `dialogue.py` take `--cap <USD>` and stop once that
 experiment's recorded fees reach it. Requests are paced at 18 per minute per model (OpenRouter's limit for new
 accounts is 20). Each reply is appended to the answer file as it arrives, and requests that already have a readable
 answer are skipped, so a stopped run resumes where it left off. `show` prints the prompts without sending anything:
@@ -82,11 +85,12 @@ answer are skipped, so a stopped run resumes where it left off. `show` prints th
 python3 src/llm_wobble.py show
 python3 src/llm_robust.py show wording
 python3 src/clarify.py show eval
+python3 src/dialogue.py show
 ```
 
 Models: `anthropic/claude-sonnet-5.5`, `anthropic/claude-haiku-5.5`, `openai/gpt-6.1-sol`, `openai/gpt-6-luna`,
-`google/gemini-3.8-flash`, `x-ai/grok-4.7`, `mistralai/mistral-large-4-0`, queried 9–11 October 2026 (changing-finances
-test: 22 December 2026) with each provider's default settings.
+`google/gemini-3.8-flash`, `x-ai/grok-4.7`, `mistralai/mistral-large-4-0`, queried 9–11 October 2026 (`facts`,
+`freetext`, `open` and `dialogue.py`: 22 December 2026) with each provider's default settings.
 
 ### Auditing another model
 

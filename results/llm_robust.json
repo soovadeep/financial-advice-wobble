@@ -1786,13 +1786,13 @@
   }
  },
  "cost_usd": {
-  "anthropic/claude-haiku-5.5": 0.7189987,
-  "anthropic/claude-sonnet-5.5": 3.8427119999999997,
-  "google/gemini-3.8-flash": 10.203648,
-  "mistralai/mistral-large-4-0": 28.1047089,
-  "openai/gpt-6-luna": 0.4481292,
-  "openai/gpt-6.1-sol": 4.514772000000001,
-  "x-ai/grok-4.7": 28.737848
+  "anthropic/claude-haiku-5.5": 0.8028356,
+  "anthropic/claude-sonnet-5.5": 4.670088,
+  "google/gemini-3.8-flash": 10.96644375,
+  "mistralai/mistral-large-4-0": 30.125459799999998,
+  "openai/gpt-6-luna": 0.48214260000000003,
+  "openai/gpt-6.1-sol": 5.002518,
+  "x-ai/grok-4.7": 30.741612
  },
  "temp0": {
   "anthropic/claude-haiku-5.5": {

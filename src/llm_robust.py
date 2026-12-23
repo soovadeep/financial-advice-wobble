@@ -369,7 +369,7 @@ def pair_summary(t, ids, moved, rng, B=2000):
 
 def analyze():
     rng = np.random.default_rng(2027)
-    r = pd.DataFrame([x for x in records() if x.get("share") is not None])
+    r = pd.DataFrame([x for x in records() if x.get("share") is not None and x["exp"] != "open"])  # the audited seven
     base = pd.DataFrame([json.loads(l) for l in open(w.RAW)])
     base = base[base.share.notna() & (base.rep == 0)]
     d = w.panel().set_index("YY1")

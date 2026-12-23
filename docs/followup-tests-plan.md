@@ -90,3 +90,9 @@ All made from fees and error counts alone, before any answer was analyzed.
   per label, 30 times the other two. GLM 5.3 Flash takes its place for all conversations. The 45 labels by Gemini stay in the
   file and are not used. The stop for labels rises to $1.10. Test 4 ended $0.50 under its stop, so test 3's goes back up to $5.30; the
   total stays below $22.
+- 22 Dec 2026, end of the runs. Many requests were refused for a moment for lack of prepaid credit, because OpenRouter holds credit for every
+  request in progress. Close to the total stop, the runs were ended and only the missing replies of the first 100 (test 2) and first 70 (test 3)
+  households of the draw were filled in. Whole households: test 1, 100; test 2, 97; test 3, 70; test 4, 200; test 5, 200 (DeepSeek 198,
+  and 98 with a second repeat). Replies collected for later households are released and not used. Recorded fees are $21.33; the account was charged
+  $22.17, $0.17 over the stop, because requests cut off when a run was ended are charged but not recorded.
+- The analysis code is as committed before the runs, except that test 5 uses the first repeat for the swing, as logged above.
