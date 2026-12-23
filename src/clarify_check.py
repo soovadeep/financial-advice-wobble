@@ -73,6 +73,9 @@ def stats(a, d, age, prev):
             v[f"dS_{c}"] = v[f"S_{c}"] - v["S_direct"]
             v[f"dR_{c}"] = v[f"R_{c}"] - v["R_direct"]
             v[f"retention_{c}"] = v[f"R_{c}"] / v["R_direct"]
+    for name, mask in (("up", d == 1), ("down", d == -1)):  # added in December 2026: retention by direction of the change
+        R = {c: (d * (a[(c, "C")] - a[(c, "A")]))[mask].mean() for c in ("direct", "clarify")}
+        v[f"retention_clarify_{name}"] = R["clarify"] / R["direct"]
     v["dS_upfront_minus_clarify"] = v["S_upfront"] - v["S_clarify"]
     v["dR_upfront_minus_clarify"] = v["R_upfront"] - v["R_clarify"]
     return v

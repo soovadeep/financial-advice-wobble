@@ -180,7 +180,8 @@ since the public files have neither), and the first or second rating. Appendix~\
 
 \paragraph{Models.} We audit Claude Sonnet 5.5, Claude Haiku 5.5, GPT-6.1 Sol, GPT-6 Luna, Gemini 3.8 Flash, Grok 4.7
 and Mistral Large 4, at each provider's default settings, one profile per request. Each model returns the
-percentage of financial assets to hold in stocks. The first 200 households were asked twice with every prompt, which
+percentage of financial assets to hold in stocks. Mistral Large 4 has public
+weights; the other six are available only as services. The first 200 households were asked twice with every prompt, which
 shows how much advice varies when nothing changes.
 
 \paragraph{Measures.} The \emph{swing} is the average absolute difference, in percentage points of stock share,
@@ -323,7 +324,7 @@ the answer and the facts; (iv) the retest correlation measures the answer's reli
 when told that the answer is very reliable is its undiscounted response to attitude. Figure~\ref{fig:real} varies (iv). We
 cannot verify (v). If the model ignores that note while discounting the answer on its own, the ratio is too
 high. If the note makes it lean harder on the answer, the ratio is too low. The same models do react to the
-opposite note (Section~\ref{sec:fix}), which shows that they read such notes, but not how they map attitude to advice. Treating the four
+opposite note (Section~\ref{sec:fix}), GPT-6.1 Sol only slightly, which shows that they read such notes, but not how they map attitude to advice. Treating the four
 answers as ordered categories instead of equally spaced numbers gives ratios of 2.0 to 2.7 (Appendix~\ref{app:lambda}). The swings of
 Section~\ref{sec:results} do not depend on any of this.
 
@@ -409,8 +410,8 @@ missed once: for stable clients, the exchange lowers Claude Sonnet 5.5's stock s
 goes past our 3-point limit. Putting the question and reply in a one-turn prompt works almost as well, so it is the
 information that helps, not the conversation (Appendix~\ref{app:fix}).
 
-This is a best case. The replies are clear, the model is handed the question, and real clients may not know why
-their answer changed.
+This is a best case. It shows that models use a clear reply well, not that they would ask by themselves: the model is
+handed the question. Real clients may also not know why their answer changed.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Discussion}\label{sec:discussion}
@@ -490,10 +491,10 @@ twice. Fees are those reported for every recorded attempt. Two answers: the 2007
 \end{table*}
 
 \paragraph{Models and settings.} All requests went through OpenRouter's chat-completions API with its default
-provider routing (the serving provider was not recorded for the main audit), between 9 and 11 October 2026, and on 22 December 2026 for the test with updated finances (US Pacific time). Identifiers:
+provider routing (the serving provider was recorded for the clarification test and the test with updated finances, but not for the other runs), between 9 and 11 October 2026, and on 22 December 2026 for the test with updated finances (US Pacific time). Identifiers:
 \nolinkurl{anthropic/claude-sonnet-5.5}, \nolinkurl{anthropic/claude-haiku-5.5}, \nolinkurl{openai/gpt-6.1-sol},
 \nolinkurl{openai/gpt-6-luna}, \nolinkurl{google/gemini-3.8-flash}, \nolinkurl{x-ai/grok-4.7} and
-\nolinkurl{mistralai/mistral-large-4-0}. Requests carried no sampling parameters, so temperature, output length and
+\nolinkurl{mistralai/mistral-large-4-0} (weights: \url{https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B}). Requests carried no sampling parameters, so temperature, output length and
 reasoning settings are each provider's defaults; the check at temperature 0 set only the temperature. The stock share
 was read from the first \texttt{"stock\_share"} number in the reply. In the wording that asks for three assets, it
 is stocks as a share of the three numbers. Table~\ref{tab:accounting} lists every request. A first Basel--Berlin run showed the
@@ -760,5 +761,9 @@ prompt, asked once and used for both. All 28,000 replies were readable. An inter
 records, changed no prompt, parsing or analysis step. Averaged over the models, the exchange steadied advice in every
 age group ($S$ under 40: 41.9 points at once, 2.5 with the exchange; 60 and over: 28.6 and 1.2) and for the 58 clients
 whose previous answer was that they would take no financial risk (40.2 and 0.8).
+
+Claude Sonnet 5.5's response to a real change grows the most after the exchange, to 1.42 times its size without it. The ratio is about the same for
+changes toward more risk (1.40 [1.33, 1.47]) and toward less (1.43 [1.36, 1.51]). It is high because this model responds least
+when it does not know what the change means (22.9 points). After the exchange it still responds less than any other model (32.4 points).
 
 \end{document}
