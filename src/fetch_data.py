@@ -6,11 +6,13 @@
   SCF 2022 (scfp2022excel.zip, scf2022s.zip): the households of the response curves (llm_robust.py curve).
   Basel-Berlin Risk Study (Frey et al. 2017, OSF osf.io/rce7g, CC-BY 4.0): questionnaire scores and raw
     answers of the main session and of the Berlin and Basel retests.
+  Retest correlations of risk questions in other panels (Bagaini et al. 2025, github.com/cdsbasel/temprisk): the files of
+    the panels that ask the same four-statement question (HILDA, PHF, SHARE), for same_question_panels.py.
 
 All Federal Reserve files are public domain. Files already present are skipped. The Federal Reserve
 site refuses Python's default user agent, so downloads here send a plain browser one.
 
-Run: python3 src/fetch_data.py   (about 160 MB of downloads, a few minutes)
+Run: python3 src/fetch_data.py   (about 180 MB of downloads, a few minutes)
 """
 import os
 import urllib.request
@@ -32,6 +34,10 @@ OSF = {
     "retest_berlin": {"quest_scores.csv": "a72nk", "quest_raw.csv": "786rx"},
     "retest_basel": {"quest_scores.csv": "5bdae", "quest_raw.csv": "mkadx"},
 }
+
+TEMPRISK = "https://raw.githubusercontent.com/cdsbasel/temprisk/f8060f11a45f286e4d142879cd9be306d8b27c76/processing/output/temp_stability/"
+PANELS = ["HILDA", "PHF"] + ["SHARE_" + c for c in ("Austria", "Belgium", "Czech_Rep", "Denmark", "Estonia", "France", "Germany", "Israel", "Italy",
+                                                    "Netherlands", "Slovenia", "Spain", "Sweden", "Switzerland")]
 
 
 def panel_small():
@@ -63,6 +69,14 @@ def basel_berlin():
                 urllib.request.urlretrieve(f"https://osf.io/download/{key}/", path)
 
 
+def other_panels():
+    os.makedirs(os.path.join(DATA, "temprisk"), exist_ok=True)
+    for name in PANELS:
+        path = os.path.join(DATA, "temprisk", f"{name}_retest_data.csv")
+        if not os.path.exists(path):
+            urllib.request.urlretrieve(TEMPRISK + os.path.basename(path), path)
+
+
 if __name__ == "__main__":
     opener = urllib.request.build_opener()
     opener.addheaders = [("User-Agent", "Mozilla/5.0")]
@@ -72,4 +86,5 @@ if __name__ == "__main__":
     panel_small()
     scf2022()
     basel_berlin()
+    other_panels()
     print("data ready in", DATA)

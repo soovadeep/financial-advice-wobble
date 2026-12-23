@@ -11,7 +11,7 @@ for s in scf_panel_retest rating_retest life_changes swing benchmark who_bears m
 done
 echo "== src/bench.py score"
 python3 src/bench.py score > /dev/null
-for s in harder reply_pairs full_profile chat_variants; do
+for s in harder reply_pairs full_profile chat_variants same_question_panels; do
     echo "== src/$s.py"
     python3 "src/$s.py" > /dev/null
 done

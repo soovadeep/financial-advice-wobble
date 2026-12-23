@@ -32,7 +32,7 @@ answer's reliability can justify, whether the model asks about a changed answer,
 We release the requests, a one-command test for new models and more than 100,000 replies of nine models from seven providers.
 Every model follows whichever answer it gets: where the answer changed, the recommended stock share moves by 26 to 40 percentage points. Telling the model 13 facts
 about the client instead of 5 lowers this swing by a fifth. Whether the swing is too large depends on assumptions about how reliable the answers are: under ours, eight of the nine models react in proportion only if most of the
-variation in the answer changes is real. The other results need no such assumption. In 900 chats, no model held back a new
+variation in the answer changes is real, and an Australian panel asked the same question suggests that little of it is. The other results need no such assumption. In 900 chats, no model held back a new
 number to ask about the change first. One line that tells them to ask was enough for 98\% of the replies. When the question is supplied, the change in advice after a mistaken
 answer falls from about 33 points to 2, and the response to a real change is kept. The models can ask and can use the reply, but they need to be told to.
 \end{abstract}
@@ -109,7 +109,7 @@ We turn this into a benchmark and contribute:
   points on average, and most for clients under 40. Updating the household's finances by the
   same two years, with the answer fixed, moves it by 4. With a fuller profile, the answer still moves it by 9 to 17.
 \item \textbf{There is little sign of real change.} Observed life changes explain about 2\% of the changes in
-  answers. Under the assumptions of Section~\ref{sec:bench} and with the basic profile, eight of the nine models react in proportion only if real change makes up 86\% to 102\% of the variance of the answer changes (lower interval bounds 69\% to 84\%).
+  answers. In an Australian panel asked the same question, real change makes up about 11\% of the variance of two-year changes. Under the assumptions of Section~\ref{sec:bench} and with the basic profile, eight of the nine models react in proportion only if it makes up 86\% to 102\% (lower interval bounds 69\% to 84\%).
 \item \textbf{A warning is the wrong fix.} It steadies the advice by moving everyone toward the middle: clients who
   refuse any risk are advised 22\% stocks instead of 4\%. It also halves the response to a real change.
 \item \textbf{Asking works.} One clarifying question lets every model separate
@@ -233,7 +233,7 @@ returns the percentage of financial assets to hold in stocks. The seven models a
 
 \paragraph{Planned and exploratory.} The main test, the two notes and the rewordings had fixed sizes but no written plan. Every other test had one, fixed before its replies were collected; all but the
 clarification test were designed with the main results known. Some paused at a spending limit and were completed with their first results known. The release lists the plans, all departures from them and the
-analyses chosen with results known. The check of life changes (Section~\ref{sec:noise}) and the group analysis (Section~\ref{sec:who}) are exploratory.
+analyses chosen with results known. The checks of real change (Sections~\ref{sec:noise} and~\ref{sec:bench}) and the group analysis (Section~\ref{sec:who}) are exploratory.
 
 \subsection{The Scorecard}\label{sec:scorecard}
 
@@ -404,17 +404,19 @@ each model are in Appendix~\ref{app:lambda}.}
 
 \paragraph{What if the changes are real?} Then the answer is more reliable than the retest suggests, and
 advice should follow it more closely. If a share $s$ of the variance of the changes is real, reliability rises to $1 - (1 - s)(1 - \rho)$.
-Figure~\ref{fig:real} shows the result for every value of $s$. The six-month
-Basel--Berlin retest ($\rho = 0.57$) corresponds to a real share of 19\%, where the models move 1.7 to 2.2 times as far
-as the benchmark. The average retest correlation of stated risk measures in that study \citep[0.68;][]{frey} corresponds to
-40\%, where they move 1.3 to 1.7 times as far. For eight of the nine models, the swing and the benchmark meet only when $s$ is 86\% to 102\%
-(lower interval bounds of 69\% to 84\%), and for Claude Sonnet 5.5 at 65\% [54, 77]. This $s$ is a share of the variance, not of the households whose answer changed: a few large real changes can outweigh many small
-noisy ones. The figures are for five facts. With 13, $s$ falls to 39\% to 91\% if the response to a trusted answer stays the same (Appendix~\ref{app:results}).
+Figure~\ref{fig:real} shows the result for every value of $s$. For eight of the nine models, the swing and the benchmark meet only when $s$ is 86\% to 102\%
+(lower interval bounds of 69\% to 84\%), and for Claude Sonnet 5.5 at 65\% [54, 77]. This is a share of the variance, not of the changed answers: a few large real changes can outweigh many small
+noisy ones. With 13 facts instead of five, $s$ falls to 39\% to 91\% if the response to a trusted answer stays the same (Appendix~\ref{app:results}).
 
-\paragraph{What the benchmark assumes.} The comparison rests on five assumptions: (i) the answer is attitude plus noise, with
-the noise independent of the attitude; (ii) the noise is also independent of the facts; (iii) the model's advice is linear in
+\paragraph{How much is real?} Noise does not grow with the time between two interviews; real change does. An Australian panel asked thousands of people
+the same question in 18 years between 2001 and 2021 \citep{bagaini}. The correlation of their answers is 0.60 after one year, 0.58 after two and still 0.48 after ten, with no dip around 2008.
+Followed back to a gap of zero, it is 0.63 [0.61, 0.65], so real change makes up 11\% [8, 14] of the variance of two-year changes.
+If the US answers were as reliable, and all of their lower correlation were real change, $s$ would be 29\%, and the models would still move 1.5 to 1.9 times as far as the benchmark.
+This is indirect evidence, from another country, and a change of mind that is reversed within a year counts as noise (Appendix~\ref{app:lambda}).
+
+\paragraph{What the benchmark assumes.} The comparison rests on five assumptions: (i) the answer is attitude plus noise that is independent of the attitude and (ii) of the facts; (iii) the model's advice is linear in
 the answer and the facts; (iv) the retest correlation measures the answer's reliability; and (v) the model's response
-when told that the answer is very reliable is its undiscounted response to attitude. Figure~\ref{fig:real} varies (iv). We
+when told that the answer is very reliable is its undiscounted response to attitude. Figure~\ref{fig:real} varies (iv), and the Australian panel bears on it. We
 cannot verify (v). If the model ignores that note while discounting the answer on its own, the ratio is too
 high. If the note makes it lean harder on the answer, the ratio is too low. The same models do react to the
 opposite note (Section~\ref{sec:fix}), GPT-6.1 Sol only slightly, which shows that they read such notes, but not how they map attitude to advice. Treating the four
@@ -429,8 +431,8 @@ conviction, that is the wrong advice. We use the benchmark to judge the size of 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Can the Advice Be Steadied?}\label{sec:fix}
 
-A good remedy steadies advice after a mistake and still follows the client when the change is
-real. We tested three, and then whether the models use the best one by themselves.
+A good remedy steadies advice after a mistake and still follows a real change.
+We tested three, and then whether the models use the best one by themselves.
 
 \subsection{A warning}
 We added a line to the prompt saying that answers to this question ``are not very reliable'' and that about 4 in 10 people choose
@@ -528,9 +530,8 @@ What worked was a small step around the model: a line that tells it to ask, or a
 differs from the last one. The application can store the client's answers and hold the allocation until the client has said what the change means. Agents that pay or book often have a similar step: 13 of 24 reviewed workflows disclose customer
 approval before execution \citep{wallet}.
 
-\paragraph{Uses of the benchmark.} Firms and auditors can run it before a model is deployed or replaced, and pair their own returning clients' answers in the same way. A
-suitability review could then report how much the advice would change if the client answered again, and
-researchers can test training that makes models ask. The design carries over to other things that people report with error, wherever a panel has asked the same people twice.
+\paragraph{Uses of the benchmark.} Firms and auditors can run it before a model is deployed or replaced, and pair their own returning clients' answers in the same way.
+Researchers can test training that makes models ask. The design carries over to other things that people report with error, wherever a panel has asked the same people twice.
 
 \paragraph{Steadier is not always better.} A client's willingness to take risk is theirs to state. An adviser that
 moves a client who refuses all risk to 22\% stocks is steadier because it trusts the client less. We favor learning more about the client over discounting what the client said.
@@ -539,7 +540,7 @@ moves a client who refuses all risk to 22\% stocks is steadier because it trusts
 \section{Limitations}
 
 There is no ground truth for the right allocation, and we observe recommendations rather than outcomes. We cannot
-say which answer changes were noise: the life-changes check sees only what the survey records, and the reliability
+say which answer changes were noise: the life-changes check sees only what the survey records, the Australian panel gives an average for another country, and the reliability
 benchmark rests on assumptions that we can probe but not verify.
 
 We test one question and one decision, the share in stocks, not goals, taxes or debt. The US answers are from 2007--09, so today's clients may change theirs more or less often.
@@ -566,7 +567,7 @@ households without improving its behavior for real clients, so firms should also
 \section{Conclusion}
 
 People do not give the same answer about risk twice, and LLM advisers follow whichever answer they get. On our benchmark
-that moves the stock share by 11 to 18 points on average, and by 9 to 17 with a fuller profile. Whether this is too much cannot be measured directly: under our assumptions it is, unless much of the variation in the answer changes is real. A warning that the answer is unreliable overrides cautious
+that moves the stock share by 11 to 18 points on average, and by 9 to 17 with a fuller profile. Whether this is too much cannot be measured directly: under our assumptions it is, unless much of the variation in the answer changes is real, which panel evidence does not suggest. A warning that the answer is unreliable overrides cautious
 clients. Asking does not, but the models wait to ask only when told to. The benchmark lets anyone check
 whether the next model does.
 
@@ -856,9 +857,29 @@ households with readable advice for both answers under both prompts (198 for Mis
 $R^2$ and $m(Z)$. The same draws serve every model, reliability and benchmark, so the differences are paired.
 
 \paragraph{Share of real change.} If a share $s$ of the variance of the answer changes is real, the noise share of the answer's variance is $(1-s)(1-\rho)$
-instead of $1-\rho$, so reliability is $1-(1-s)(1-\rho)$. Reliabilities of 0.57, 0.68 and 0.8 correspond to real shares of 19\%, 40\% and 62\%. The benchmark
+instead of $1-\rho$, so reliability is $1-(1-s)(1-\rho)$. Reliabilities of 0.57, 0.68 and 0.8 correspond to real shares of 19\%, 40\% and 62\%. The first is
+the six-month Basel--Berlin retest, where the models move 1.7 to 2.2 times as far as the benchmark, and the second the average retest correlation of stated risk measures in that study \citep{frey}, where they
+move 1.3 to 1.7 times as far. The benchmark
 swing is proportional to $\lambda$, so the observed and the benchmark swing are equal at one value of $s$, the break-even share in
 Table~\ref{tab:breakeven}. Values above 100\% mean that no share is enough.
+
+\paragraph{Evidence on the real share.} \citet{bagaini} computed and published retest correlations for many panels, by pair of survey years. The Australian panel (HILDA) asked which of the
+same four statements comes closest to the financial risk that people are willing to take with their spare cash, leaving out those who never have any. It has 153 pairs of 18 survey years, 1 to 20 years apart, with 4,014 to 11,078
+people each (Figure~\ref{fig:panels}). We fit the curve that they use, $r(g) = a + b\,c^{\,g}$ for a gap of $g$ years, by least squares weighted by the number of people. At a gap of zero, the correlation is the reliability, $r(0) = 0.63$, and the real share
+over $g$ years is $1 - (1 - r(0))/(1 - r(g))$: 11\% for two years, where the models would move 1.9 to 2.5 times as far as the benchmark. Straight lines through the pairs up to three and up to five years apart give 10\% and 9\%. The
+intervals are from a jackknife over survey years. Noise that stays with a person for a few years and then fades looks like real change here, and raises the share. A change of mind that is reversed within a year looks like noise, and lowers it.
+
+Other panels asked the same question in fewer years. Among people aged 50 and over in nine European countries (SHARE), the mean correlation is 0.36 after about two years and 0.29 after about six. In Germany (PHF), it
+is 0.52 after three years and 0.41 after six. Straight lines give real shares over two years of 5\% and 15\%. For a swing in proportion, the reliability would have to be 0.82 for Claude Sonnet 5.5 and 0.93 or more for the other models. We chose this
+analysis with the main results known.
+
+\begin{figure}[t]
+\centering
+\includegraphics{figures/same_question_panels.pdf}
+\caption{Correlation between the same person's answers to the four-statement risk question, by the years between the two interviews. Dashed lines: the
+reliability at which a model's swing would equal the benchmark swing. Australian correlations from \citet{bagaini}.}
+\label{fig:panels}
+\end{figure}
 
 \paragraph{Sampling noise.} Of the first 200 households, 118 gave the same answer twice. For them, the two prompts are identical and the benchmark swing is 0, so any
 movement is sampling noise, which no reliability could justify. The observed swing in all ratios to the benchmark therefore counts these households as 0. Counting their movement too

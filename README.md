@@ -49,7 +49,7 @@ Every number in the paper can be rebuilt from the recorded replies in `answers/`
 
 ```
 pip install -r requirements.txt
-python3 src/fetch_data.py     # public survey data into data/: about 160 MB, a few minutes
+python3 src/fetch_data.py     # public survey data into data/: about 180 MB, a few minutes
 ./run_all.sh                  # every result, table and figure: no API calls, about 8 minutes
 ./run_all.sh --pdf            # the same, then compiles paper/main.pdf (needs TeX Live with acmart)
 ```
@@ -79,15 +79,16 @@ paper describes its fields.
 | §3, life changes and answer changes (Appendix C); retest correlation by age (Table 5) | `life_changes.py` | `results/life_changes.json` |
 | §4.2, the scorecard (Table 3) | `bench.py score` | `results/scorecard.json` |
 | §5, the swing (Figure 2, Appendix D) | `swing.py` | `results/swing.json` |
-| §5.1, rewordings, temperature 0, response curves (Figure 3, Appendix D) | `llm_robust.py analyze`, `extra_checks.py` | `results/llm_robust.json`, `results/extra_checks.json` |
+| §5.1, rewordings, temperature 0, response curves (Figure 5, Appendix D) | `llm_robust.py analyze`, `extra_checks.py` | `results/llm_robust.json`, `results/extra_checks.json` |
 | §5.1, when the finances change too (Table 4, Appendix D) | `facts_change.py` | `results/facts_change.json` |
 | §5.1, the fuller profile, and §6, the second measure with it (Appendix D) | `full_profile.py` | `results/full_profile.json` |
 | §5.1, plain-text replies (Appendix D) | `format_check.py` | `results/format_check.json` |
 | §5.2, who sees the largest swings (Table 5, Appendix F) | `who_bears.py`, `mechanisms.py` (regression, response curves by group) | `results/who_bears.json`, `results/mechanisms.json` |
-| §6, how much advice should move: the reliability benchmark and the share of real change (Figure 4, Appendix E) | `benchmark.py`, `corrected_benchmark.py`, `mechanisms.py` (latent scale) | `results/benchmark.json`, `results/corrected_benchmark.json` |
+| §6, how much advice should move: the reliability benchmark and the share of real change (Figure 3, Appendix E) | `benchmark.py`, `corrected_benchmark.py`, `mechanisms.py` (latent scale) | `results/benchmark.json`, `results/corrected_benchmark.json` |
+| §6, how much of the answer change is real: the same question in other panels (Figure 6, Appendix E) | `same_question_panels.py` | `results/same_question_panels.json` |
 | §6, clients with unusual answers; the benchmark by age (Appendix E) | `benchmark_checks.py` | `results/benchmark_checks.json` |
 | §7.1 and §7.2, the warning and more questions (Appendix G) | `swing.py`, `mechanisms.py`, `extra_checks.py` | `results/swing.json` |
-| §7.3, the clarifying question (Figure 5, Appendix G) | `clarify_check.py` | `results/clarify_check.json` |
+| §7.3, the clarifying question (Figure 4, Appendix G) | `clarify_check.py` | `results/clarify_check.json` |
 | §7.3, harder client replies, and how far rules without understanding get (Appendix G) | `reply_pairs.py` | `results/reply_pairs.json` |
 | §7.3 and §7.4, unsure clients and chats without a prompted question (Appendix G) | `dialogue_check.py` | `results/dialogue_check.json` |
 | §7.3 and §7.4, contradictory client replies, our own harder replies, and chats in which the model is told to ask (Appendix G) | `harder.py` | `results/harder.json` |
@@ -97,7 +98,7 @@ paper describes its fields.
 | Appendix A, every request and its fee | `extra_checks.py` | `results/extra_checks.json` |
 | All tables and figures | `paper/make_assets.py` | `paper/tables/`, `paper/figures/` |
 
-`run_all.sh` runs these in the right order: `mechanisms.py` reads `results/benchmark.json`.
+`run_all.sh` runs these in the right order: `mechanisms.py` reads `results/benchmark.json`, and `same_question_panels.py` reads `results/scorecard.json`.
 
 ## The experiments
 
@@ -148,6 +149,9 @@ Code: MIT ([LICENSE](LICENSE)). Requests, replies and results: CC BY 4.0 ([LICEN
   [osf.io/rce7g](https://osf.io/rce7g), CC BY 4.0. The prompts and answers here contain each person's two
   financial risk ratings and three investing-question answers. The study's file stores the 0–10 rating as 1–11;
   the paper uses the replies to prompts that show the rating as given (`llm_robust.py bbfix`).
+- **Retest correlations in other panels** (Bagaïni et al. 2025, *Nature Human Behaviour*),
+  [github.com/cdsbasel/temprisk](https://github.com/cdsbasel/temprisk). `fetch_data.py` downloads their published correlations for the panels that ask the
+  same four-statement question (HILDA, SHARE and PHF). No answers of single people are used.
 - **Model replies** were collected through OpenRouter and are released for research and auditing. They are not financial advice. Please do not train a model on
   them and then score it on the same households.
 

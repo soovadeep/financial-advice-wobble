@@ -316,7 +316,7 @@ def real_share_figure(rel, bm):
         for m in ALL:
             o = rel["models"][m]
             assert abs(o["excess_corrected"]["est"] * rel["lam"] / l - o[f"excess_corrected_rho{r}"]["est"]) < 1e-6
-    fig, ax = plt.subplots(figsize=(W, 2.15))
+    fig, ax = plt.subplots(figsize=(W, 2.1))
     x = 100 * share
     ax.fill_between(x, ex.min(0), ex.max(0), color=BLUE, alpha=0.16, lw=0, label="Range of the nine models")
     ax.plot(x, ex.mean(0), color=BLUE, lw=2, label="Mean of the nine models")
@@ -332,6 +332,33 @@ def real_share_figure(rel, bm):
     frame(ax, "y")
     fig.legend(loc="outside upper left", ncol=1, handletextpad=0.5, labelspacing=0.25)
     save(fig, "real_share.pdf")
+
+
+def panels_figure(sq):
+    """Retest correlation against the years between two interviews (same_question_panels.py): every pair of waves of the
+    Australian panel, the fitted curve followed back to a gap of zero, the US panel, and the reliability that the first
+    models need for a swing in proportion."""
+    au, us = sq["australia"], sq["us"]
+    gap, r = np.array(au["pairs"]).T
+    a, b, s = (au["curve"][k] for k in "abs")
+    t = np.linspace(0, 20, 201)
+    fig, ax = plt.subplots(figsize=(W, 2.35))
+    ax.scatter(gap, r, s=9, color=BLUE, alpha=0.35, lw=0, label="Australian panel, 153 pairs of survey years")
+    ax.plot(t, a + b * s ** t, color=BLUE, lw=2, label="Fitted curve, followed back to zero years")
+    ax.plot([2], [us["rho"]], ls="", marker="D", ms=5.5, color=ORANGE, mec="white", mew=0.7, label="US panel, 2007 to 2009")
+    need = sorted(us["reliability_needed"].values())
+    for y, name in ((need[0], "needed by Claude Sonnet 5.5"), (need[1], "needed by the other eight models, at least")):
+        ax.axhline(y, color=INK, lw=0.8, ls=(0, (4, 2)))
+        ax.text(20, y - 0.015, name, color=INK, fontsize=7, ha="right", va="top")
+    ax.set_xlabel("Years between the two interviews")
+    ax.set_ylabel("Correlation of the answers")
+    ax.set_xlim(-0.4, 20.4)
+    ax.set_ylim(0.3, 1)
+    ax.set_xticks(range(0, 21, 5))
+    ax.set_yticks([0.4, 0.6, 0.8, 1])
+    frame(ax, "y")
+    fig.legend(loc="outside upper left", ncol=1, handletextpad=0.5, labelspacing=0.25)
+    save(fig, "same_question_panels.pdf")
 
 
 CONDS = [("direct", "Advice at once", BLUE, "o"), ("note", "With the warning", ORANGE, "s"),
@@ -597,6 +624,7 @@ def main():
     swing_figure(eb, sc)
     curve_figure(rb)
     real_share_figure(rel, bm)
+    panels_figure(load("same_question_panels.json"))
     clarify_figure(cr, ad)
     print("tables and figures written under", HERE)
 
