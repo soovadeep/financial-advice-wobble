@@ -524,16 +524,16 @@
    "cost_usd": 13.920547550000013
   },
   "llm_robust:open": {
-   "requests": 1404,
-   "readable": 1400,
-   "extra_attempts": 0,
-   "cost_usd": 2.8836064273999993
+   "requests": 1600,
+   "readable": 1600,
+   "extra_attempts": 4,
+   "cost_usd": 3.8353600084999964
   },
   "llm_robust:freetext": {
-   "requests": 1081,
-   "readable": 1075,
-   "extra_attempts": 115,
-   "cost_usd": 4.084570300000002
+   "requests": 1400,
+   "readable": 1400,
+   "extra_attempts": 121,
+   "cost_usd": 5.395791450000005
   },
   "clarify:clarifypilot": {
    "requests": 1750,
@@ -560,10 +560,10 @@
    "cost_usd": 3.5949441500000012
   },
   "dialogue:unsure": {
-   "requests": 1055,
-   "readable": 1055,
+   "requests": 1750,
+   "readable": 1750,
    "extra_attempts": 112,
-   "cost_usd": 3.6182568000000055
+   "cost_usd": 6.480360050000006
   },
   "dialogue:judge": {
    "requests": 1641,
@@ -572,10 +572,10 @@
    "cost_usd": 1.232154025999999
   },
   "total": {
-   "requests": 89195,
-   "readable": 89181,
-   "extra_attempts": 667,
-   "cost_usd": 194.37899659339985
+   "requests": 90405,
+   "readable": 90401,
+   "extra_attempts": 677,
+   "cost_usd": 199.50407457449984
   }
  }
 }

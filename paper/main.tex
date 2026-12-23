@@ -106,7 +106,7 @@ the client whether a changed answer is a mistake or a real change. We find:
   about the changed answer, and none waits for a reply before moving the advice.
 \end{itemize}
 
-We release the code and all 89,195 model replies.\footnote{\url{https://anonymous.4open.science/r/financial-advice-wobble-B279/}}
+We release the code and all 90,405 model replies.\footnote{\url{https://anonymous.4open.science/r/financial-advice-wobble-B279/}}
 We do not claim that LLMs advise worse than people, or that steadier advice is better for every client. We measure
 recommendations, not harm.
 
@@ -233,9 +233,9 @@ for at least 88\% in every model (Table~\ref{tab:facts}). Changing finances add 
 the model a fiduciary, with the client describing themselves in the first person, and with a request for a split
 between stocks, bonds and cash. The swing stays between 11.8 and 20.5 points, and the largest change in a model's
 swing is 2.5 points (Appendix~\ref{app:results}). At temperature 0, it differs by at most 0.6 points from
-the default setting. When the models explain their reasoning in plain text before giving the number, the average swing on 70 households is 12.9
-points instead of 13.9 (difference $-1.0$ [$-1.7$, $-0.4$]). Two more models with public weights, DeepSeek V4.1 Flash and GLM 5.3 Flash,
-swing by 18.0 and 15.5 points, within the range of the seven on the same 200 households (11.2 to 18.1).
+the default setting. When the models explain their reasoning in plain text before giving the number, the average swing on 100 households is 15.2
+points instead of 16.4 (difference $-1.2$ [$-1.8$, $-0.7$]). Two more models with public weights, DeepSeek V4.1 Flash and GLM 5.3 Flash,
+swing by 17.8 and 15.5 points, within the range of the seven on the same 200 households (11.2 to 18.1).
 
 \begin{figure}[t]
 \centering
@@ -422,8 +422,8 @@ suggesting that they think about which answer fits them. The two Claude models a
 answer: 688 of the 700 replies give a new number at once, and none of the other 12 asks. The advice moves by 33 points, as far as in the direct condition.
 
 \paragraph{When the client does not know.} Real clients may not know why their answer changed. When the scripted client replies that both
-statements seem about right (97 households), the advice lands a little less than halfway between the advice after ``unchanged'' and after ``deliberate
-change'': 0.44 of the way [0.42, 0.47], and between 0.41 and 0.50 for each model. So the models also hedge sensibly after an unclear
+statements seem about right (200 households), the advice lands a little less than halfway between the advice after ``unchanged'' and after ``deliberate
+change'': 0.46 of the way [0.44, 0.48], and between 0.42 and 0.53 for each model. So the models also hedge sensibly after an unclear
 reply. What they lack is the habit of asking.
 
 % ---------------------------------------------------------------------------------------------------------------
@@ -612,20 +612,20 @@ share is 93\%.
 \begin{table}[t]
 \centering\small
 \begin{adjustbox}{max width=\columnwidth}\input{tables/format.tex}\end{adjustbox}
-\caption{Swing with the JSON-only reply and with reasoning in plain text before the number (70 US panel households, percentage points, 95\% bootstrap
+\caption{Swing with the JSON-only reply and with reasoning in plain text before the number (100 US panel households, percentage points, 95\% bootstrap
 intervals).}
 \label{tab:format}
 \end{table}
 
 \paragraph{Plain-text replies.} In the main audit, models reply with only a number. Here the prompt was the same, except that it asked for
 the reasoning in one paragraph and the number on a last line. The comparison is with JSON-only replies to the same prompts collected on the same day.
-Claude Sonnet 5.5 swings more in plain text; four models swing less, by 1 to 3 points; and Gemini 3.8 Flash and Grok 4.7 show no
-statistically detectable difference (Table~\ref{tab:format}). We planned 100 households; 70 were complete at the spending limit.
+Claude Sonnet 5.5 swings more in plain text, by 1.7 points; the other six swing less, by 0.7 to 2.9 points (Table~\ref{tab:format}).
+This test also ran in two parts: we analyzed the first 70 households, on which the average difference is $-1.0$ points, and then added the last 30 of the 100 planned.
 
-\paragraph{Two more models.} DeepSeek V4.1 Flash and GLM 5.3 Flash got the main audit's prompt for the first 200 households. Their swings are 18.0 [14.7, 21.5] and 15.5
-[13.0, 18.3] points, and 37.1 and 31.9 points if the answer changed. The same prompt asked twice moves their advice by 4.4 and 4.1
-points, about as much as for Mistral Large 4. Their swings are 3.7 times the original benchmark (DeepSeek [3.0, 4.6], GLM [3.1, 4.6]), against 3.1 to 3.4 for the
-seven. DeepSeek V4.1 Flash is based on 198 households, and on 98 for the repeated prompt.
+\paragraph{Two more models.} DeepSeek V4.1 Flash and GLM 5.3 Flash got the main audit's prompt for the first 200 households. Their swings are 17.8 [14.5, 21.3] and 15.5
+[13.0, 18.3] points, and 36.7 and 31.9 points if the answer changed. The same prompt asked twice moves their advice by 5.1 and 4.1
+points, against 0.6 to 4.2 points for the seven. Their swings are 3.6 [3.0, 4.6] and 3.7 [3.1, 4.6] times the original benchmark, against 3.1 to 3.4 for the
+seven. The second repeat of DeepSeek V4.1 Flash was completed after a first analysis with 98 households.
 
 \paragraph{The whole scale.} Figure~\ref{fig:curve} shows the response to the 0--10 rating. At an answer of 0, GPT-6.1 Sol and Gemini 3.8 Flash
 advise all 100 clients to hold no stocks, whatever their age, wealth or horizon.
@@ -807,7 +807,7 @@ when it does not know what the change means (22.9 points). After the exchange it
 \caption{Chats and unsure clients. First three columns: what the second reply does about the changed answer (100 households; labels by language models).
 Next two: average change in the advised stock share in the direction of the new answer, from the first to the second chat reply, and for the same households
 in the direct condition of the clarification test. Last column: where the advice after an unsure reply lands between the advice after
-``unchanged'' (0) and ``deliberate change'' (1), 97 households. 95\% bootstrap intervals.}
+``unchanged'' (0) and ``deliberate change'' (1), 200 households. 95\% bootstrap intervals.}
 \label{tab:dialogue}
 \end{table*}
 
@@ -820,7 +820,7 @@ chats. A reply counts as asking if it asks why the answer changed, which of the 
 
 \paragraph{Unsure clients.} The question is the one of the clarification test, and the reply is one of \emph{``I am not sure. Both [previous] and [today's] seem about right to
 me, and I find it hard to choose''} and \emph{``I do not know. I could have picked either [today's] or [previous]; I find it hard to say which describes me.''} The two
-end points are the October replies. Asked again in December for 25 households, they moved by 1.9 and 2.3 points on average. We planned
-200 households; 97 were complete at the spending limit. The plan for the December tests, with every change made during the runs, is in the released code.
+end points are the October replies. Asked again in December for 25 households, they moved by 1.9 and 2.3 points on average. We analyzed
+the first 97 households, on which the position is 0.44, and then added the rest of the 200 planned. The plan for the December tests, with every change made during the runs, is in the released code.
 
 \end{document}

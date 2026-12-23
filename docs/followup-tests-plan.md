@@ -110,3 +110,5 @@ All made from fees and error counts alone, before any answer was analyzed.
   and the split between the other two labels gets no human check.
 - 22 Dec 2026, before any human label was given: the labeler asked for an example on the first reply, which points out the two answers but does not ask,
   and was told that this is a no. That reply is now practice and is left out, so 49 replies count (17 "asks", 16 "only warns", 16 "neither").
+- 22 Dec 2026, end of the completion: tests 2, 3 and 5 now have all planned households (200, 100 and 200), with no failed requests. Recorded fees are
+  $5.12 and the account was charged $5.11. The analysis code is unchanged.

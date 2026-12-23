@@ -71,10 +71,10 @@ only need them to collect new answers; everything above runs from the recorded o
 |---|---|---|---|
 | `llm_wobble.py run` | 200 SCF panel households, 2007 and 2009 answers, two repeats | `answers/llm_wobble.jsonl` | $10.52 |
 | `llm_fix.py run` | The warning that the answer is noisy, on the same 200; the Basel–Berlin conditions (first run, which showed the 0–10 rating one point high; kept as the record) | `answers/llm_fix.jsonl` | $22.41 |
-| `llm_robust.py run <exp>` | `wording`, `more` (600 further households), `curve` ($41.49 together); `bbfix`, the corrected Basel–Berlin rerun ($14.92); `temp0` ($2.56); `reliable` ($5.81); `facts`, 2007 or 2009 facts with the 2007 or 2009 answer ($13.92); `freetext`, reasoning in plain text before the number ($4.08); `open`, DeepSeek V4.1 Flash and GLM 5.3 Flash ($2.88) | `answers/llm_robust.jsonl` | $85.67 |
+| `llm_robust.py run <exp>` | `wording`, `more` (600 further households), `curve` ($41.49 together); `bbfix`, the corrected Basel–Berlin rerun ($14.92); `temp0` ($2.56); `reliable` ($5.81); `facts`, 2007 or 2009 facts with the 2007 or 2009 answer ($13.92); `freetext`, reasoning in plain text before the number ($5.40); `open`, DeepSeek V4.1 Flash and GLM 5.3 Flash ($3.84) | `answers/llm_robust.jsonl` | $87.94 |
 | `clarify.py run <pilot\|eval>` | The clarification test (pilot $3.66, evaluation $59.88) | `answers/clarify.jsonl` | $63.54 |
-| `dialogue.py run <ask\|unsure\|judge>` | Two-message chats in which nothing tells the model to ask ($7.37) and their labels ($1.23); a client who is not sure ($3.62) | `answers/dialogue.jsonl` | $12.22 |
-| Total | 89,195 requests to nine models | | $194.38 |
+| `dialogue.py run <ask\|unsure\|judge>` | Two-message chats in which nothing tells the model to ask ($7.37) and their labels ($1.23); a client who is not sure ($6.48) | `answers/dialogue.jsonl` | $15.08 |
+| Total | 90,405 requests to nine models | | $199.50 |
 
 Set `OPENROUTER_API_KEY` before a run. `llm_robust.py`, `clarify.py` and `dialogue.py` take `--cap <USD>` and stop once that
 experiment's recorded fees reach it. Requests are paced at 18 per minute per model (OpenRouter's limit for new

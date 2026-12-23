@@ -1,9 +1,9 @@
 """How often do an author's labels of the chat replies agree with the language models' labels? (no API calls)
 
-Follows docs/followup-tests-plan.md. answers/human_labels.json says for each of the 50 replies drawn by
-label_sample.py, in the order shown, whether it asks the client about the changed answer (yes or no). The first reply was
-worked through with the labeler as an example, so it is left out. Reported: raw agreement and Cohen's kappa, and the share of the 700 replies that ask by the author's labels, with each group of the language models'
-labels weighted by its size.
+Follows docs/followup-tests-plan.md. answers/human_labels.json says for each of the 50 replies drawn by label_sample.py,
+in the order shown, whether it asks the client about the changed answer (yes or no). The first reply was worked through
+with the labeler as an example, so it is left out. Reported: raw agreement and Cohen's kappa, and the share of the 700
+replies that ask by the author's labels, with each group of the language models' labels weighted by its size.
 Interval: 2,000 bootstrap draws of replies within each group (seed 2053).
 
 Run: python3 src/label_check.py   (writes results/label_check.json)
