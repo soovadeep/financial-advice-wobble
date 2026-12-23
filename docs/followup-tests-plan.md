@@ -146,3 +146,5 @@ out. The seven models' results with all repeats and households stay as they are.
   between each of them and the language models, and the share of replies with a 1 or a 2, weighted by the size of the groups.
 - 22 Dec 2026, before any of these labels: the two authors label on a web page instead of in a spreadsheet. The 60 replies, their order, the question, the three
   definitions and the examples are the same. The buttons say "Just advises" (0), "Advises and questions it" (1) and "Asks first" (2).
+- 22 Dec 2026, before any of these labels: to shorten the task, each of the two authors labels 30 of the 60 replies instead of all of them. Both get the same 30, the first 10
+  of each group in the order drawn, so that their labels can be compared. The reported numbers stay the same; their intervals will be wider.

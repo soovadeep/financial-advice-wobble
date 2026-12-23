@@ -6,8 +6,8 @@ draw() picks second replies of dialogue.py's `ask` test within the language mode
 "neither"; seed 2052), in random order. The file for the labeler holds the client's two answers and the reply only,
 without the labels or the name of the model that wrote it.
 
-Second round, two co-authors, 60 other replies: draw_second() picks 20 from each group (seed 2054), and the spreadsheet has the question,
-three made-up examples and one drop-down per reply.
+Second round, two co-authors, the same 30 other replies for both: draw_second() picks 20 from each group (seed 2054) and shows the first
+10 of each. The spreadsheet has the question, three made-up examples and one drop-down per reply.
 
 Run: python3 src/label_sample.py <output.json>      (first round)
      python3 src/label_sample.py <output.xlsx>      (second round; one copy for each labeler)
@@ -38,8 +38,9 @@ def draw():
     return [picked[i] for i in rng.permutation(len(picked))], {g: len(v) for g, v in keys.items()}
 
 
-def draw_second(n=20, seed=2054):
-    """[(model, household id, group)] in the order shown: n replies from each group that were not in the first round."""
+def draw_second(n=20, seed=2054, show=10):
+    """[(model, household id, group)] in the order shown. n replies are drawn from each group, without those of the first round, and put in
+    random order; the first `show` of each group are kept."""
     final = dc.final_labels(lr.records(dg.RAW))[0]
     used = {(m, i) for m, i, _ in draw()[0]}
     rng = np.random.default_rng(seed)
@@ -47,7 +48,8 @@ def draw_second(n=20, seed=2054):
     for g in SIZES:
         keys = sorted(k for k, lab in final.items() if group(lab) == g and k not in used)
         picked += [(*keys[i], g) for i in rng.choice(len(keys), n, replace=False)]
-    return [picked[i] for i in rng.permutation(len(picked))]
+    mixed = [picked[i] for i in rng.permutation(len(picked))]
+    return [r for k, r in enumerate(mixed) if sum(q[2] == r[2] for q in mixed[:k]) < show]
 
 
 TASK = [("What this is", "An AI adviser first gave a client advice. Then the client filled in the same risk questionnaire again and picked a different answer. "
