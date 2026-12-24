@@ -239,7 +239,7 @@ a fuller profile lowers the swing, and by how much. If the average ratio is belo
 **Secondary.** The same for the households whose answer changed; the swing over the spread of the advice across clients; the advice for clients who would take no financial risk, next to the others; the advice per level of the answer; and the change
 with the same prompt, from the second repeat.
 
-**Departures.** The second repeat paused at the spending limit with 117 to 122 households complete per model, and the other households were completed with those results known. It serves only the change with the same prompt.
+**Departures.** The second repeat paused at the spending limit with 117 to 122 households complete per model, and the other households were completed with those results known. It serves only the change with the same prompt. The plan counts thirteen facts, but the profile it describes and we sent has fourteen: the original five and nine more.
 
 ## Told to ask, longer chat
 
@@ -310,7 +310,7 @@ and 0.97 in the end, and P2 holds for all nine models with both notes at both po
 - *Replies that name a stock share while they ask.* The text search for them in the chats with the instruction to ask (`names_share` in `harder.py`), and the count of replies without any percentage.
 - *Both replies of a pair* (`both` in `reply_pairs.py`): the share of the reply pairs in which a model, a rule or the classifier gets both replies right, and the same with the households in which the two clear replies got the same advice counted as failures.
 - *Checks on the labels and dates:* what the two labelers say about their own chats, and the unsure and harder replies with the end points that were asked again.
-- *The second measure with the fuller profile* (`against_five_fact_reference` in `full_profile.py`): the ratio and the real share with the swing for thirteen facts and the reference for five, because the reliable-answer note was not sent with thirteen facts.
+- *The second measure with the fuller profile* (`against_five_fact_reference` in `full_profile.py`): the ratio and the real share with the swing for fourteen facts and the reference for five, because the reliable-answer note was not sent with fourteen facts.
 - *Open weights.* The remark that the three models with public weights vary the most when the same prompt is repeated.
 
 ## Failed and repeated requests

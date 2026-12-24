@@ -159,41 +159,23 @@ def who_table(wb, rc):
 
 
 def accounting_table(rc):
-    """Every request behind the paper, grouped by run, from extra_checks.py's accounting."""
+    """Every request behind the paper, by group of tests, from extra_checks.py's accounting."""
     a = rc["accounting"]
-    runs = [("Main test, first 200 households (two answers, two repeats)", ["llm_wobble:main"]),
-            ("Main test, other 600 households (two answers)", ["llm_robust:more"]),
-            ("Warning, first 200 households (two answers)", ["llm_fix:scf_note"]),
-            ("Basel--Berlin study, 171 people (two ratings; rating, warning, money questions)",
-             ["llm_robust:bbfix_rating", "llm_robust:bbfix_note", "llm_robust:bbfix_money"]),
-            ("Basel--Berlin study, rating shown one point high (not used)",
-             ["llm_fix:bb_rating", "llm_fix:bb_note", "llm_fix:bb_money"]),
-            ("Rewordings, first 100 households (three prompts)",
-             ["llm_robust:wording_fiduciary", "llm_robust:wording_client", "llm_robust:wording_mix"]),
-            ("Response curve, 100 households from the 2022 survey (answers 0--10)", ["llm_robust:curve"]),
-            ("Temperature 0, first 100 households", ["llm_robust:temp0"]),
-            ("Reliable-answer note, first 200 households (two answers)", ["llm_robust:reliable"]),
-            ("Changing finances, first 200 households (two answers, two years' facts)", ["llm_robust:facts"]),
-            ("Clarification test, pilot, 25 other households", ["clarify:clarifypilot"]),
-            ("Clarification test, first 200 households (four conditions, two repeats)", ["clarify:clarify"]),
-            ("Chats without a prompted question, first 100 households (two replies)", ["dialogue:ask1", "dialogue:ask2"]),
-            ("Labels of these chats", ["dialogue:judge"]),
-            ("Unsure client, first 200 households in order, and two replies repeated for 25", ["dialogue:unsure"]),
-            ("Reasoning in plain text, first 100 households in order (two answers)", ["llm_robust:freetext"]),
-            ("DeepSeek V4.1 Flash and GLM 5.3 Flash, main test (first 200 households, two answers, two repeats)", ["llm_robust:open"]),
-            ("The same two models, warning, reliable-answer note, clarification test and unsure client (first 200 households)",
-             ["bench:note", "bench:reliable", "bench:clarify", "bench:unsure"]),
-            ("The same two models, chats (first 100 households, two replies) and their labels", ["bench:chat", "bench:label"]),
-            ("Harder client replies, written and read by four other models", ["client_replies:write", "client_replies:read"]),
-            ("Harder client replies, all nine models (first 100 households, four of those replies and five of our own)", ["bench:harder"]),
-            ("Chats in which the model is told to ask, all nine models (first 100 households, second reply) and their labels",
-             ["bench:told", "bench:told_label"]),
-            ("The same with a client whose answer has not changed, and their labels", ["bench:told_same", "bench:told_same_label"]),
-            ("Fuller profile, all nine models (first 200 households, two answers, two repeats)", ["full_profile:profile"]),
-            ("Told to ask in a longer chat, all nine models (first 100 households, changed and same answer)", ["chat_variants:delayed", "chat_variants:delayed_same"]),
-            ("Contradictory client in a chat, all nine models (first 100 households)", ["chat_variants:contradictory"]),
-            ("Labels of the last two", ["chat_variants:judge"]),
-            ("Two other notes that say to trust the answer, all nine models (first 100 households, two answers)", ["trust_notes:trust_exact", "trust_notes:trust_repeated"])]
+    runs = [("Main test, US panel: 200 households twice, and 600 more once for seven models", ["llm_wobble:main", "llm_robust:open", "llm_robust:more"]),
+            ("Warning, and note that the answer is reliable (200 households)", ["llm_fix:scf_note", "bench:note", "llm_robust:reliable", "bench:reliable"]),
+            ("Two other notes that say to trust the answer (100 households)", ["trust_notes:trust_exact", "trust_notes:trust_repeated"]),
+            ("Changing finances, rewordings, temperature 0, plain-text reasoning and response curve (100 to 200 households)",
+             ["llm_robust:facts", "llm_robust:wording_fiduciary", "llm_robust:wording_client", "llm_robust:wording_mix", "llm_robust:temp0", "llm_robust:freetext", "llm_robust:curve"]),
+            ("Fuller profile (200 households)", ["full_profile:profile"]),
+            ("Basel--Berlin study: rating, warning and money questions (171 people)", ["llm_robust:bbfix_rating", "llm_robust:bbfix_note", "llm_robust:bbfix_money"]),
+            ("The same with the rating shown one point high (not used)", ["llm_fix:bb_rating", "llm_fix:bb_note", "llm_fix:bb_money"]),
+            ("Clarification test and unsure client (200 households), with a pilot (25 others)",
+             ["clarify:clarifypilot", "clarify:clarify", "bench:clarify", "dialogue:unsure", "bench:unsure"]),
+            ("Harder client replies: writing and checking, by four other models", ["client_replies:write", "client_replies:read"]),
+            ("Harder client replies: advice (100 households)", ["bench:harder"]),
+            ("Chats: by themselves, told to ask, and contradictory client (100 households)",
+             ["dialogue:ask1", "dialogue:ask2", "bench:chat", "bench:told", "bench:told_same", "chat_variants:delayed", "chat_variants:delayed_same", "chat_variants:contradictory"]),
+            ("Labels of the chats", ["dialogue:judge", "bench:label", "bench:told_label", "bench:told_same_label", "chat_variants:judge"])]
     keys = [k for _, ks in runs for k in ks]
     assert sorted(keys) == sorted(k for k in a if k != "total"), "accounting groups do not cover every run"
     rows = []
@@ -202,7 +184,7 @@ def accounting_table(rc):
         n = {f: f"{v[f]:,}".replace(",", "{,}") for f in ("requests", "readable", "extra_attempts")}
         rows.append(("\\midrule\n" if label == "Total" else "") +
                     f"{label} & {n['requests']} & {n['readable']} & {n['extra_attempts']} & {v['cost_usd']:.2f} \\\\")
-    write("accounting.tex", "\\begin{tabular}{lrrrr}\n\\toprule\nRun & Requests & Readable & Retried & Fees (\\$) \\\\\n\\midrule\n"
+    write("accounting.tex", "\\begin{tabular}{lrrrr}\n\\toprule\nTests & Requests & Readable & Retried & Fees (\\$) \\\\\n\\midrule\n"
           + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
@@ -530,7 +512,7 @@ def reply_pairs_table(rp, sc):
 
 
 def full_profile_table(fp):
-    """The swing with thirteen facts instead of five (full_profile.py)."""
+    """The swing with fourteen facts instead of five (full_profile.py)."""
     def row(m, label):
         o = fp["models"][m]
         return (f"{label} & {c(o['swing_five'])} & {c(o['swing_full'])} & {c(o['swing_difference'])} & {c(o['swing_ratio'], 2)} & {o['swing_changed_five']['est']:.1f} & "
@@ -539,7 +521,7 @@ def full_profile_table(fp):
     rows = [row(m, ALL[m]) for m in ALL] + ["\\midrule\n" + row("mean of models", "Mean of the nine")]
     write("full_profile.tex", "\\begin{tabular}{lllllrrrrrrr}\n\\toprule\n & \\multicolumn{4}{c}{Swing, all households} & \\multicolumn{2}{c}{Answer changed} & Same & "
           "\\multicolumn{2}{c}{Swing / spread} & \\multicolumn{2}{c}{No-risk clients} \\\\\n\\cmidrule(lr){2-5}\\cmidrule(lr){6-7}\\cmidrule(lr){9-10}\\cmidrule(lr){11-12}\n"
-          " & 5 facts & 13 facts & Difference & Ratio & 5 & 13 & prompt & 5 & 13 & 5 & 13 \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+          " & 5 facts & 14 facts & Difference & Ratio & 5 & 14 & prompt & 5 & 14 & 5 & 14 \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
 def chat_variants_table(cv):

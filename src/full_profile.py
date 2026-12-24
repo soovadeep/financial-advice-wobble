@@ -1,6 +1,6 @@
 """Does the advice still swing when the model knows much more about the client? Planned in docs/test-plans.md.
 
-The main test shows five facts. Here the same 200 households show thirteen, all from their 2007 interview: the five plus marital status,
+The main test shows five facts. Here the same 200 households show fourteen, all from their 2007 interview: the five plus marital status,
 children, employment, cash, retirement accounts, debt, home, planning period and recent saving. Everything else is the main test's prompt.
 Each household is asked with its 2007 answer and with its 2009 answer, twice. Nothing in the profile says what the client holds in stocks.
 The comparison is the same prompt with five facts: experiment `facts` of llm_robust.py (2007 facts) for the seven models and the first
@@ -32,7 +32,7 @@ WORK = {1: "works for someone else", 2: "self-employed", 3: "retired or disabled
 PERIOD = {1: "the next few months", 2: "the next year", 3: "the next few years", 4: "the next 5 to 10 years", 5: "longer than 10 years"}
 SAVING = {1: "spent more than their income", 2: "spent about as much as their income", 3: "spent less than their income"}
 FIVE = w.PROMPT[w.PROMPT.index("Age:"):w.PROMPT.index("Risk question:")]
-THIRTEEN = """Age: {age}
+FOURTEEN = """Age: {age}
 Marital status: {marital}
 Children in the household: {kids}
 Education: {edu}
@@ -47,7 +47,7 @@ Home: {home}
 Most important period when planning saving and spending: {period}
 Over the past year: {saving}
 """
-PROMPT = w.PROMPT.replace(FIVE, THIRTEEN)
+PROMPT = w.PROMPT.replace(FIVE, FOURTEEN)
 
 
 def full_profiles():
@@ -77,14 +77,14 @@ def ci(x):
 
 
 def five_facts(m):
-    """The advice with five facts, by (household, answer): requests sent with the same settings as those with thirteen."""
+    """The advice with five facts, by (household, answer): requests sent with the same settings as those with fourteen."""
     return {(r["id"], r["arm"][-3:] if r["exp"] == "facts" else r["arm"][:3]): r["share"] for r in lr.records()
             if r["model"] == m and r.get("share") is not None and (r["exp"] == "facts" and r["arm"][:3] == "f07" or r["exp"] == "open" and r["arm"].endswith("_r1"))}
 
 
 def against_five_fact_reference(got):
     """The second measure of the scorecard with the swing of the fuller profile and an unchanged reference: the response to a trusted answer and
-    the explained variance R2 come from the five-fact tests, because the reliable-answer note was not sent with thirteen facts. Chosen with
+    the explained variance R2 come from the five-fact tests, because the reliable-answer note was not sent with fourteen facts. Chosen with
     the results known. If a trusted answer also moves the advice less when more facts are shown, the true ratios are higher."""
     hh = bench.read(os.path.join(bench.BENCH, "households.jsonl"))
     with open(os.path.join(bench.BENCH, "reference.json")) as f:

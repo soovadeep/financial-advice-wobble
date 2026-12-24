@@ -115,7 +115,7 @@ only need them to repeat the paper's data collection.
 | `dialogue.py run <ask\|unsure\|judge>` | Two-message chats in which nothing tells the model to ask ($7.37) and their labels ($1.23); a client who is not sure ($6.48) | `answers/dialogue.jsonl` | $15.08 |
 | `bench.py run`, `bench.py label` | The scorecard tests other than `main` for DeepSeek V4.1 Flash and GLM 5.3 Flash ($8.87); harder client replies and chats in which the model is told to ask if the answer changes, for all nine models, and 24 tie-break labels ($26.56) | `answers/bench.jsonl` | $35.43 |
 | `reply_pairs.py write` | 300 pairs of client replies, written by two other models and read by two more | `answers/client_replies.jsonl` | $3.25 |
-| `full_profile.py run` | The 200 households with thirteen facts instead of five, for all nine models | `answers/full_profile.jsonl` | $27.77 |
+| `full_profile.py run` | The 200 households with fourteen facts instead of five, for all nine models | `answers/full_profile.jsonl` | $27.77 |
 | `chat_variants.py run`, `chat_variants.py label` | Told to ask with two other exchanges in between ($3.49), a contradictory client in a free-text chat ($4.03), and their labels ($2.31) | `answers/chat_variants.jsonl` | $9.83 |
 | `trust_notes.py run` | Two other notes that say to trust the answer, for the first 100 households and all nine models | `answers/trust_notes.jsonl` | $9.46 |
 | Total | 130,065 requests to the nine models and the four that wrote and read client replies | | $285.25 |
