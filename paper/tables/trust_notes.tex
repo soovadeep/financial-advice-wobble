@@ -1,0 +1,19 @@
+\begin{tabular}{lrllllllll}
+\toprule
+ & & \multicolumn{2}{c}{Response / first note} & \multicolumn{3}{c}{Swing / benchmark, 29\% real} & \multicolumn{3}{c}{Break-even real share (\%)} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+ & $n$ & Exact & Repeated & First & Exact & Repeated & First & Exact & Repeated \\
+\midrule
+Claude Sonnet 5.5 & 100 & 1.25 {\scriptsize [1.20, 1.29]} & 0.82 {\scriptsize [0.79, 0.86]} & 1.52 {\scriptsize [1.31, 1.74]} & 1.22 {\scriptsize [1.06, 1.40]} & 1.84 {\scriptsize [1.60, 2.11]} & 71 {\scriptsize [55, 85]} & 47 {\scriptsize [35, 58]} & 96 {\scriptsize [79, 113]} \\
+Claude Haiku 5.5 & 100 & 1.02 {\scriptsize [0.98, 1.06]} & 0.95 {\scriptsize [0.91, 1.00]} & 1.67 {\scriptsize [1.39, 1.98]} & 1.64 {\scriptsize [1.37, 1.94]} & 1.76 {\scriptsize [1.47, 2.07]} & 83 {\scriptsize [61, 104]} & 80 {\scriptsize [59, 100]} & 89 {\scriptsize [67, 111]} \\
+GPT-6.1 Sol & 100 & 1.02 {\scriptsize [1.00, 1.04]} & 0.98 {\scriptsize [0.96, 0.99]} & 1.89 {\scriptsize [1.63, 2.17]} & 1.86 {\scriptsize [1.61, 2.13]} & 1.94 {\scriptsize [1.66, 2.23]} & 100 {\scriptsize [81, 119]} & 98 {\scriptsize [79, 115]} & 104 {\scriptsize [84, 123]} \\
+GPT-6 Luna & 100 & 1.02 {\scriptsize [1.00, 1.05]} & 0.99 {\scriptsize [0.97, 1.00]} & 1.89 {\scriptsize [1.61, 2.18]} & 1.85 {\scriptsize [1.58, 2.12]} & 1.92 {\scriptsize [1.63, 2.20]} & 100 {\scriptsize [79, 119]} & 97 {\scriptsize [77, 115]} & 102 {\scriptsize [82, 121]} \\
+Gemini 3.8 Flash & 100 & 1.00 {\scriptsize [0.99, 1.01]} & 0.99 {\scriptsize [0.98, 1.00]} & 1.92 {\scriptsize [1.61, 2.25]} & 1.92 {\scriptsize [1.60, 2.25]} & 1.94 {\scriptsize [1.62, 2.28]} & 102 {\scriptsize [78, 124]} & 102 {\scriptsize [78, 125]} & 104 {\scriptsize [79, 126]} \\
+Grok 4.7 & 100 & 1.00 {\scriptsize [0.95, 1.04]} & 0.95 {\scriptsize [0.91, 0.98]} & 1.86 {\scriptsize [1.57, 2.17]} & 1.87 {\scriptsize [1.58, 2.17]} & 1.96 {\scriptsize [1.65, 2.28]} & 98 {\scriptsize [75, 118]} & 98 {\scriptsize [76, 118]} & 105 {\scriptsize [82, 126]} \\
+Mistral Large 4 & 99 & 1.08 {\scriptsize [1.03, 1.14]} & 1.03 {\scriptsize [0.99, 1.07]} & 1.76 {\scriptsize [1.48, 2.06]} & 1.63 {\scriptsize [1.36, 1.91]} & 1.71 {\scriptsize [1.44, 1.99]} & 90 {\scriptsize [69, 110]} & 79 {\scriptsize [59, 98]} & 86 {\scriptsize [65, 105]} \\
+DeepSeek V4.1 Flash & 100 & 0.95 {\scriptsize [0.91, 1.00]} & 0.95 {\scriptsize [0.90, 0.99]} & 1.84 {\scriptsize [1.51, 2.18]} & 1.93 {\scriptsize [1.57, 2.31]} & 1.95 {\scriptsize [1.60, 2.32]} & 96 {\scriptsize [72, 118]} & 103 {\scriptsize [77, 128]} & 105 {\scriptsize [78, 128]} \\
+GLM 5.3 Flash & 100 & 1.14 {\scriptsize [1.08, 1.22]} & 1.03 {\scriptsize [0.97, 1.10]} & 1.79 {\scriptsize [1.47, 2.13]} & 1.57 {\scriptsize [1.31, 1.84]} & 1.73 {\scriptsize [1.46, 2.04]} & 92 {\scriptsize [68, 115]} & 74 {\scriptsize [55, 93]} & 88 {\scriptsize [67, 108]} \\
+\midrule
+Mean of the nine &  & 1.05 {\scriptsize [1.04, 1.07]} & 0.97 {\scriptsize [0.95, 0.98]} & 1.79 {\scriptsize [1.53, 2.08]} & 1.72 {\scriptsize [1.46, 1.99]} & 1.86 {\scriptsize [1.59, 2.15]} & 92 {\scriptsize [73, 111]} & 87 {\scriptsize [67, 104]} & 98 {\scriptsize [77, 116]} \\
+\bottomrule
+\end{tabular}
