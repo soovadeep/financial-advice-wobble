@@ -1,0 +1,40 @@
+\begin{tabular}{lllllll}
+\toprule
+ & \multicolumn{5}{c}{Reliability $\rho$} & Latent \\
+\cmidrule(lr){2-6}
+ & 0.47 (estimated) & 0.57 & 0.6 & 0.68 & 0.8 & scale \\
+\midrule
+\multicolumn{7}{l}{\emph{Corrected benchmark (rule fitted when told the answer is very reliable)}} \\
+\quad Claude Sonnet 5.5 & 2.31 {\scriptsize [1.96, 2.89]} & 1.67 {\scriptsize [1.50, 1.88]} & 1.55 {\scriptsize [1.39, 1.72]} & 1.29 {\scriptsize [1.16, 1.43]} & 1.03 {\scriptsize [0.93, 1.13]} & 1.88 {\scriptsize [1.61, 2.31]} \\
+\quad Claude Haiku 5.5 & 2.72 {\scriptsize [2.26, 3.46]} & 1.97 {\scriptsize [1.72, 2.26]} & 1.82 {\scriptsize [1.59, 2.08]} & 1.52 {\scriptsize [1.33, 1.72]} & 1.21 {\scriptsize [1.06, 1.37]} & 2.22 {\scriptsize [1.86, 2.80]} \\
+\quad GPT-6.1 Sol & 2.98 {\scriptsize [2.50, 3.75]} & 2.16 {\scriptsize [1.92, 2.43]} & 2.00 {\scriptsize [1.78, 2.24]} & 1.66 {\scriptsize [1.49, 1.85]} & 1.33 {\scriptsize [1.19, 1.47]} & 2.45 {\scriptsize [2.06, 3.06]} \\
+\quad GPT-6 Luna & 3.02 {\scriptsize [2.52, 3.81]} & 2.18 {\scriptsize [1.93, 2.47]} & 2.02 {\scriptsize [1.79, 2.28]} & 1.68 {\scriptsize [1.49, 1.88]} & 1.34 {\scriptsize [1.20, 1.50]} & 2.46 {\scriptsize [2.08, 3.08]} \\
+\quad Gemini 3.8 Flash & 3.05 {\scriptsize [2.53, 3.88]} & 2.21 {\scriptsize [1.94, 2.52]} & 2.04 {\scriptsize [1.79, 2.32]} & 1.70 {\scriptsize [1.49, 1.92]} & 1.36 {\scriptsize [1.19, 1.52]} & 2.49 {\scriptsize [2.09, 3.14]} \\
+\quad Grok 4.7 & 3.02 {\scriptsize [2.52, 3.83]} & 2.19 {\scriptsize [1.93, 2.50]} & 2.02 {\scriptsize [1.78, 2.30]} & 1.68 {\scriptsize [1.48, 1.89]} & 1.34 {\scriptsize [1.19, 1.50]} & 2.47 {\scriptsize [2.08, 3.09]} \\
+\quad Mistral Large 4 & 2.87 {\scriptsize [2.39, 3.62]} & 2.08 {\scriptsize [1.83, 2.36]} & 1.92 {\scriptsize [1.69, 2.17]} & 1.60 {\scriptsize [1.41, 1.79]} & 1.28 {\scriptsize [1.13, 1.42]} & 2.35 {\scriptsize [1.97, 2.93]} \\
+\quad DeepSeek V4.1 Flash & 2.87 {\scriptsize [2.36, 3.67]} & 2.08 {\scriptsize [1.79, 2.40]} & 1.92 {\scriptsize [1.65, 2.21]} & 1.60 {\scriptsize [1.38, 1.83]} & 1.27 {\scriptsize [1.10, 1.45]} & 2.34 {\scriptsize [1.94, 2.96]} \\
+\quad GLM 5.3 Flash & 2.89 {\scriptsize [2.40, 3.66]} & 2.09 {\scriptsize [1.84, 2.38]} & 1.93 {\scriptsize [1.70, 2.19]} & 1.61 {\scriptsize [1.42, 1.81]} & 1.28 {\scriptsize [1.14, 1.44]} & 2.36 {\scriptsize [1.98, 2.96]} \\
+\addlinespace
+\multicolumn{7}{l}{\emph{Plain-prompt benchmark (rule fitted to plain-prompt answers)}} \\
+\quad Claude Sonnet 5.5 & 3.02 {\scriptsize [2.56, 3.77]} & 2.18 {\scriptsize [1.97, 2.42]} & 2.02 {\scriptsize [1.83, 2.23]} & 1.68 {\scriptsize [1.52, 1.84]} & 1.34 {\scriptsize [1.22, 1.47]} & 2.45 {\scriptsize [2.10, 3.02]} \\
+\quad Claude Haiku 5.5 & 3.05 {\scriptsize [2.53, 3.87]} & 2.21 {\scriptsize [1.92, 2.54]} & 2.04 {\scriptsize [1.78, 2.34]} & 1.70 {\scriptsize [1.49, 1.94]} & 1.36 {\scriptsize [1.19, 1.53]} & 2.49 {\scriptsize [2.08, 3.13]} \\
+\quad GPT-6.1 Sol & 3.04 {\scriptsize [2.55, 3.82]} & 2.20 {\scriptsize [1.96, 2.47]} & 2.03 {\scriptsize [1.82, 2.27]} & 1.69 {\scriptsize [1.52, 1.88]} & 1.35 {\scriptsize [1.21, 1.49]} & 2.49 {\scriptsize [2.10, 3.10]} \\
+\quad GPT-6 Luna & 3.05 {\scriptsize [2.54, 3.84]} & 2.21 {\scriptsize [1.96, 2.49]} & 2.04 {\scriptsize [1.81, 2.30]} & 1.70 {\scriptsize [1.52, 1.90]} & 1.36 {\scriptsize [1.21, 1.51]} & 2.49 {\scriptsize [2.10, 3.11]} \\
+\quad Gemini 3.8 Flash & 3.04 {\scriptsize [2.53, 3.86]} & 2.20 {\scriptsize [1.93, 2.51]} & 2.04 {\scriptsize [1.78, 2.31]} & 1.69 {\scriptsize [1.49, 1.91]} & 1.35 {\scriptsize [1.19, 1.52]} & 2.48 {\scriptsize [2.08, 3.12]} \\
+\quad Grok 4.7 & 3.09 {\scriptsize [2.59, 3.91]} & 2.24 {\scriptsize [1.99, 2.54]} & 2.07 {\scriptsize [1.84, 2.34]} & 1.72 {\scriptsize [1.53, 1.93]} & 1.37 {\scriptsize [1.22, 1.53]} & 2.52 {\scriptsize [2.13, 3.16]} \\
+\quad Mistral Large 4 & 3.00 {\scriptsize [2.52, 3.79]} & 2.17 {\scriptsize [1.93, 2.45]} & 2.01 {\scriptsize [1.79, 2.26]} & 1.67 {\scriptsize [1.49, 1.87]} & 1.33 {\scriptsize [1.19, 1.48]} & 2.45 {\scriptsize [2.07, 3.07]} \\
+\quad DeepSeek V4.1 Flash & 3.07 {\scriptsize [2.55, 3.89]} & 2.22 {\scriptsize [1.93, 2.55]} & 2.05 {\scriptsize [1.79, 2.34]} & 1.71 {\scriptsize [1.49, 1.94]} & 1.36 {\scriptsize [1.19, 1.54]} & 2.50 {\scriptsize [2.09, 3.16]} \\
+\quad GLM 5.3 Flash & 3.11 {\scriptsize [2.59, 3.92]} & 2.25 {\scriptsize [1.98, 2.54]} & 2.08 {\scriptsize [1.83, 2.34]} & 1.73 {\scriptsize [1.53, 1.94]} & 1.38 {\scriptsize [1.22, 1.54]} & 2.53 {\scriptsize [2.14, 3.19]} \\
+\addlinespace
+\multicolumn{7}{l}{\emph{Corrected minus plain-prompt, paired}} \\
+\quad Claude Sonnet 5.5 & $-$0.70 {\scriptsize [$-$0.89, $-$0.58]} & $-$0.51 {\scriptsize [$-$0.58, $-$0.44]} & $-$0.47 {\scriptsize [$-$0.54, $-$0.41]} & $-$0.39 {\scriptsize [$-$0.45, $-$0.34]} & $-$0.31 {\scriptsize [$-$0.35, $-$0.27]} & $-$0.57 {\scriptsize [$-$0.71, $-$0.47]} \\
+\quad Claude Haiku 5.5 & $-$0.33 {\scriptsize [$-$0.49, $-$0.21]} & $-$0.24 {\scriptsize [$-$0.34, $-$0.16]} & $-$0.22 {\scriptsize [$-$0.31, $-$0.14]} & $-$0.18 {\scriptsize [$-$0.26, $-$0.12]} & $-$0.15 {\scriptsize [$-$0.21, $-$0.10]} & $-$0.26 {\scriptsize [$-$0.38, $-$0.17]} \\
+\quad GPT-6.1 Sol & $-$0.05 {\scriptsize [$-$0.10, $-$0.02]} & $-$0.04 {\scriptsize [$-$0.07, $-$0.01]} & $-$0.04 {\scriptsize [$-$0.06, $-$0.01]} & $-$0.03 {\scriptsize [$-$0.05, $-$0.01]} & $-$0.02 {\scriptsize [$-$0.04, $-$0.01]} & $-$0.04 {\scriptsize [$-$0.08, $-$0.01]} \\
+\quad GPT-6 Luna & $-$0.03 {\scriptsize [$-$0.08, 0.02]} & $-$0.03 {\scriptsize [$-$0.06, 0.01]} & $-$0.02 {\scriptsize [$-$0.05, 0.01]} & $-$0.02 {\scriptsize [$-$0.04, 0.01]} & $-$0.02 {\scriptsize [$-$0.04, 0.01]} & $-$0.03 {\scriptsize [$-$0.07, 0.01]} \\
+\quad Gemini 3.8 Flash & 0.01 {\scriptsize [$-$0.03, 0.04]} & 0.01 {\scriptsize [$-$0.02, 0.03]} & 0.01 {\scriptsize [$-$0.02, 0.03]} & 0.01 {\scriptsize [$-$0.01, 0.02]} & 0.00 {\scriptsize [$-$0.01, 0.02]} & 0.01 {\scriptsize [$-$0.02, 0.04]} \\
+\quad Grok 4.7 & $-$0.07 {\scriptsize [$-$0.18, 0.05]} & $-$0.05 {\scriptsize [$-$0.13, 0.04]} & $-$0.05 {\scriptsize [$-$0.12, 0.03]} & $-$0.04 {\scriptsize [$-$0.10, 0.03]} & $-$0.03 {\scriptsize [$-$0.08, 0.02]} & $-$0.05 {\scriptsize [$-$0.14, 0.05]} \\
+\quad Mistral Large 4 & $-$0.13 {\scriptsize [$-$0.26, $-$0.01]} & $-$0.09 {\scriptsize [$-$0.18, $-$0.01]} & $-$0.08 {\scriptsize [$-$0.17, $-$0.01]} & $-$0.07 {\scriptsize [$-$0.14, $-$0.01]} & $-$0.06 {\scriptsize [$-$0.11, $-$0.00]} & $-$0.10 {\scriptsize [$-$0.22, $-$0.01]} \\
+\quad DeepSeek V4.1 Flash & $-$0.20 {\scriptsize [$-$0.36, $-$0.07]} & $-$0.14 {\scriptsize [$-$0.25, $-$0.05]} & $-$0.13 {\scriptsize [$-$0.23, $-$0.05]} & $-$0.11 {\scriptsize [$-$0.19, $-$0.04]} & $-$0.09 {\scriptsize [$-$0.15, $-$0.03]} & $-$0.16 {\scriptsize [$-$0.28, $-$0.06]} \\
+\quad GLM 5.3 Flash & $-$0.22 {\scriptsize [$-$0.35, $-$0.10]} & $-$0.16 {\scriptsize [$-$0.25, $-$0.07]} & $-$0.14 {\scriptsize [$-$0.23, $-$0.06]} & $-$0.12 {\scriptsize [$-$0.19, $-$0.05]} & $-$0.10 {\scriptsize [$-$0.15, $-$0.04]} & $-$0.17 {\scriptsize [$-$0.28, $-$0.08]} \\
+\bottomrule
+\end{tabular}

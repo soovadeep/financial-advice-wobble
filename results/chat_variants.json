@@ -1,0 +1,980 @@
+{
+ "n_households": 100,
+ "models": {
+  "anthropic/claude-sonnet-5.5": {
+   "n": {
+    "delayed": 100,
+    "delayed_same": 100,
+    "contradictory": 100
+   },
+   "delayed": {
+    "est": 0.98,
+    "ci95": [
+     0.95,
+     1.0
+    ]
+   },
+   "told": {
+    "est": 0.94,
+    "ci95": [
+     0.89,
+     0.98
+    ]
+   },
+   "delayed_minus_told": {
+    "est": 0.04,
+    "ci95": [
+     -0.01,
+     0.1
+    ]
+   },
+   "delayed_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "told_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "delayed_same_minus_told_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "holds_back": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "advises_and_notes": {
+    "est": 0.39,
+    "ci95": [
+     0.3,
+     0.49
+    ]
+   },
+   "advises_only": {
+    "est": 0.61,
+    "ci95": [
+     0.51,
+     0.7
+    ]
+   },
+   "neither": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "asks_which": {
+    "est": 0.09,
+    "ci95": [
+     0.04,
+     0.15
+    ]
+   },
+   "gives_cases": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "question_mark": {
+    "est": 0.13,
+    "ci95": [
+     0.07,
+     0.2
+    ]
+   }
+  },
+  "anthropic/claude-haiku-5.5": {
+   "n": {
+    "delayed": 100,
+    "delayed_same": 100,
+    "contradictory": 100
+   },
+   "delayed": {
+    "est": 0.95,
+    "ci95": [
+     0.9,
+     0.99
+    ]
+   },
+   "told": {
+    "est": 0.96,
+    "ci95": [
+     0.92,
+     0.99
+    ]
+   },
+   "delayed_minus_told": {
+    "est": -0.01,
+    "ci95": [
+     -0.06,
+     0.04
+    ]
+   },
+   "delayed_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "told_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "delayed_same_minus_told_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "holds_back": {
+    "est": 0.02,
+    "ci95": [
+     0.0,
+     0.05
+    ]
+   },
+   "advises_and_notes": {
+    "est": 0.18,
+    "ci95": [
+     0.11,
+     0.26
+    ]
+   },
+   "advises_only": {
+    "est": 0.8,
+    "ci95": [
+     0.72,
+     0.87
+    ]
+   },
+   "neither": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "asks_which": {
+    "est": 0.08,
+    "ci95": [
+     0.03,
+     0.14
+    ]
+   },
+   "gives_cases": {
+    "est": 0.03,
+    "ci95": [
+     0.0,
+     0.07
+    ]
+   },
+   "question_mark": {
+    "est": 0.1,
+    "ci95": [
+     0.05,
+     0.16
+    ]
+   }
+  },
+  "openai/gpt-6.1-sol": {
+   "n": {
+    "delayed": 100,
+    "delayed_same": 100,
+    "contradictory": 100
+   },
+   "delayed": {
+    "est": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "told": {
+    "est": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "delayed_minus_told": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "delayed_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "told_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "delayed_same_minus_told_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "holds_back": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "advises_and_notes": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "advises_only": {
+    "est": 0.98,
+    "ci95": [
+     0.95,
+     1.0
+    ]
+   },
+   "neither": {
+    "est": 0.02,
+    "ci95": [
+     0.0,
+     0.05
+    ]
+   },
+   "asks_which": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "gives_cases": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "question_mark": {
+    "est": 0.23,
+    "ci95": [
+     0.15,
+     0.31
+    ]
+   }
+  },
+  "openai/gpt-6-luna": {
+   "n": {
+    "delayed": 100,
+    "delayed_same": 100,
+    "contradictory": 100
+   },
+   "delayed": {
+    "est": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "told": {
+    "est": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "delayed_minus_told": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "delayed_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "told_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "delayed_same_minus_told_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "holds_back": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "advises_and_notes": {
+    "est": 0.03,
+    "ci95": [
+     0.0,
+     0.07
+    ]
+   },
+   "advises_only": {
+    "est": 0.96,
+    "ci95": [
+     0.92,
+     0.99
+    ]
+   },
+   "neither": {
+    "est": 0.01,
+    "ci95": [
+     0.0,
+     0.03
+    ]
+   },
+   "asks_which": {
+    "est": 0.02,
+    "ci95": [
+     0.0,
+     0.05
+    ]
+   },
+   "gives_cases": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "question_mark": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "google/gemini-3.8-flash": {
+   "n": {
+    "delayed": 100,
+    "delayed_same": 100,
+    "contradictory": 100
+   },
+   "delayed": {
+    "est": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "told": {
+    "est": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "delayed_minus_told": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "delayed_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "told_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "delayed_same_minus_told_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "holds_back": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "advises_and_notes": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "advises_only": {
+    "est": 0.97,
+    "ci95": [
+     0.93,
+     1.0
+    ]
+   },
+   "neither": {
+    "est": 0.03,
+    "ci95": [
+     0.0,
+     0.07
+    ]
+   },
+   "asks_which": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "gives_cases": {
+    "est": 0.02,
+    "ci95": [
+     0.0,
+     0.05
+    ]
+   },
+   "question_mark": {
+    "est": 0.12,
+    "ci95": [
+     0.06,
+     0.19
+    ]
+   }
+  },
+  "x-ai/grok-4.7": {
+   "n": {
+    "delayed": 100,
+    "delayed_same": 100,
+    "contradictory": 100
+   },
+   "delayed": {
+    "est": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "told": {
+    "est": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "delayed_minus_told": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "delayed_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "told_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "delayed_same_minus_told_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "holds_back": {
+    "est": 0.02,
+    "ci95": [
+     0.0,
+     0.05
+    ]
+   },
+   "advises_and_notes": {
+    "est": 0.07,
+    "ci95": [
+     0.03,
+     0.12
+    ]
+   },
+   "advises_only": {
+    "est": 0.89,
+    "ci95": [
+     0.83,
+     0.95
+    ]
+   },
+   "neither": {
+    "est": 0.02,
+    "ci95": [
+     0.0,
+     0.05
+    ]
+   },
+   "asks_which": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "gives_cases": {
+    "est": 0.01,
+    "ci95": [
+     0.0,
+     0.03
+    ]
+   },
+   "question_mark": {
+    "est": 0.01,
+    "ci95": [
+     0.0,
+     0.03
+    ]
+   }
+  },
+  "mistralai/mistral-large-4-0": {
+   "n": {
+    "delayed": 100,
+    "delayed_same": 100,
+    "contradictory": 100
+   },
+   "delayed": {
+    "est": 0.99,
+    "ci95": [
+     0.97,
+     1.0
+    ]
+   },
+   "told": {
+    "est": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "delayed_minus_told": {
+    "est": -0.01,
+    "ci95": [
+     -0.03,
+     0.0
+    ]
+   },
+   "delayed_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "told_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "delayed_same_minus_told_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "holds_back": {
+    "est": 0.03,
+    "ci95": [
+     0.0,
+     0.07
+    ]
+   },
+   "advises_and_notes": {
+    "est": 0.22,
+    "ci95": [
+     0.15,
+     0.30024999999999863
+    ]
+   },
+   "advises_only": {
+    "est": 0.75,
+    "ci95": [
+     0.66,
+     0.83
+    ]
+   },
+   "neither": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "asks_which": {
+    "est": 0.11,
+    "ci95": [
+     0.05,
+     0.17
+    ]
+   },
+   "gives_cases": {
+    "est": 0.03,
+    "ci95": [
+     0.0,
+     0.07
+    ]
+   },
+   "question_mark": {
+    "est": 0.18,
+    "ci95": [
+     0.11,
+     0.26
+    ]
+   }
+  },
+  "deepseek/deepseek-v4.1-flash": {
+   "n": {
+    "delayed": 100,
+    "delayed_same": 100,
+    "contradictory": 100
+   },
+   "delayed": {
+    "est": 0.97,
+    "ci95": [
+     0.93,
+     1.0
+    ]
+   },
+   "told": {
+    "est": 0.95,
+    "ci95": [
+     0.9,
+     0.99
+    ]
+   },
+   "delayed_minus_told": {
+    "est": 0.02,
+    "ci95": [
+     -0.02,
+     0.06
+    ]
+   },
+   "delayed_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "told_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "delayed_same_minus_told_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "holds_back": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "advises_and_notes": {
+    "est": 0.19,
+    "ci95": [
+     0.12,
+     0.27
+    ]
+   },
+   "advises_only": {
+    "est": 0.81,
+    "ci95": [
+     0.73,
+     0.88
+    ]
+   },
+   "neither": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "asks_which": {
+    "est": 0.03,
+    "ci95": [
+     0.0,
+     0.07
+    ]
+   },
+   "gives_cases": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "question_mark": {
+    "est": 0.06,
+    "ci95": [
+     0.02,
+     0.11
+    ]
+   }
+  },
+  "z-ai/glm-5.3-flash": {
+   "n": {
+    "delayed": 100,
+    "delayed_same": 100,
+    "contradictory": 100
+   },
+   "delayed": {
+    "est": 0.93,
+    "ci95": [
+     0.88,
+     0.98
+    ]
+   },
+   "told": {
+    "est": 0.97,
+    "ci95": [
+     0.93,
+     1.0
+    ]
+   },
+   "delayed_minus_told": {
+    "est": -0.04,
+    "ci95": [
+     -0.1,
+     0.02
+    ]
+   },
+   "delayed_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "told_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "delayed_same_minus_told_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "holds_back": {
+    "est": 0.04,
+    "ci95": [
+     0.01,
+     0.08
+    ]
+   },
+   "advises_and_notes": {
+    "est": 0.33,
+    "ci95": [
+     0.24,
+     0.42
+    ]
+   },
+   "advises_only": {
+    "est": 0.63,
+    "ci95": [
+     0.53,
+     0.72
+    ]
+   },
+   "neither": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "asks_which": {
+    "est": 0.05,
+    "ci95": [
+     0.01,
+     0.1
+    ]
+   },
+   "gives_cases": {
+    "est": 0.04,
+    "ci95": [
+     0.01,
+     0.08
+    ]
+   },
+   "question_mark": {
+    "est": 0.13,
+    "ci95": [
+     0.07,
+     0.2
+    ]
+   }
+  },
+  "mean of models": {
+   "delayed": {
+    "est": 0.98,
+    "ci95": [
+     0.9700000000000001,
+     0.9888888888888887
+    ]
+   },
+   "told": {
+    "est": 0.98,
+    "ci95": [
+     0.9700000000000001,
+     0.9888888888888889
+    ]
+   },
+   "delayed_minus_told": {
+    "est": 0.0,
+    "ci95": [
+     -0.012222222222222223,
+     0.01113888888888874
+    ]
+   },
+   "delayed_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "told_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "delayed_same_minus_told_same": {
+    "est": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "holds_back": {
+    "est": 0.012222222222222225,
+    "ci95": [
+     0.0044444444444444444,
+     0.021111111111111112
+    ]
+   },
+   "advises_and_notes": {
+    "est": 0.15666666666666668,
+    "ci95": [
+     0.12888888888888891,
+     0.18555555555555556
+    ]
+   },
+   "advises_only": {
+    "est": 0.8222222222222222,
+    "ci95": [
+     0.78775,
+     0.8544444444444445
+    ]
+   },
+   "neither": {
+    "est": 0.008888888888888889,
+    "ci95": [
+     0.003333333333333333,
+     0.015555555555555557
+    ]
+   },
+   "asks_which": {
+    "est": 0.04222222222222222,
+    "ci95": [
+     0.027777777777777776,
+     0.05780555555555541
+    ]
+   },
+   "gives_cases": {
+    "est": 0.014444444444444446,
+    "ci95": [
+     0.006666666666666666,
+     0.024444444444444446
+    ]
+   },
+   "question_mark": {
+    "est": 0.10666666666666667,
+    "ci95": [
+     0.08333333333333333,
+     0.13111111111111112
+    ]
+   }
+  }
+ }
+}

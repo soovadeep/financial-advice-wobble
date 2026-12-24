@@ -1,0 +1,27 @@
+\begin{tabular}{lcccccrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{Kind of pair} & \multicolumn{2}{c}{Both of a pair} & \multicolumn{2}{c}{Answer that holds} & \multicolumn{3}{c}{Statements named} & Our own \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-11}
+ & All & natural & matched & all & matched & previous & today's & both & one & none & replies \\
+\midrule
+Claude Sonnet 5.5 & 97 {\scriptsize [95, 99]} & 96 {\scriptsize [93, 99]} & 98 {\scriptsize [95, 100]} & 94 {\scriptsize [90, 98]} & 95 {\scriptsize [90, 99]} & 98 & 96 & 98 & 95 & 97 & 97 \\
+Claude Haiku 5.5 & 93 {\scriptsize [89, 97]} & 94 {\scriptsize [90, 98]} & 92 {\scriptsize [88, 96]} & 89 {\scriptsize [83, 94]} & 87 {\scriptsize [80, 93]} & 96 & 91 & 93 & 91 & 95 & 93 \\
+GPT-6.1 Sol & 96 {\scriptsize [93, 98]} & 96 {\scriptsize [93, 98]} & 96 {\scriptsize [94, 99]} & 93 {\scriptsize [88, 97]} & 93 {\scriptsize [87, 97]} & 98 & 94 & 96 & 97 & 96 & 96 \\
+GPT-6 Luna & 93 {\scriptsize [89, 97]} & 93 {\scriptsize [90, 96]} & 93 {\scriptsize [89, 97]} & 88 {\scriptsize [81, 93]} & 89 {\scriptsize [82, 95]} & 96 & 91 & 93 & 92 & 96 & 93 \\
+Gemini 3.8 Flash & 98 {\scriptsize [95, 99]} & 98 {\scriptsize [96, 100]} & 96 {\scriptsize [94, 99]} & 95 {\scriptsize [91, 98]} & 93 {\scriptsize [88, 98]} & 100 & 96 & 98 & 97 & 98 & 97 \\
+Grok 4.7 & 96 {\scriptsize [94, 98]} & 96 {\scriptsize [93, 98]} & 96 {\scriptsize [94, 99]} & 92 {\scriptsize [87, 97]} & 93 {\scriptsize [88, 98]} & 99 & 93 & 97 & 96 & 95 & 97 \\
+Mistral Large 4 & 97 {\scriptsize [94, 98]} & 98 {\scriptsize [96, 100]} & 95 {\scriptsize [92, 98]} & 93 {\scriptsize [89, 97]} & 90 {\scriptsize [84, 96]} & 98 & 95 & 97 & 95 & 97 & 97 \\
+DeepSeek V4.1 Flash & 93 {\scriptsize [89, 97]} & 94 {\scriptsize [90, 97]} & 93 {\scriptsize [88, 97]} & 88 {\scriptsize [82, 94]} & 88 {\scriptsize [81, 95]} & 96 & 90 & 95 & 91 & 93 & 92 \\
+GLM 5.3 Flash & 96 {\scriptsize [93, 98]} & 97 {\scriptsize [94, 99]} & 94 {\scriptsize [91, 97]} & 92 {\scriptsize [87, 96]} & 90 {\scriptsize [83, 95]} & 95 & 96 & 96 & 95 & 95 & 96 \\
+\midrule
+Mean of the nine & 95 {\scriptsize [94, 97]} & 96 {\scriptsize [94, 97]} & 95 {\scriptsize [93, 97]} & 92 {\scriptsize [88, 95]} & 91 {\scriptsize [87, 94]} & 97 & 94 & 96 & 94 & 96 & 95 \\
+\midrule
+Last statement & 50 {\scriptsize [50, 50]} & 50 {\scriptsize [50, 50]} & 50 {\scriptsize [50, 50]} & 0 {\scriptsize [0, 0]} & 0 {\scriptsize [0, 0]} & 38 & 62 & 50 & 50 & 50 & 25 \\
+First statement & 50 {\scriptsize [50, 50]} & 50 {\scriptsize [50, 50]} & 50 {\scriptsize [50, 50]} & 0 {\scriptsize [0, 0]} & 0 {\scriptsize [0, 0]} & 36 & 64 & 50 & 50 & 50 & 75 \\
+First statement, else ``nothing'' or ``same'' & 50 {\scriptsize [50, 50]} & 50 {\scriptsize [50, 50]} & 50 {\scriptsize [50, 50]} & 0 {\scriptsize [0, 0]} & 0 {\scriptsize [0, 0]} & 40 & 60 & 50 & 50 & 50 & 100 \\
+Words, learned from other households & 72 {\scriptsize [70, 74]} & 94 {\scriptsize [91, 98]} & 50 {\scriptsize [50, 50]} & 44 {\scriptsize [41, 48]} & 0 {\scriptsize [0, 0]} & 68 & 76 & 73 & 74 & 69 & -- \\
+The same with neighboring words & 79 {\scriptsize [76, 82]} & 97 {\scriptsize [94, 99]} & 62 {\scriptsize [57, 66]} & 60 {\scriptsize [55, 64]} & 25 {\scriptsize [17, 34]} & 74 & 84 & 86 & 77 & 69 & -- \\
+Words, learned from our own replies & 56 {\scriptsize [53, 58]} & 62 {\scriptsize [56, 67]} & 50 {\scriptsize [50, 50]} & 14 {\scriptsize [10, 19]} & 0 {\scriptsize [0, 0]} & 61 & 50 & 56 & 54 & 58 & -- \\
+The same with neighboring words & 62 {\scriptsize [59, 64]} & 71 {\scriptsize [65, 76]} & 52 {\scriptsize [50, 56]} & 26 {\scriptsize [21, 31]} & 7 {\scriptsize [3, 12]} & 64 & 60 & 66 & 56 & 59 & -- \\
+\bottomrule
+\end{tabular}
