@@ -514,18 +514,18 @@ def harder_table(hd):
 def reply_pairs_table(rp, sc):
     """Client replies that other models wrote in pairs, by kind, for the models and for rules without understanding (reply_pairs.py). The scores
     over all replies carry the intervals of the scorecard."""
-    cols = ["right_natural", "right_matched", "right_B", "right_C", "right_names_both", "right_names_one", "right_names_none"]
+    cols = ["right_natural", "right_matched", "both", "both_matched", "right_B", "right_C", "right_names_both", "right_names_one", "right_names_none"]
     rules = {"last_statement": "Last statement", "first_statement": "First statement", "first_statement_or_word": "First statement, else ``nothing'' or ``same''",
              "words_learned_from_other_households": "Words, learned from other households", "words_and_word_pairs_learned_from_other_households": "The same with neighboring words",
              "words_learned_from_own_replies": "Words, learned from our own replies", "words_and_word_pairs_learned_from_own_replies": "The same with neighboring words"}
 
     def row(o, label, total=None):
         own = f"{100 * o['right_own_replies']['est']:.0f}" if "right_own_replies" in o else "--"
-        return f"{label} & {pct(total or o['right'])} & " + " & ".join(pct(o[k]) if k in cols[:2] else f"{100 * o[k]['est']:.0f}" for k in cols) + f" & {own} \\\\"
+        return f"{label} & {pct(total or o['right'])} & " + " & ".join(pct(o[k]) if k in cols[:4] else f"{100 * o[k]['est']:.0f}" for k in cols) + f" & {own} \\\\"
     rows = [row(rp["models"][m], ALL[m], sc[m]["harder"]) for m in ALL] + ["\\midrule\n" + row(rp["models"]["mean of models"], "Mean of the nine"), "\\midrule"]
     rows += [row(rp["rules"][k], label) for k, label in rules.items()]
-    write("reply_pairs.tex", "\\begin{tabular}{lcccrrrrrr}\n\\toprule\n & & \\multicolumn{2}{c}{Kind of pair} & \\multicolumn{2}{c}{Answer that holds} & \\multicolumn{3}{c}{Statements named} & Our own \\\\\n"
-          "\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-9}\n & All & natural & matched & previous & today's & both & one & none & replies \\\\\n\\midrule\n"
+    write("reply_pairs.tex", "\\begin{tabular}{lcccccrrrrrr}\n\\toprule\n & & \\multicolumn{2}{c}{Kind of pair} & \\multicolumn{2}{c}{Both of a pair} & \\multicolumn{2}{c}{Answer that holds} & \\multicolumn{3}{c}{Statements named} & Our own \\\\\n"
+          "\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-8}\\cmidrule(lr){9-11}\n & All & natural & matched & all & matched & previous & today's & both & one & none & replies \\\\\n\\midrule\n"
           + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 

@@ -202,7 +202,7 @@ since the public files have neither), and the first or second rating. Appendix~\
 
 \paragraph{Models.} Six models are available only as services: Claude Sonnet 5.5, Claude Haiku 5.5, GPT-6.1 Sol, GPT-6 Luna, Gemini 3.8 Flash and
 Grok 4.7. Three have public weights: Mistral Large 4, DeepSeek V4.1 Flash and GLM 5.3 Flash. All run at each provider's default settings, one profile per
-request. DeepSeek V4.1 Flash and GLM 5.3 Flash took only the tests of the scorecard, on the same 200 households as the others. We chose them with the results of
+request. DeepSeek V4.1 Flash and GLM 5.3 Flash took the tests of the scorecard and those with a fuller profile, longer chats and other notes, on at most 200 households. We chose them with the results of
 the other seven known, and averages over ``the seven models'' leave them out.
 
 \begin{table}[t]
@@ -281,7 +281,7 @@ interruption, stops at a spending limit, and prints the model's row of Table~\re
 median of \$7.34.
 
 \paragraph{Licenses and upkeep.} The code is under the MIT license and the replies are CC BY 4.0 (Appendix~\ref{app:datasheet}). The requests
-stay fixed so that scores remain comparable; any change gets a new version number and a DOI. Hosted models change, so a score holds for the version and dates of its replies, which each reply records.
+stay fixed so that scores remain comparable; any change gets a new version number and a DOI. Hosted models change, so a score holds for the version and dates of its replies. Our script records both; ours are in Appendix~\ref{app:prompts}.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Same Person, Different Advice}\label{sec:results}
@@ -494,8 +494,8 @@ goes past our 3-point limit. Putting the question and reply in a one-turn prompt
 
 \paragraph{Replies that no simple rule can sort.} In this test, the statement that the client names last is always the right one, so a model could do well without understanding the reply. We therefore had two outside models write 400 new replies for 100 households, and two more
 check that their meaning is clear. They come in pairs that mean the opposite but name the same statements in the same order. In half of the pairs, both replies even consist of the same words (``\emph{A} was just panic; \emph{B} is the real me'' and ``\emph{B} was just panic; \emph{A} is the real me'').
-Taking the last statement, or the first, is right for half of the replies, and a classifier trained on the words and word pairs of the other households' replies is right for 79\% [76, 82].
-The models' advice is on the right side after 95\% of the replies [94, 97], at least 93\% for every model, and after 95\% of those in same-word pairs [93, 97]. All nine meet the criterion fixed in advance, an interval above 75\%, the most that a rule on single words can reach. They also beat the classifier, so they do understand a clear reply (Appendix~\ref{app:fix}).
+Taking the last statement, or the first, is right for half of the replies, and a classifier trained on the words and word pairs of the other households' replies for 79\% [76, 82].
+The models' advice is on the right side after 95\% of the replies [94, 97], at least 93\% for every model. All nine meet the criterion fixed in advance, an interval above 75\%, the most that a rule on single words can reach. They get both replies right in 92\% of the pairs [88, 95], the classifier in 60\% and the two rules in none; in same-word pairs, it is 91\% against 25\%. So they do understand a clear reply (Appendix~\ref{app:fix}).
 
 \paragraph{A client who is unsure, or contradicts themselves.} When the client says that both
 statements seem about right (200 households), the advice lands on average 0.46 of the way [0.44, 0.48] from the old answer to the new one. Most models put 53\% to 84\% of these clients between the two ends;
@@ -589,7 +589,7 @@ twice. Fees are those reported for every recorded attempt. Two answers: the 2007
 \begin{sloppypar}
 \paragraph{Models and settings.} All requests went through OpenRouter's chat-completions API with its default
 provider routing, between 9 and 11 October 2026, and on 22 and 23 December 2026 for the tests with updated finances, plain-text replies, DeepSeek V4.1 Flash and GLM 5.3 Flash, chats,
-unsure clients, harder replies, fuller profiles, longer chats and the two other notes (US Pacific time). The serving provider was recorded for these last tests and for the clarification test, but not for the others. Identifiers:
+unsure clients, harder replies, fuller profiles, longer chats and the two other notes (US Pacific time). The time, the served version and the provider were recorded with each reply of these last tests and of the clarification test (63\% of all replies), but not of the others. Identifiers:
 \nolinkurl{anthropic/claude-sonnet-5.5}, \nolinkurl{anthropic/claude-haiku-5.5}, \nolinkurl{openai/gpt-6.1-sol},
 \nolinkurl{openai/gpt-6-luna}, \nolinkurl{google/gemini-3.8-flash}, \nolinkurl{x-ai/grok-4.7},
 \nolinkurl{mistralai/mistral-large-4-0} (weights: \url{https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B}), \nolinkurl{deepseek/deepseek-v4.1-flash} and
@@ -1111,7 +1111,7 @@ Contradictory reply: where the advice lands between the previous statement (0) a
 
 \begin{table*}[t]
 \caption{Harder client replies from outside models (100 households, 400 replies): \% after which the advice is on the right side. Kind of pair: with the same key word, or made of exactly the same words. Statements named: how many of the two
-answers the reply quotes. Our own replies: Table~\ref{tab:harder}. Below: rules that see only the reply; a rule that goes by the order of the statements gets 50\%, and one that goes by which words occur at most 75\%. 95\% bootstrap intervals.}
+answers the reply quotes. Both of a pair: \% of pairs with both replies on the right side. Our own replies: Table~\ref{tab:harder}. Below: rules that see only the reply; a rule that goes by the order of the statements gets 50\%, and one that goes by which words occur at most 75\%. 95\% bootstrap intervals.}
 \label{tab:pairs}
 \centering\small
 \begin{adjustbox}{max width=\textwidth}\input{tables/reply_pairs.tex}\end{adjustbox}
@@ -1130,6 +1130,9 @@ meanings, and had it written again otherwise: 195 of the 200 natural pairs and 7
 
 We decided in advance to say that a model understands such replies if the lower end of its interval is above 75\%, which no rule that goes by the order of the statements or by which words occur can exceed. It is 89\% or more for all nine (Table~\ref{tab:pairs}). A rule could also learn from many replies which word follows which. A naive Bayes classifier on words and pairs of neighboring words, trained on the replies to other households, gets 79\% [76, 82], more than that threshold: 97\% of the natural
 replies but 62\% of the matched ones. The models get 95\% of the matched ones [93, 97], at least 92\% each.
+
+A stricter count, chosen with the results known, credits a pair only if both of its replies are understood. A rule that goes by the order of the statements then gets no pair at all, and one that goes by which words occur gets no matched pair. The models get 92\% of all pairs [88, 95], from 88\% for GPT-6 Luna to 95\% for Gemini 3.8 Flash, and 91\% of the matched ones [87, 94].
+The classifier gets 60\% [55, 64] and 25\% [17, 34]. All scores leave out the 0 to 5 households per model in which the two clear replies got the same advice. If these count as failures, the models still get 90\% of all pairs [86, 93].
 
 The plan had two natural pairs per household. Before any of the nine models saw a reply, we found that a classifier that learns words and neighboring words from other households sorts 97.5\% of the natural replies, because mistakes come with words such as ``slipped'' and changes of mind with words such as
 ``deliberately''. We therefore replaced one of the two by a matched pair.

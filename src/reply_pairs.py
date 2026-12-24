@@ -7,7 +7,8 @@ previous answer holds (B); after the other, today's answer holds (C). Both name 
   natural  the client explains a mistake or a change of mind. Both replies contain the same word of CUES and no other
   matched  both replies are made of exactly the same words, so only the way in which the words are put together tells them apart
 A rule that goes by the order of the statements gets exactly half of the replies right. One that goes by the words in a reply, whatever they
-are, gets half of the matched replies right, and so at most 75% of all.
+are, gets half of the matched replies right, and so at most 75% of all. Neither ever gets both replies of a matched pair right, and one that goes
+by the order gets both replies of no pair right.
 
 Two more models (READERS) read every reply without knowing what it should mean. A pair is kept if the names and words are as asked and
 both readers understand both replies as meant; otherwise it is written again. Natural pairs were written for both kinds of names, and
@@ -296,9 +297,12 @@ def main():
     draws = np.random.default_rng(SEED).integers(0, N, (B, N))
 
     def summary(ok, own=None):
-        """ok: 1 if a reply is understood; arms x households. own: the same for our own replies."""
+        """ok: 1 if a reply is understood; arms x households. own: the same for our own replies. both_*: 1 if both replies of a pair are, where a
+        tie is not; both_every_household also counts the households in which the two clear replies got the same advice, as not understood."""
+        both = np.where(np.isfinite(ok[[0, 2]] + ok[[1, 3]]), (ok[[0, 2]] == 1) & (ok[[1, 3]] == 1), np.nan)
         cols = {"right": ok, "right_natural": ok[:2], "right_matched": ok[2:], "right_B": ok[[0, 2]], "right_C": ok[[1, 3]],
-                **{f"right_names_{k}": np.where(names == k, ok, np.nan) for k in ("both", "one", "none")}}
+                **{f"right_names_{k}": np.where(names == k, ok, np.nan) for k in ("both", "one", "none")},
+                "both": both, "both_natural": both[:1], "both_matched": both[1:], "both_every_household": np.nan_to_num(both)}
         stats = {k: (lambda i, v=v: np.nanmean(v[:, i])) for k, v in cols.items()}
         if own is not None:
             stats["right_own_replies"] = lambda i: np.nanmean(own[:, i])
